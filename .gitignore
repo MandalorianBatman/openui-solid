@@ -1,0 +1,17 @@
+# Dependencies and build output
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Local secrets: copy examples/solid-chat/.env.example to .env
+.env
+.env.*
+!.env.example
+
+# Editor, OS and tool noise
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+.claude/

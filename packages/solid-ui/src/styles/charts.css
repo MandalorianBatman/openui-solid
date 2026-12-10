@@ -1,0 +1,223 @@
+/* Charts: hand-written SVG charts. Colors come from --openui-chart-1..8. */
+
+.oui-chart {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  font-family: var(--openui-font);
+}
+
+.oui-chart__svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.oui-chart--pie .oui-chart__svg,
+.oui-chart--radial .oui-chart__svg {
+  max-width: 320px;
+  margin: 0 auto;
+}
+
+.oui-chart--radar .oui-chart__svg {
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.oui-chart--skeleton {
+  height: 220px;
+  border-radius: var(--openui-radius-m);
+  background: var(--openui-surface-sunk);
+}
+
+.oui-chart__grid {
+  stroke: var(--openui-border);
+  stroke-width: 1;
+  fill: none;
+}
+
+.oui-chart__grid--zero {
+  stroke: var(--openui-border-strong);
+}
+
+.oui-chart__tick {
+  fill: var(--openui-text-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.oui-chart__axis-label {
+  fill: var(--openui-text-subtle);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.oui-chart__center {
+  fill: var(--openui-text);
+  font-size: 26px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.oui-chart__line {
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.oui-chart__area {
+  fill-opacity: 0.16;
+  stroke: none;
+}
+
+.oui-chart__area--radar {
+  fill-opacity: 0.2;
+}
+
+.oui-chart__dot {
+  fill: var(--openui-surface);
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.oui-chart__point {
+  fill-opacity: 0.55;
+  stroke-width: 1.5;
+  cursor: pointer;
+}
+
+.oui-chart__point:hover {
+  fill-opacity: 0.85;
+}
+
+.oui-chart__guide {
+  stroke: var(--openui-border-strong);
+  stroke-dasharray: 3 3;
+  pointer-events: none;
+}
+
+.oui-chart__band {
+  fill: var(--openui-surface-hover);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.oui-chart__hit {
+  fill: transparent;
+}
+
+.oui-chart__slice {
+  stroke: var(--openui-surface);
+  stroke-width: 1.5;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.oui-chart__track {
+  fill: var(--openui-surface-sunk);
+}
+
+/* Legend */
+
+.oui-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--openui-space-xs) var(--openui-space-l);
+  margin: var(--openui-space-s) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: var(--openui-text-muted);
+}
+
+.oui-chart__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.oui-chart__legend-value {
+  color: var(--openui-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.oui-chart__swatch {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+/* Tooltip */
+
+.oui-chart__tip {
+  position: absolute;
+  z-index: 10;
+  min-width: 120px;
+  max-width: 260px;
+  padding: var(--openui-space-s) var(--openui-space-m);
+  border: 1px solid var(--openui-border);
+  border-radius: var(--openui-radius-s);
+  background: var(--openui-surface);
+  box-shadow: 0 4px 14px rgb(16 24 40 / 0.14);
+  font-size: 12px;
+  color: var(--openui-text);
+  pointer-events: none;
+  transform: translate(12px, -110%);
+}
+
+.oui-chart__tip--flip {
+  transform: translate(calc(-100% - 12px), -110%);
+}
+
+.oui-chart__tip-title {
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.oui-chart__tip-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.6;
+}
+
+.oui-chart__tip-label {
+  flex: 1;
+  color: var(--openui-text-muted);
+}
+
+.oui-chart__tip-value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Single stacked bar */
+
+.oui-stackbar {
+  display: flex;
+  gap: 2px;
+  height: 28px;
+  border-radius: var(--openui-radius-s);
+  overflow: hidden;
+}
+
+.oui-stackbar__seg {
+  flex-basis: 0;
+  flex-shrink: 0;
+  min-width: 0;
+  transition: flex-grow 0.3s ease;
+}
+
+.oui-stackbar__seg:hover {
+  filter: brightness(1.1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oui-stackbar__seg,
+  .oui-chart__slice {
+    transition: none;
+  }
+}

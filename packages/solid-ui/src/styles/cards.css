@@ -1,0 +1,609 @@
+/* Card content (Text, BoldText, IconText, ImageText, MetricIndicator) and the card blocks. */
+
+/* ─── Text block ─── */
+
+.oui-text-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  text-align: start;
+}
+
+.oui-text-block__primary {
+  display: block;
+  color: var(--openui-text);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.oui-text-block__secondary {
+  display: block;
+  color: var(--openui-text-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.oui-text-block__secondary--positive {
+  color: var(--openui-success);
+}
+.oui-text-block__secondary--negative {
+  color: var(--openui-danger);
+}
+
+.oui-text-block--highlight-text .oui-text-block__primary,
+.oui-text-block--highlight-number .oui-text-block__primary,
+.oui-text-block--highlight-text-number-subtext .oui-text-block__primary {
+  font-weight: 600;
+}
+
+.oui-text-block--number .oui-text-block__primary {
+  font-variant-numeric: tabular-nums;
+}
+
+.oui-text-block--highlight-number .oui-text-block__primary {
+  font-size: 20px;
+  letter-spacing: -0.01em;
+}
+
+.oui-text-block--size-xs .oui-text-block__primary {
+  font-size: 13px;
+}
+.oui-text-block--size-md .oui-text-block__primary {
+  font-size: 16px;
+}
+.oui-text-block--size-lg .oui-text-block__primary {
+  font-size: 20px;
+}
+.oui-text-block--highlight-number.oui-text-block--size-xs .oui-text-block__primary {
+  font-size: 15px;
+}
+.oui-text-block--highlight-number.oui-text-block--size-md .oui-text-block__primary {
+  font-size: 24px;
+}
+.oui-text-block--highlight-number.oui-text-block--size-lg .oui-text-block__primary {
+  font-size: 30px;
+}
+
+/* ─── Icon badge and IconText ─── */
+
+.oui-card-icon {
+  flex: none;
+}
+
+.oui-icon-text,
+.oui-image-text {
+  display: flex;
+  align-items: center;
+  gap: var(--openui-space-m);
+  min-width: 0;
+}
+
+.oui-icon-text--vertical,
+.oui-image-text--vertical {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--openui-space-s);
+}
+
+.oui-icon-text__content,
+.oui-image-text__content {
+  min-width: 0;
+}
+
+.oui-icon-badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--openui-radius-m);
+  background: var(--openui-surface-sunk);
+  border: 1px solid var(--openui-border);
+  color: var(--openui-text-muted);
+}
+
+.oui-icon-badge--info {
+  background: var(--openui-info-soft);
+  border-color: transparent;
+  color: var(--openui-info);
+}
+.oui-icon-badge--success {
+  background: var(--openui-success-soft);
+  border-color: transparent;
+  color: var(--openui-success);
+}
+.oui-icon-badge--warning {
+  background: var(--openui-warning-soft);
+  border-color: transparent;
+  color: var(--openui-warning);
+}
+.oui-icon-badge--danger {
+  background: var(--openui-danger-soft);
+  border-color: transparent;
+  color: var(--openui-danger);
+}
+.oui-icon-badge--inverted {
+  background: var(--openui-text);
+  border-color: transparent;
+  color: var(--openui-bg);
+}
+.oui-icon-badge--filled {
+  background: var(--openui-accent);
+  border-color: transparent;
+  color: var(--openui-accent-text);
+}
+.oui-icon-badge--soft {
+  background: var(--openui-accent-soft);
+  border-color: transparent;
+  color: var(--openui-accent);
+}
+
+/* ─── ImageText, ImageTextLarge ─── */
+
+.oui-image-text__image {
+  flex: none;
+  overflow: hidden;
+  border-radius: var(--openui-radius-m);
+  background: var(--openui-surface-sunk);
+}
+
+.oui-image-text__image img,
+.oui-image-text-large__image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.oui-image-text--vertical .oui-image-text__image {
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.oui-image-text-large {
+  display: flex;
+  flex-direction: column;
+  gap: var(--openui-space-m);
+  width: 100%;
+  min-width: 0;
+}
+
+.oui-image-text-large__image {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--openui-radius-m);
+  background: var(--openui-surface-sunk);
+}
+
+/* ─── MetricIndicator ─── */
+
+.oui-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.oui-metric__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px var(--openui-space-s);
+}
+
+.oui-metric__value {
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  color: var(--openui-text);
+}
+
+.oui-metric--inline .oui-metric__value {
+  font-size: 16px;
+}
+
+.oui-metric__previous {
+  color: var(--openui-text-subtle);
+  font-size: 13px;
+  text-decoration: line-through;
+  font-variant-numeric: tabular-nums;
+}
+
+.oui-metric__trend {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.oui-metric__trend--up {
+  background: var(--openui-success-soft);
+  color: var(--openui-success);
+}
+.oui-metric__trend--down {
+  background: var(--openui-danger-soft);
+  color: var(--openui-danger);
+}
+
+.oui-metric__subtext {
+  color: var(--openui-text-muted);
+  font-size: 12px;
+}
+
+/* ─── Card tag (Tag inside card blocks) ─── */
+
+.oui-card-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--openui-surface-sunk);
+  border: 1px solid var(--openui-border);
+  color: var(--openui-text-muted);
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.5;
+}
+.oui-card-tag--info {
+  background: var(--openui-info-soft);
+  border-color: transparent;
+  color: var(--openui-info);
+}
+.oui-card-tag--success {
+  background: var(--openui-success-soft);
+  border-color: transparent;
+  color: var(--openui-success);
+}
+.oui-card-tag--warning {
+  background: var(--openui-warning-soft);
+  border-color: transparent;
+  color: var(--openui-warning);
+}
+.oui-card-tag--danger {
+  background: var(--openui-danger-soft);
+  border-color: transparent;
+  color: var(--openui-danger);
+}
+
+/* ─── Card block layout: a responsive grid, or a horizontal scroller ─── */
+
+.oui-card-block {
+  --oui-card-gap: var(--openui-space-m);
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+}
+
+.oui-card-block__track {
+  display: grid;
+  gap: var(--oui-card-gap);
+  grid-template-columns: repeat(var(--oui-card-cols, 2), minmax(0, 1fr));
+}
+
+.oui-card-block--per-row-2 {
+  --oui-card-cols: 2;
+}
+.oui-card-block--per-row-3 {
+  --oui-card-cols: 3;
+}
+
+/* A lone last card spans the row instead of leaving a hole. */
+.oui-card-block--per-row-2 .oui-card-block__cell:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.oui-card-block__cell {
+  display: flex;
+  min-width: 0;
+}
+
+.oui-card-block__cell > * {
+  flex: 1;
+  min-width: 0;
+}
+
+.oui-card-block--carousel .oui-card-block__track {
+  display: flex;
+  overflow-x: auto;
+  padding-bottom: var(--openui-space-xs);
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+
+.oui-card-block--carousel .oui-card-block__cell {
+  flex: 0 0 min(280px, 85%);
+  scroll-snap-align: start;
+}
+
+.oui-card-block--carousel.oui-card-block--composite .oui-card-block__cell,
+.oui-card-block--carousel.oui-card-block--visual .oui-card-block__cell {
+  flex-basis: min(320px, 85%);
+}
+
+@container (max-width: 560px) {
+  .oui-card-block--responsive.oui-card-block--grid .oui-card-block__track {
+    --oui-card-cols: 2;
+  }
+  .oui-card-block--responsive.oui-card-block--per-row-2.oui-card-block--grid .oui-card-block__track {
+    --oui-card-cols: 1;
+  }
+}
+
+@container (max-width: 360px) {
+  .oui-card-block--responsive.oui-card-block--grid .oui-card-block__track {
+    --oui-card-cols: 1;
+  }
+}
+
+/* ─── Shared card surface ─── */
+
+.oui-value-card,
+.oui-overview-card,
+.oui-context-card,
+.oui-composite-card,
+.oui-visual-card {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  border-radius: var(--openui-radius-l);
+  transition:
+    box-shadow 150ms ease,
+    transform 150ms ease,
+    border-color 150ms ease;
+}
+
+.oui-value-card--clickable,
+.oui-overview-card--clickable,
+.oui-context-card--clickable,
+.oui-composite-card--clickable,
+.oui-visual-card--clickable {
+  cursor: pointer;
+}
+
+.oui-value-card--clickable:hover,
+.oui-overview-card--clickable:hover,
+.oui-context-card--clickable:hover,
+.oui-composite-card--clickable:hover,
+.oui-visual-card--clickable:hover {
+  border-color: var(--openui-border-strong);
+  transform: translateY(-1px);
+}
+
+.oui-value-card:focus-visible,
+.oui-overview-card:focus-visible,
+.oui-context-card:focus-visible,
+.oui-composite-card:focus-visible,
+.oui-visual-card:focus-visible {
+  outline: none;
+  box-shadow: var(--openui-focus);
+}
+
+/* ─── SnippetCardBlock ─── */
+
+.oui-value-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--openui-space-m);
+  padding: var(--openui-space-m) var(--openui-space-l);
+  overflow: hidden;
+  border: 1px solid var(--openui-border);
+}
+
+.oui-value-card--static {
+  background: var(--openui-surface-sunk);
+}
+
+.oui-value-card--clickable {
+  background: var(--openui-surface);
+  box-shadow: var(--openui-shadow);
+}
+
+.oui-value-card__lhs {
+  flex: 1;
+  min-width: 0;
+}
+
+.oui-value-card__lhs .oui-icon-text,
+.oui-value-card__lhs .oui-image-text {
+  width: 100%;
+}
+
+.oui-value-card__rhs {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  max-width: 50%;
+  min-width: 0;
+  color: var(--openui-text-subtle);
+}
+
+.oui-value-card__rhs .oui-text-block {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.oui-value-card__lhs .oui-text-block__primary,
+.oui-value-card__lhs .oui-text-block__secondary,
+.oui-value-card__rhs .oui-text-block__primary,
+.oui-value-card__rhs .oui-text-block__secondary {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.oui-value-card__lhs .oui-text-block,
+.oui-value-card__rhs .oui-text-block {
+  max-width: 100%;
+}
+
+/* ─── OverviewCardBlock ─── */
+
+.oui-overview-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--openui-space-m);
+  padding: var(--openui-space-l);
+  background: var(--openui-surface);
+  border: 1px solid var(--openui-border);
+  box-shadow: var(--openui-shadow);
+}
+
+.oui-overview-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--openui-space-s);
+  color: var(--openui-text-subtle);
+}
+
+.oui-overview-card__heading {
+  min-width: 0;
+}
+
+/* ─── ContextCardBlock ─── */
+
+.oui-context-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--openui-space-l);
+  min-height: 120px;
+  padding: var(--openui-space-l);
+  border: 1px solid var(--openui-border);
+  background-color: var(--openui-surface);
+  background-size: cover;
+  background-position: center;
+  overflow: hidden;
+}
+
+.oui-context-card--gray {
+  background-color: var(--openui-surface-sunk);
+}
+
+.oui-context-card--image {
+  border-color: transparent;
+  color: #fff;
+}
+
+.oui-context-card--image::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.65));
+}
+
+.oui-context-card--image > * {
+  position: relative;
+}
+
+.oui-context-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--openui-space-s);
+  color: var(--openui-text-subtle);
+}
+
+.oui-context-card--image .oui-context-card__top,
+.oui-context-card--image .oui-context-card__title {
+  color: rgb(255 255 255 / 0.85);
+}
+
+.oui-context-card__title {
+  font-size: 13px;
+  color: var(--openui-text-muted);
+}
+
+.oui-context-card__body {
+  display: block;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+/* ─── CompositeCardBlock ─── */
+
+.oui-composite-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--openui-space-m);
+  padding: var(--openui-space-l);
+  background: var(--openui-surface);
+  border: 1px solid var(--openui-border);
+  box-shadow: var(--openui-shadow);
+  overflow: hidden;
+}
+
+.oui-composite-card__header {
+  min-width: 0;
+}
+
+.oui-composite-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--openui-space-s);
+  flex: 1;
+  min-width: 0;
+}
+
+.oui-composite-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--openui-space-m);
+  margin-top: auto;
+  padding-top: var(--openui-space-m);
+  border-top: 1px solid var(--openui-border);
+}
+
+.oui-composite-card__chevron {
+  position: absolute;
+  top: var(--openui-space-m);
+  right: var(--openui-space-m);
+  color: var(--openui-text-subtle);
+  line-height: 0;
+}
+
+/* ─── VisualCardBlock ─── */
+
+.oui-visual-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--openui-space-xl);
+  min-height: 220px;
+  padding: var(--openui-space-m);
+  overflow: hidden;
+  border: 1px solid var(--openui-border);
+  background-color: var(--openui-surface-sunk);
+  background-image:
+    linear-gradient(180deg, rgb(0 0 0 / 0.05) 30%, rgb(0 0 0 / 0.45)),
+    var(--oui-visual-card-image, none);
+  background-size: cover;
+  background-position: center;
+}
+
+.oui-visual-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--openui-space-s);
+  color: #fff;
+}
+
+.oui-visual-card__bottom {
+  padding: var(--openui-space-m);
+  border-radius: var(--openui-radius-m);
+  background: var(--openui-surface);
+  box-shadow: var(--openui-shadow);
+}

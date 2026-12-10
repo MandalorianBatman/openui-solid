@@ -1,0 +1,28 @@
+{
+  "name": "solid-chat-example",
+  "private": true,
+  "type": "module",
+  "description": "A chat whose answers are live Solid interfaces: OpenUI Lang streamed from Claude (or replayed) and drawn with openui-solid.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "@solidjs/web": "^2.0.5",
+    "openui-solid": "workspace:*",
+    "openui-solid-ui": "workspace:*",
+    "solid-js": "^2.0.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.28.0",
+    "@solidjs/babel-plugin": "^2.0.4",
+    "@solidjs/vite-plugin": "^3.0.1",
+    "@types/node": "^24.0.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "openui-solid-monorepo",
+  "private": true,
+  "type": "module",
+  "description": "OpenUI Lang renderer for Solid 2: streaming generative UI, native Solid components.",
+  "license": "MIT",
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  },
+  "scripts": {
+    "dev": "pnpm --filter solid-chat-example dev",
+    "build": "pnpm -r --filter ./packages/** build",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck"
+  }
+}

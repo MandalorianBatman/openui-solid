@@ -1,0 +1,406 @@
+/* openui-solid-ui: design tokens and the base components. Light by default; dark with
+   [data-theme="dark"] on any ancestor, or automatically under prefers-color-scheme: dark
+   unless [data-theme="light"] is set. Every class starts with .oui- */
+
+:root,
+[data-theme="light"] {
+  --openui-font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --openui-font-mono: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+
+  --openui-space-xs: 4px;
+  --openui-space-s: 8px;
+  --openui-space-m: 12px;
+  --openui-space-l: 16px;
+  --openui-space-xl: 24px;
+  --openui-space-2xl: 32px;
+
+  --openui-radius-s: 6px;
+  --openui-radius-m: 10px;
+  --openui-radius-l: 14px;
+
+  --openui-bg: #ffffff;
+  --openui-surface: #ffffff;
+  --openui-surface-sunk: #f4f5f7;
+  --openui-surface-hover: #f0f1f4;
+  --openui-border: #e3e5ea;
+  --openui-border-strong: #c9ccd4;
+  --openui-text: #16181d;
+  --openui-text-muted: #5d6270;
+  --openui-text-subtle: #8a8f9c;
+  --openui-accent: #4f46e5;
+  --openui-accent-hover: #4338ca;
+  --openui-accent-soft: #eef0ff;
+  --openui-accent-text: #ffffff;
+  --openui-success: #15803d;
+  --openui-success-soft: #e8f6ee;
+  --openui-warning: #b45309;
+  --openui-warning-soft: #fdf3e3;
+  --openui-danger: #c62828;
+  --openui-danger-soft: #fdecec;
+  --openui-info: #0369a1;
+  --openui-info-soft: #e6f3fa;
+  --openui-shadow: 0 1px 2px rgb(16 24 40 / 0.06), 0 1px 3px rgb(16 24 40 / 0.08);
+  --openui-focus: 0 0 0 3px rgb(79 70 229 / 0.25);
+
+  /* Categorical chart colors, in order. */
+  --openui-chart-1: #4f46e5;
+  --openui-chart-2: #0d9488;
+  --openui-chart-3: #f59e0b;
+  --openui-chart-4: #e11d48;
+  --openui-chart-5: #0284c7;
+  --openui-chart-6: #7c3aed;
+  --openui-chart-7: #65a30d;
+  --openui-chart-8: #db2777;
+
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --openui-bg: #0f1115;
+  --openui-surface: #171a21;
+  --openui-surface-sunk: #12141a;
+  --openui-surface-hover: #1f232c;
+  --openui-border: #2a2f3a;
+  --openui-border-strong: #3a404d;
+  --openui-text: #eceef2;
+  --openui-text-muted: #a3a9b6;
+  --openui-text-subtle: #737a88;
+  --openui-accent: #818cf8;
+  --openui-accent-hover: #a5b4fc;
+  --openui-accent-soft: #23264a;
+  --openui-accent-text: #0f1115;
+  --openui-success: #4ade80;
+  --openui-success-soft: #13291c;
+  --openui-warning: #fbbf24;
+  --openui-warning-soft: #2e2410;
+  --openui-danger: #f87171;
+  --openui-danger-soft: #331717;
+  --openui-info: #38bdf8;
+  --openui-info-soft: #0f2633;
+  --openui-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+  --openui-focus: 0 0 0 3px rgb(129 140 248 / 0.35);
+  --openui-chart-1: #818cf8;
+  --openui-chart-2: #2dd4bf;
+  --openui-chart-3: #fbbf24;
+  --openui-chart-4: #fb7185;
+  --openui-chart-5: #38bdf8;
+  --openui-chart-6: #a78bfa;
+  --openui-chart-7: #a3e635;
+  --openui-chart-8: #f472b6;
+  color-scheme: dark;
+}
+
+.openui-renderer {
+  font-family: var(--openui-font);
+  color: var(--openui-text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.openui-renderer *,
+.openui-renderer *::before,
+.openui-renderer *::after {
+  box-sizing: border-box;
+}
+
+/* ─── Layout ─── */
+
+.oui-stack {
+  min-width: 0;
+}
+
+.oui-card {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding: var(--openui-space-l);
+  border-radius: var(--openui-radius-l);
+}
+
+.oui-card--card {
+  background: var(--openui-surface);
+  border: 1px solid var(--openui-border);
+  box-shadow: var(--openui-shadow);
+}
+
+.oui-card--sunk {
+  background: var(--openui-surface-sunk);
+  border: 1px solid var(--openui-border);
+}
+
+.oui-card--clear {
+  background: transparent;
+  padding: 0;
+}
+
+.oui-card-header__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.oui-card-header__subtitle {
+  margin: 2px 0 0;
+  color: var(--openui-text-muted);
+  font-size: 13px;
+}
+
+.oui-separator--horizontal {
+  height: 1px;
+  width: 100%;
+  background: var(--openui-border);
+}
+
+.oui-separator--vertical {
+  width: 1px;
+  align-self: stretch;
+  background: var(--openui-border);
+}
+
+/* ─── Text and markdown ─── */
+
+.oui-text--small {
+  font-size: 13px;
+}
+.oui-text--large {
+  font-size: 17px;
+}
+.oui-text--small-heavy {
+  font-size: 13px;
+  font-weight: 600;
+}
+.oui-text--large-heavy {
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.oui-md > :first-child {
+  margin-top: 0;
+}
+.oui-md > :last-child {
+  margin-bottom: 0;
+}
+.oui-md p,
+.oui-md ul,
+.oui-md ol {
+  margin: 0 0 0.6em;
+}
+.oui-md ul,
+.oui-md ol {
+  padding-left: 1.3em;
+}
+.oui-md h1,
+.oui-md h2,
+.oui-md h3,
+.oui-md h4 {
+  margin: 0.8em 0 0.4em;
+  line-height: 1.3;
+}
+.oui-md h1 {
+  font-size: 1.4em;
+}
+.oui-md h2 {
+  font-size: 1.25em;
+}
+.oui-md h3 {
+  font-size: 1.1em;
+}
+.oui-md a {
+  color: var(--openui-accent);
+}
+.oui-md code {
+  font-family: var(--openui-font-mono);
+  font-size: 0.9em;
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  background: var(--openui-surface-sunk);
+}
+.oui-md pre {
+  overflow-x: auto;
+  padding: var(--openui-space-m);
+  border-radius: var(--openui-radius-m);
+  background: var(--openui-surface-sunk);
+}
+.oui-md pre code {
+  padding: 0;
+  background: none;
+}
+.oui-md blockquote {
+  margin: 0 0 0.6em;
+  padding-left: var(--openui-space-m);
+  border-left: 3px solid var(--openui-border-strong);
+  color: var(--openui-text-muted);
+}
+.oui-md table {
+  border-collapse: collapse;
+}
+.oui-md th,
+.oui-md td {
+  padding: 4px 8px;
+  border: 1px solid var(--openui-border);
+}
+
+/* ─── Buttons ─── */
+
+.oui-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--openui-space-s);
+}
+
+.oui-buttons--column {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.oui-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid transparent;
+  border-radius: var(--openui-radius-s);
+  font: inherit;
+  font-weight: 550;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.oui-button:focus-visible {
+  outline: none;
+  box-shadow: var(--openui-focus);
+}
+
+.oui-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.oui-button--extra-small {
+  height: 24px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+.oui-button--small {
+  height: 30px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+.oui-button--medium {
+  height: 36px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+.oui-button--large {
+  height: 42px;
+  padding: 0 20px;
+  font-size: 15px;
+}
+
+.oui-button--primary {
+  background: var(--openui-accent);
+  color: var(--openui-accent-text);
+}
+.oui-button--primary:hover:not(:disabled) {
+  background: var(--openui-accent-hover);
+}
+.oui-button--secondary {
+  background: var(--openui-surface);
+  border-color: var(--openui-border-strong);
+  color: var(--openui-text);
+}
+.oui-button--secondary:hover:not(:disabled) {
+  background: var(--openui-surface-hover);
+}
+.oui-button--tertiary {
+  background: transparent;
+  color: var(--openui-text-muted);
+}
+.oui-button--tertiary:hover:not(:disabled) {
+  background: var(--openui-surface-hover);
+  color: var(--openui-text);
+}
+.oui-button--destructive.oui-button--primary {
+  background: var(--openui-danger);
+  color: #fff;
+}
+.oui-button--destructive:not(.oui-button--primary) {
+  color: var(--openui-danger);
+}
+
+/* ─── Forms ─── */
+
+.oui-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--openui-space-l);
+}
+
+.oui-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.oui-field__label,
+.oui-label {
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--openui-text);
+}
+
+.oui-field__required {
+  margin-left: 2px;
+  color: var(--openui-danger);
+}
+
+.oui-field__hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--openui-text-muted);
+}
+
+.oui-field__hint--error {
+  color: var(--openui-danger);
+}
+
+/* Shared by every text-like control (Input, TextArea, Select trigger, DatePicker). */
+.oui-input {
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 10px;
+  border: 1px solid var(--openui-border-strong);
+  border-radius: var(--openui-radius-s);
+  background: var(--openui-surface);
+  color: var(--openui-text);
+  font: inherit;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.oui-input::placeholder {
+  color: var(--openui-text-subtle);
+}
+
+.oui-input:focus {
+  outline: none;
+  border-color: var(--openui-accent);
+  box-shadow: var(--openui-focus);
+}
+
+.oui-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.oui-field:has(.oui-field__hint--error) .oui-input {
+  border-color: var(--openui-danger);
+}
