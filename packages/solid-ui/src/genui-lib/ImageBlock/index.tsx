@@ -2,6 +2,7 @@
 import { defineComponent } from "openui-solid";
 import { createEffect, createMemo, createSignal, Show } from "solid-js";
 import { ImageBlockSchema } from "./schema";
+import { retryImage } from "../../shared/retryImage";
 
 export { ImageBlockSchema } from "./schema";
 
@@ -34,7 +35,7 @@ export const ImageBlock = defineComponent({
               src={src()}
               alt={p.props.alt ?? ""}
               onLoad={() => setLoaded(true)}
-              onError={() => setFailed(true)}
+              ref={retryImage(() => setFailed(true))}
             />
           </Show>
           <Show when={!loaded() && !failed()}>

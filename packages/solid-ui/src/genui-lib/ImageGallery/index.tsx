@@ -4,6 +4,7 @@ import { defineComponent } from "openui-solid";
 import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
 import { Markdown } from "../../shared/Markdown";
 import { ImageGallerySchema } from "./schema";
+import { retryImage } from "../../shared/retryImage";
 
 export { ImageGallerySchema } from "./schema";
 
@@ -57,7 +58,7 @@ export const ImageGallery = defineComponent({
                 aria-label={image().alt ? `Enlarge: ${image().alt}` : "Enlarge image"}
                 onClick={() => setSelected(i)}
               >
-                <img src={image().src} alt={image().alt ?? ""} loading="lazy" />
+                <img src={image().src} alt={image().alt ?? ""} loading="lazy" ref={retryImage()} />
               </button>
             )}
           </For>
@@ -98,6 +99,7 @@ export const ImageGallery = defineComponent({
                     class="oui-image-gallery__full"
                     src={current()?.src}
                     alt={current()?.alt ?? ""}
+                    ref={retryImage()}
                   />
                   <Show when={current()?.details}>
                     <Markdown class="oui-image-gallery__details" text={current()?.details} />

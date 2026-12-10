@@ -15,6 +15,8 @@ interface Turn {
   streaming: Accessor<boolean>;
   error: Accessor<string | null>;
   source: Mode;
+  /** The live model that answered, for the source panel. */
+  model: string;
 }
 
 let nextId = 0;
@@ -28,12 +30,18 @@ export function App() {
     window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light",
   );
   const [draft, setDraft] = createSignal("");
+  // Which model Live mode streams from (configured on the server, see server/chatApi.ts).
+  const [liveModel, setLiveModel] = createSignal("Claude");
   const [busy, setBusy] = createSignal(false);
   let controller: AbortController | null = null;
   let scroller: HTMLElement | undefined;
 
   onSettled(() => {
     document.documentElement.dataset.theme = theme();
+    fetch("/api/info")
+      .then((r) => r.json() as Promise<{ provider: string; model: string }>)
+      .then((info) => setLiveModel(info.provider === "Claude" ? "Claude" : info.model))
+      .catch(() => {});
   });
 
   const toggleTheme = () => {
@@ -55,7 +63,7 @@ export function App() {
     const [streaming, setStreaming] = createSignal(true);
     const [error, setError] = createSignal<string | null>(null);
     const source = mode();
-    const turn: Turn = { id: ++nextId, prompt, text, streaming, error, source };
+    const turn: Turn = { id: ++nextId, prompt, text, streaming, error, source, model: liveModel() };
     const messages = [...history(), { role: "user" as const, content: prompt }];
     setTurns((all) => [...all, turn]);
     setDraft("");
@@ -125,7 +133,7 @@ export function App() {
               class={{ active: mode() === "live" }}
               onClick={() => setMode("live")}
             >
-              Live · Claude
+              Live · {liveModel()}
             </button>
           </div>
           <Show when={mode() === "replay"}>
@@ -164,7 +172,7 @@ export function App() {
               <p>
                 The model writes OpenUI Lang; <code>openui-solid</code> draws it as native Solid
                 components while it streams. Pick a prompt, or switch to <strong>Live</strong> and
-                ask Claude anything.
+                ask anything.
               </p>
               <div class="samples">
                 <For each={SAMPLES}>
@@ -210,7 +218,7 @@ export function App() {
                         <span>
                           {turn.text().length} chars
                           {turn.streaming() ? " · streaming" : ""}
-                          {turn.source === "live" ? " · Claude" : " · replay"}
+                          {turn.source === "live" ? ` · ${turn.model}` : " · replay"}
                         </span>
                       </div>
                       <pre>
@@ -239,7 +247,7 @@ export function App() {
           rows="1"
           placeholder={
             mode() === "live"
-              ? "Ask Claude for anything: a dashboard, a form, a comparison…"
+              ? `Ask ${liveModel()} for anything: a dashboard, a form, a comparison…`
               : "Replay mode plays recorded answers; switch to Live for your own prompts"
           }
           value={draft()}
