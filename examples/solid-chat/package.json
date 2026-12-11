@@ -2,12 +2,17 @@
   "name": "solid-chat-example",
   "private": true,
   "type": "module",
-  "description": "A chat whose answers are live Solid interfaces: OpenUI Lang streamed from Claude (or replayed) and drawn with openui-solid.",
+  "description": "A chat whose answers are live Solid interfaces: OpenUI Lang streamed from MiniMax or Claude (or replayed) and drawn with openui-solid.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint ./src ./server",
+    "lint:check": "eslint ./src ./server",
+    "format:check": "prettier --check ./src ./server",
+    "ci": "pnpm run lint:check && pnpm run format:check && pnpm run typecheck",
+    "verify": "pnpm typecheck && pnpm lint && pnpm build"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
@@ -18,11 +23,11 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@babel/core": "^7.28.0",
-    "@solidjs/babel-plugin": "^2.0.4",
-    "@solidjs/vite-plugin": "^3.0.1",
-    "@types/node": "^24.0.0",
-    "typescript": "^7.0.2",
-    "vite": "^8.4.2"
+    "@babel/core": "catalog:",
+    "@solidjs/babel-plugin": "catalog:",
+    "@solidjs/vite-plugin": "catalog:",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:"
   }
 }

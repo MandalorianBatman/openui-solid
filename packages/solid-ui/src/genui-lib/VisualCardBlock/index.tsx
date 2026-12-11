@@ -1,8 +1,17 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
 import type { SubComponentOf } from "openui-solid";
-import { defineComponent, RenderNode, useFormName, useIsStreaming, useTriggerAction } from "openui-solid";
-import { CardBlockLayout, cardKeyDown, toCssUrl } from "../../shared/CardBlockLayout";
-import { CardIcon } from "../../shared/CardIcon";
+import {
+  defineComponent,
+  RenderNode,
+  useFormName,
+  useIsStreaming,
+  useTriggerAction,
+} from "openui-solid";
+import {
+  CardBlockLayout,
+  clickableCardProps,
+} from "../../components/_shared/cards/CardBlockLayout";
+import { CardIcon } from "../../components/_shared/cards/CardIcon";
+import { toCssUrl } from "../../components/_shared/utils/safeUrl";
 import { withItemContext } from "../cardActionUtils";
 import { CardTag } from "../cardTagUtils";
 import { VisualCardBlockSchema, type VisualCardItemProps } from "./schema";
@@ -56,13 +65,13 @@ export const VisualCardBlock = defineComponent({
           const image = () => toCssUrl(item().props.bgImageSrc);
           return (
             <div
-              class={["oui-visual-card", clickable() ? "oui-visual-card--clickable" : "oui-visual-card--static"]}
+              class={[
+                "oui-visual-card",
+                clickable() ? "oui-visual-card--clickable" : "oui-visual-card--static",
+              ]}
               style={{ "--oui-visual-card-image": image() }}
               aria-label={image() ? item().props.bgImageAlt : undefined}
-              role={clickable() ? "button" : undefined}
-              tabindex={clickable() ? 0 : undefined}
-              onClick={() => clickable() && onItemClick(index)}
-              onKeyDown={(e) => clickable() && cardKeyDown(() => onItemClick(index))(e)}
+              {...clickableCardProps(clickable, () => onItemClick(index))}
             >
               <div class="oui-visual-card__top">
                 <div class="oui-visual-card__tag">

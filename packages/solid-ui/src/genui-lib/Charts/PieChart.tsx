@@ -1,9 +1,8 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
-import { createMemo, Show } from "solid-js";
 import { defineComponent, useIsQueryLoading } from "openui-solid";
+import { createMemo, Show } from "solid-js";
 import { z } from "zod/v4";
+import { PieSvg } from "../../components/Charts/PieSvg";
 import { asArray, buildSliceData } from "../helpers";
-import { PieSvg } from "./svg/PieSvg";
 
 export const PieChartSchema = z.object({
   labels: z.array(z.string()),
@@ -34,9 +33,17 @@ export const PieChart = defineComponent({
     return (
       <Show
         when={data().length > 0}
-        fallback={<Show when={isQueryLoading()}><div class="oui-chart oui-chart--skeleton" /></Show>}
+        fallback={
+          <Show when={isQueryLoading()}>
+            <div class="oui-chart oui-chart--skeleton" />
+          </Show>
+        }
       >
-        <PieSvg data={data()} variant={p.props.variant ?? "pie"} appearance={p.props.appearance ?? "circular"} />
+        <PieSvg
+          data={data()}
+          variant={p.props.variant ?? "pie"}
+          appearance={p.props.appearance ?? "circular"}
+        />
       </Show>
     );
   },

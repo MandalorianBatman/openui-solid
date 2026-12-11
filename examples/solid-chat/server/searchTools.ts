@@ -21,7 +21,12 @@ const clampLimit = (value: unknown, fallback: number, max: number) => {
 };
 
 const stripHtml = (html: unknown) =>
-  typeof html === "string" ? html.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim() : "";
+  typeof html === "string"
+    ? html
+        .replace(/<[^>]*>/g, "")
+        .replace(/\s+/g, " ")
+        .trim()
+    : "";
 
 /** One Commons search: freely licensed photos matching every word of `query`. */
 async function commonsSearch(query: string, limit: number): Promise<ImageResult[]> {
@@ -47,16 +52,26 @@ async function commonsSearch(query: string, limit: number): Promise<ImageResult[
   }
   if (!response.ok) throw new Error(`Wikimedia Commons answered ${response.status}`);
   const data = (await response.json()) as {
-    query?: { pages?: Record<string, { title: string; index?: number; imageinfo?: Array<Record<string, any>> }> };
+    query?: {
+      pages?: Record<
+        string,
+        { title: string; index?: number; imageinfo?: Array<Record<string, any>> }
+      >;
+    };
   };
 
-  const pages = Object.values(data.query?.pages ?? {}).sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
+  const pages = Object.values(data.query?.pages ?? {}).sort(
+    (a, b) => (a.index ?? 0) - (b.index ?? 0),
+  );
   const images: ImageResult[] = [];
   for (const page of pages) {
     const info = page.imageinfo?.[0];
     if (!info || !/^image\/(jpeg|png|webp)$/.test(info.mime)) continue;
     const meta = info.extmetadata ?? {};
-    const alt = page.title.replace(/^File:/, "").replace(/\.[a-z0-9]+$/i, "").replace(/_/g, " ");
+    const alt = page.title
+      .replace(/^File:/, "")
+      .replace(/\.[a-z0-9]+$/i, "")
+      .replace(/_/g, " ");
     const credit = [stripHtml(meta.Artist?.value), stripHtml(meta.LicenseShortName?.value)]
       .filter(Boolean)
       .join(" · ");
@@ -75,7 +90,9 @@ async function commonsSearch(query: string, limit: number): Promise<ImageResult[
  * Commons matches every word, so a long query ("Kyoto temples Kinkaku-ji Ryoan-ji ...") can find
  * nothing: then its first three words, then its first two, are searched too.
  */
-export async function searchImages(args: Record<string, unknown>): Promise<{ images: ImageResult[] }> {
+export async function searchImages(
+  args: Record<string, unknown>,
+): Promise<{ images: ImageResult[] }> {
   const query = String(args.query ?? "").trim();
   if (!query) return { images: [] };
   const limit = clampLimit(args.limit, 6, 12);
@@ -106,7 +123,10 @@ export async function webSearch(args: Record<string, unknown>): Promise<{ result
   if (!key) throw new Error("web_search needs MINIMAX_API_KEY in examples/solid-chat/.env");
   const limit = clampLimit(args.limit, 5, 10);
 
-  const base = (process.env.MINIMAX_BASE_URL ?? "https://api.minimax.io/anthropic").replace(/\/anthropic\/?$/, "");
+  const base = (process.env.MINIMAX_BASE_URL ?? "https://api.minimax.io/anthropic").replace(
+    /\/anthropic\/?$/,
+    "",
+  );
   const response = await fetch(`${base}/v1/coding_plan/search`, {
     method: "POST",
     headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },

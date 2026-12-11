@@ -1,11 +1,10 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
-import { createMemo, Show } from "solid-js";
 import { defineComponent } from "openui-solid";
+import { createMemo, Show } from "solid-js";
 import { z } from "zod/v4";
-import { toChartNumber } from "../chartValue";
+import { ScatterSvg, type ScatterDataset } from "../../components/Charts/ScatterSvg";
+import { toChartNumber } from "../../components/Charts/utils/chartValue";
 import { asArray, hasAllProps } from "../helpers";
 import { ScatterSeriesSchema } from "./ScatterSeries";
-import { ScatterSvg, type ScatterDataset } from "./svg/ScatterSvg";
 
 export const ScatterChartSchema = z.object({
   datasets: z.array(ScatterSeriesSchema),
@@ -13,7 +12,14 @@ export const ScatterChartSchema = z.object({
   yLabel: z.string().optional(),
 });
 
-const unwrap = (node: any) => (node?.type === "element" ? node.props : node);
+type NodeProps = Record<string, unknown>;
+
+/** An element node's props, or the value itself when it is already plain props. */
+function unwrap(node: unknown): NodeProps | undefined {
+  if (typeof node !== "object" || node === null) return undefined;
+  const element = node as { type?: unknown; props?: NodeProps };
+  return element.type === "element" ? element.props : (node as NodeProps);
+}
 
 export const ScatterChart = defineComponent({
   name: "ScatterChart",
@@ -22,12 +28,12 @@ export const ScatterChart = defineComponent({
   component: (p) => {
     const data = createMemo((): ScatterDataset[] => {
       if (!hasAllProps(p.props as Record<string, unknown>, "datasets")) return [];
-      return asArray((p.props as any).datasets).map((ds: any) => {
+      return asArray(p.props.datasets).map((ds) => {
         const dsProps = unwrap(ds);
         return {
           name: (dsProps?.name ?? "") as string,
           // Skip a point until both x and y arrive; a bad z just drops the size.
-          data: asArray(dsProps?.points).flatMap((pt: any) => {
+          data: asArray(dsProps?.points).flatMap((pt) => {
             const ptProps = unwrap(pt);
             const x = toChartNumber(ptProps?.x);
             const y = toChartNumber(ptProps?.y);

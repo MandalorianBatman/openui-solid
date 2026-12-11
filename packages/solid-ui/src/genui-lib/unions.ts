@@ -1,5 +1,3 @@
-// Ported from @openuidev/react-ui (MIT, Thesys Inc.): the schema is unchanged, so the model
-// sees the same component signatures as with OpenUI's React library.
 import { z } from "zod/v4";
 
 import { Callout } from "./Callout";
@@ -33,8 +31,6 @@ import { Buttons } from "./Buttons";
 import { Form } from "./Form";
 
 import { Steps } from "./Steps";
-
-import { ListBlock } from "./ListBlock";
 
 import { CompositeCardBlock } from "./CompositeCardBlock";
 import { ContextCardBlock } from "./ContextCardBlock";

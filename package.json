@@ -17,6 +17,37 @@
     "dev": "pnpm --filter solid-chat-example dev",
     "build": "pnpm -r --filter ./packages/** build",
     "test": "pnpm -r test",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "lint:check": "pnpm -r run lint:check",
+    "format:check": "pnpm -r run format:check",
+    "ci": "pnpm -r run ci"
+  },
+  "keywords": [
+    "openui",
+    "openui-lang",
+    "solid",
+    "solidjs",
+    "generative-ui",
+    "llm",
+    "streaming"
+  ],
+  "homepage": "https://github.com/MandalorianBatman/openui-solid#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MandalorianBatman/openui-solid.git"
+  },
+  "bugs": {
+    "url": "https://github.com/MandalorianBatman/openui-solid/issues"
+  },
+  "devDependencies": {
+    "@typescript-eslint/eslint-plugin": "catalog:",
+    "@typescript-eslint/parser": "catalog:",
+    "eslint": "catalog:",
+    "eslint-config-prettier": "catalog:",
+    "eslint-plugin-prettier": "catalog:",
+    "eslint-plugin-unused-imports": "catalog:",
+    "prettier": "^3.2.5",
+    "prettier-plugin-organize-imports": "^3.2.4",
+    "typescript": "~5.9.3"
   }
 }

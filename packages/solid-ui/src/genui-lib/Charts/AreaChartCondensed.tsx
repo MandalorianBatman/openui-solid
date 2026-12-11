@@ -1,9 +1,8 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
-import { createMemo, Show } from "solid-js";
 import { defineComponent } from "openui-solid";
+import { createMemo, Show } from "solid-js";
 import { z } from "zod/v4";
+import { XYChart } from "../../components/Charts/XYChart";
 import { buildChartData, hasAllProps } from "../helpers";
-import { XYChart } from "./svg/XYChart";
 import { SeriesSchema } from "./Series";
 
 export const AreaChartCondensedSchema = z.object({

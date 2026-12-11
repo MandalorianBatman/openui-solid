@@ -1,10 +1,9 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
 import { Portal } from "@solidjs/web";
 import { defineComponent } from "openui-solid";
 import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
-import { Markdown } from "../../shared/Markdown";
+import { Markdown } from "../../components/_shared/Markdown";
+import { retryImage } from "../../components/_shared/retryImage";
 import { ImageGallerySchema } from "./schema";
-import { retryImage } from "../../shared/retryImage";
 
 export { ImageGallerySchema } from "./schema";
 
@@ -48,7 +47,9 @@ export const ImageGallery = defineComponent({
       <Show when={images().length > 0}>
         <div
           class="oui-image-gallery"
-          ref={(el) => queueMicrotask(() => setHost(el.closest(".openui-renderer") ?? document.body))}
+          ref={(el) =>
+            queueMicrotask(() => setHost(el.closest(".openui-renderer") ?? document.body))
+          }
         >
           <For each={images()} keyed={false}>
             {(image, i) => (

@@ -1,4 +1,3 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
 import { defineComponent } from "openui-solid";
 import { LabelSchema } from "./schema";
 

@@ -1,9 +1,8 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
-import { createMemo, Show } from "solid-js";
 import { defineComponent } from "openui-solid";
+import { createMemo, Show } from "solid-js";
 import { z } from "zod/v4";
+import { StackedBarSvg } from "../../components/Charts/StackedBarSvg";
 import { asArray, buildSliceData } from "../helpers";
-import { StackedBarSvg } from "./svg/StackedBarSvg";
 
 export const SingleStackedBarChartSchema = z.object({
   labels: z.array(z.string()),

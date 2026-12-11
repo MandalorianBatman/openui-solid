@@ -1,7 +1,15 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
-import { defineComponent, RenderNode, useFormName, useIsStreaming, useTriggerAction } from "openui-solid";
-import { CardBlockLayout, cardKeyDown } from "../../shared/CardBlockLayout";
-import { CardIcon } from "../../shared/CardIcon";
+import {
+  defineComponent,
+  RenderNode,
+  useFormName,
+  useIsStreaming,
+  useTriggerAction,
+} from "openui-solid";
+import {
+  CardBlockLayout,
+  clickableCardProps,
+} from "../../components/_shared/cards/CardBlockLayout";
+import { CardIcon } from "../../components/_shared/cards/CardIcon";
 import { getStringProp, withItemContext } from "../cardActionUtils";
 import { SnippetCardBlockSchema, type SnippetCardItemNode } from "./schema";
 
@@ -55,11 +63,11 @@ export const SnippetCardBlock = defineComponent({
       >
         {(item, index) => (
           <div
-            class={["oui-value-card", clickable() ? "oui-value-card--clickable" : "oui-value-card--static"]}
-            role={clickable() ? "button" : undefined}
-            tabindex={clickable() ? 0 : undefined}
-            onClick={() => clickable() && onItemClick(index)}
-            onKeyDown={(e) => clickable() && cardKeyDown(() => onItemClick(index))(e)}
+            class={[
+              "oui-value-card",
+              clickable() ? "oui-value-card--clickable" : "oui-value-card--static",
+            ]}
+            {...clickableCardProps(clickable, () => onItemClick(index))}
           >
             <div
               class="oui-value-card__lhs"

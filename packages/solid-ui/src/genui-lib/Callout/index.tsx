@@ -1,7 +1,6 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
 import { defineComponent, useStateField } from "openui-solid";
 import { createEffect, Show } from "solid-js";
-import { Markdown } from "../../shared/Markdown";
+import { Markdown } from "../../components/_shared/Markdown";
 import { CalloutSchema } from "./schema";
 
 export { CalloutSchema } from "./schema";
@@ -27,7 +26,6 @@ export const Callout = defineComponent({
     const isVisible = () =>
       !field.isReactive || field.value === true || (field.value as unknown) === "true";
 
-    // Auto-dismiss: set $visible = false after 3s.
     createEffect(
       () => field.isReactive && isVisible(),
       (dismissable) => {

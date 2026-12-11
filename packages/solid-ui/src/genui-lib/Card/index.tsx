@@ -1,6 +1,5 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
 import { defineComponent, RenderNode } from "openui-solid";
-import { flexStyle } from "../../shared/flex";
+import { flexStyle } from "../../components/_shared/flex";
 import { CardSchema } from "./schema";
 
 export { CardSchema } from "./schema";

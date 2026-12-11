@@ -1,3 +1,24 @@
 packages:
-  - packages/*
-  - examples/*
+  - "packages/*"
+  - "examples/*"
+
+# Centralized dependency versions shared across packages.
+# Reference these from a package.json with the "catalog:" protocol.
+catalog:
+  "@babel/core": "^7.28.0"
+  "@solidjs/babel-plugin": "^2.0.4"
+  "@solidjs/vite-plugin": "^3.0.1"
+  "@solidjs/web": "^2.0.5"
+  "@types/node": "^24"
+  "@typescript-eslint/eslint-plugin": "^8.56.1"
+  "@typescript-eslint/parser": "^8.56.1"
+  eslint: "^9.0.0"
+  eslint-config-prettier: "^10.1.8"
+  eslint-plugin-prettier: "^5.5.5"
+  eslint-plugin-unused-imports: "^4.4.1"
+  jsdom: "^31.1.0"
+  solid-js: "^2.0.5"
+  typescript: "^7.0.2"
+  vite: "^8.4.2"
+  vitest: "^5.1.2"
+  zod: "^4.6.7"

@@ -1,0 +1,13 @@
+/** A URL from the model, or undefined when its scheme could run script. */
+export function safeUrl(url: string | null | undefined): string | undefined {
+  const trimmed = url?.trim();
+  if (!trimmed || /^(?:javascript|data|vbscript|file)\s*:/i.test(trimmed)) return undefined;
+  return trimmed;
+}
+
+/** A CSS `url("...")` value for a model-provided image URL, or undefined when it is unsafe. */
+export function toCssUrl(url: string | null | undefined): string | undefined {
+  const safe = safeUrl(url);
+  if (!safe) return undefined;
+  return `url("${safe.replace(/[\\"\n\r]/g, (c) => `\\${c.charCodeAt(0).toString(16)} `)}")`;
+}

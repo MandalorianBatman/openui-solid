@@ -1,4 +1,3 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
 import {
   defineComponent,
   useFormName,
@@ -7,7 +6,8 @@ import {
   useStateField,
 } from "openui-solid";
 import { createMemo, For, Show } from "solid-js";
-import { SwitchItemSchema, createSwitchGroupSchema } from "./schema";
+import { checkedByName } from "../selectionFieldUtils";
+import { createSwitchGroupSchema, SwitchItemSchema } from "./schema";
 
 export { SwitchItemSchema } from "./schema";
 
@@ -36,22 +36,16 @@ export const SwitchGroup = defineComponent({
       ((p.props.items ?? []) as SwitchItemNode[]).filter((item) => item?.props?.name),
     );
 
-    // Aggregate: map of item name -> on/off, falling back to each item's defaultChecked.
-    const aggregate = createMemo(() => {
-      const stored = field.value as Record<string, boolean> | undefined;
-      const result: Record<string, boolean> = {};
-      for (const item of items()) {
-        const name = item.props.name as string;
-        result[name] = stored?.[name] ?? item.props.defaultChecked ?? false;
-      }
-      return result;
-    });
+    const aggregate = createMemo(() =>
+      checkedByName(items(), field.value as Record<string, boolean> | undefined),
+    );
 
     useSetDefaultValue({
       formName: useFormName(),
       componentType: "SwitchGroup",
       name: () => p.props.name,
-      defaultValue: () => (items().some((item) => item.props.defaultChecked) ? aggregate() : undefined),
+      defaultValue: () =>
+        items().some((item) => item.props.defaultChecked) ? aggregate() : undefined,
     });
 
     return (

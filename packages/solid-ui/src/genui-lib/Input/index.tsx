@@ -1,4 +1,3 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
 import {
   defineComponent,
   parseStructuredRules,
@@ -6,7 +5,8 @@ import {
   useIsStreaming,
   useStateField,
 } from "openui-solid";
-import { createEffect, createMemo } from "solid-js";
+import { createMemo } from "solid-js";
+import { useFieldRules } from "../useFieldRules";
 import { InputSchema } from "./schema";
 
 export { InputSchema } from "./schema";
@@ -24,14 +24,10 @@ export const Input = defineComponent({
     );
     const rules = createMemo(() => parseStructuredRules(p.props.rules));
 
-    // Register the field's rules with its Form once the answer is complete.
-    createEffect(
-      () => ({ streaming: isStreaming(), name: field.name, rules: rules() }),
-      ({ streaming, name, rules }) => {
-        if (streaming || rules.length === 0 || !validation) return;
-        validation.registerField(name, rules, () => field.value);
-        return () => validation.unregisterField(name);
-      },
+    useFieldRules(
+      () => field.name,
+      rules,
+      () => field.value,
     );
 
     return (

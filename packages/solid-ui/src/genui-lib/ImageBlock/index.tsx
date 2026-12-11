@@ -1,8 +1,7 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
 import { defineComponent } from "openui-solid";
 import { createEffect, createMemo, createSignal, Show } from "solid-js";
+import { retryImage } from "../../components/_shared/retryImage";
 import { ImageBlockSchema } from "./schema";
-import { retryImage } from "../../shared/retryImage";
 
 export { ImageBlockSchema } from "./schema";
 

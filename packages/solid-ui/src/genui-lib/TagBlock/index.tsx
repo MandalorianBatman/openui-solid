@@ -1,10 +1,10 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
 import { defineComponent } from "openui-solid";
 import { For } from "solid-js";
+import { TagPill } from "../../components/Tag/Tag";
 import { asArray } from "../helpers";
 import { TagBlockSchema } from "./schema";
 
-export { TagBlockSchema } from "./schema";
+export * from "./schema";
 
 export const TagBlock = defineComponent({
   name: "TagBlock",
@@ -13,11 +13,7 @@ export const TagBlock = defineComponent({
   component: (p) => (
     <div class="oui-tag-block">
       <For each={asArray(p.props.tags) as string[]} keyed={false}>
-        {(tag) => (
-          <span class={["oui-tag", `oui-tag--${p.props.size ?? "md"}`, "oui-tag--neutral"]}>
-            <span class="oui-tag__text">{String(tag())}</span>
-          </span>
-        )}
+        {(tag) => <TagPill text={String(tag())} size={p.props.size} />}
       </For>
     </div>
   ),

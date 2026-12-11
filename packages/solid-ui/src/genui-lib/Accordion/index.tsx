@@ -1,4 +1,3 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
 import {
   defineComponent,
   RenderNode,
@@ -22,7 +21,6 @@ type AccordionRenderProps = ComponentRenderProps<{
   items: SubComponentOf<{ value: string; trigger: string; content: unknown[] }>[];
 }>;
 
-/** Shared renderer: also usable by a chat library's Accordion variant (wider content union). */
 export const AccordionRenderer = (p: AccordionRenderProps) => {
   const uid = createUniqueId();
   const items = createMemo(() => p.props.items ?? []);

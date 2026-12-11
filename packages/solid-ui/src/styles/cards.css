@@ -329,7 +329,8 @@
   .oui-card-block--responsive.oui-card-block--grid .oui-card-block__track {
     --oui-card-cols: 2;
   }
-  .oui-card-block--responsive.oui-card-block--per-row-2.oui-card-block--grid .oui-card-block__track {
+  .oui-card-block--responsive.oui-card-block--per-row-2.oui-card-block--grid
+    .oui-card-block__track {
     --oui-card-cols: 1;
   }
 }

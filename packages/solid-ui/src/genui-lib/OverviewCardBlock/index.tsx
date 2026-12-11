@@ -1,7 +1,15 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
-import { defineComponent, RenderNode, useFormName, useIsStreaming, useTriggerAction } from "openui-solid";
-import { CardBlockLayout, cardKeyDown } from "../../shared/CardBlockLayout";
-import { CardIcon } from "../../shared/CardIcon";
+import {
+  defineComponent,
+  RenderNode,
+  useFormName,
+  useIsStreaming,
+  useTriggerAction,
+} from "openui-solid";
+import {
+  CardBlockLayout,
+  clickableCardProps,
+} from "../../components/_shared/cards/CardBlockLayout";
+import { CardIcon } from "../../components/_shared/cards/CardIcon";
 import { getStringProp, withItemContext } from "../cardActionUtils";
 import { OverviewCardBlockSchema, type OverviewCardItemNode } from "./schema";
 
@@ -52,10 +60,7 @@ export const OverviewCardBlock = defineComponent({
         {(item, index) => (
           <div
             class={["oui-overview-card", { "oui-overview-card--clickable": clickable() }]}
-            role={clickable() ? "button" : undefined}
-            tabindex={clickable() ? 0 : undefined}
-            onClick={() => clickable() && onItemClick(index)}
-            onKeyDown={(e) => clickable() && cardKeyDown(() => onItemClick(index))(e)}
+            {...clickableCardProps(clickable, () => onItemClick(index))}
           >
             <div class="oui-overview-card__top">
               <div class="oui-overview-card__heading">

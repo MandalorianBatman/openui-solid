@@ -1,4 +1,4 @@
-// Two sources of streamed text: a recorded answer replayed at model speed, or Claude live.
+// Two sources of streamed text: a recorded answer replayed at model speed, or the live model.
 
 const sleep = (ms: number, signal: AbortSignal) =>
   new Promise<void>((resolve) => {
@@ -29,7 +29,7 @@ export interface ChatMessage {
   content: string;
 }
 
-/** Streams Claude's answer from the example's /api/chat endpoint. */
+/** Streams the live model's answer from the dev server's /api/chat. */
 export async function* live(messages: ChatMessage[], signal: AbortSignal): AsyncGenerator<string> {
   const response = await fetch("/api/chat", {
     method: "POST",

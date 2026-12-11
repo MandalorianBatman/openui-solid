@@ -1,4 +1,3 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
 import {
   defineComponent,
   useGetFieldValue,
@@ -6,12 +5,17 @@ import {
   useSetFieldValue,
   useTriggerAction,
 } from "openui-solid";
-import { createEffect, createMemo, createSignal, For, Match, Show, Switch, untrack } from "solid-js";
 import {
-  EditableTableSchema,
-  type EditableTableData,
-  type EditableTableDataRow,
-} from "./schema";
+  createEffect,
+  createMemo,
+  createSignal,
+  For,
+  Match,
+  Show,
+  Switch,
+  untrack,
+} from "solid-js";
+import { EditableTableSchema, type EditableTableData, type EditableTableDataRow } from "./schema";
 
 export * from "./schema";
 
@@ -185,10 +189,18 @@ export const EditableTable = defineComponent({
           <div class="oui-editable-table__changes">
             <span class="oui-editable-table__count">{changedCount()} changes made</span>
             <span class="oui-editable-table__buttons">
-              <button type="button" class="oui-button oui-button--secondary oui-button--small" onClick={reset}>
+              <button
+                type="button"
+                class="oui-button oui-button--secondary oui-button--small"
+                onClick={reset}
+              >
                 Reset
               </button>
-              <button type="button" class="oui-button oui-button--primary oui-button--small" onClick={save}>
+              <button
+                type="button"
+                class="oui-button oui-button--primary oui-button--small"
+                onClick={save}
+              >
                 Save Changes
               </button>
             </span>

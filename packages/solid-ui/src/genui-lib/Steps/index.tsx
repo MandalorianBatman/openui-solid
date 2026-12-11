@@ -1,8 +1,7 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
 import { defineComponent, RenderNode } from "openui-solid";
 import { For } from "solid-js";
 import { z } from "zod/v4";
-import { Markdown } from "../../shared/Markdown";
+import { Markdown } from "../../components/_shared/Markdown";
 import { StepsItemSchema } from "./schema";
 
 export { StepsItemSchema } from "./schema";

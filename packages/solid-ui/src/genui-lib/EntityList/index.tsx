@@ -1,16 +1,10 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
 import { defineComponent } from "openui-solid";
 import { For, Show } from "solid-js";
-import { Markdown } from "../../shared/Markdown";
+import { Markdown } from "../../components/_shared/Markdown";
 import { asArray } from "../helpers";
 import { EntityListSchema, type EntityListRow } from "./schema";
 
-export {
-  EntityListSchema,
-  EntityListRowSchema,
-  type EntityListProps,
-  type EntityListRow,
-} from "./schema";
+export * from "./schema";
 
 type RowType = "header" | "body" | "footer";
 

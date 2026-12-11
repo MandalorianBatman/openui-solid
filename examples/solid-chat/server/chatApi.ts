@@ -75,7 +75,8 @@ const minimax = (model: string, apiKey: string): Provider => ({
       authToken: apiKey,
       baseURL: process.env.MINIMAX_BASE_URL ?? "https://api.minimax.io/anthropic",
     }),
-  missingCredentials: "MiniMax rejected the key in MINIMAX_API_KEY: check examples/solid-chat/.env.",
+  missingCredentials:
+    "MiniMax rejected the key in MINIMAX_API_KEY: check examples/solid-chat/.env.",
   stream: (client, system, messages, signal) =>
     textOf(
       client.messages.stream(
@@ -94,7 +95,9 @@ const minimax = (model: string, apiKey: string): Provider => ({
 function currentProvider(): Provider {
   const model = process.env.OPENUI_MODEL?.trim();
   const minimaxKey = process.env.MINIMAX_API_KEY?.trim();
-  return minimaxKey ? minimax(model || "MiniMax-M3", minimaxKey) : claude(model || "claude-opus-5-5");
+  return minimaxKey
+    ? minimax(model || "MiniMax-M3", minimaxKey)
+    : claude(model || "claude-opus-5-5");
 }
 
 class BodyTooLarge extends Error {}
@@ -170,10 +173,18 @@ function chatHandler(getSystemPrompt: () => Promise<string>): Connect.NextHandle
       try {
         args = await readJson(req, 16 * 1024);
       } catch (error) {
-        return fail(res, error instanceof BodyTooLarge ? 413 : 400, error instanceof BodyTooLarge ? "Body too large." : "Invalid JSON.");
+        return fail(
+          res,
+          error instanceof BodyTooLarge ? 413 : 400,
+          error instanceof BodyTooLarge ? "Body too large." : "Invalid JSON.",
+        );
       }
       try {
-        return sendJson(res, 200, await run(args && typeof args === "object" ? (args as Record<string, unknown>) : {}));
+        return sendJson(
+          res,
+          200,
+          await run(args && typeof args === "object" ? (args as Record<string, unknown>) : {}),
+        );
       } catch (error) {
         return fail(res, 502, error instanceof Error ? error.message : String(error));
       }
@@ -186,11 +197,17 @@ function chatHandler(getSystemPrompt: () => Promise<string>): Connect.NextHandle
     try {
       const body = (await readJson(req, 1024 * 1024)) as { messages?: unknown };
       if (!isMessages(body.messages) || body.messages.at(-1)?.role !== "user") {
-        return fail(res, 400, "Expected { messages: [{ role, content }] } ending with a user message.");
+        return fail(
+          res,
+          400,
+          "Expected { messages: [{ role, content }] } ending with a user message.",
+        );
       }
       messages = body.messages;
     } catch (error) {
-      return error instanceof BodyTooLarge ? fail(res, 413, "Conversation too large.") : fail(res, 400, "Invalid JSON.");
+      return error instanceof BodyTooLarge
+        ? fail(res, 413, "Conversation too large.")
+        : fail(res, 400, "Invalid JSON.");
     }
 
     const provider = currentProvider();
@@ -203,7 +220,12 @@ function chatHandler(getSystemPrompt: () => Promise<string>): Connect.NextHandle
       if (!client) clients.set(key, (client = provider.createClient()));
 
       let started = false;
-      for await (const text of provider.stream(client, await getSystemPrompt(), messages, abort.signal)) {
+      for await (const text of provider.stream(
+        client,
+        await getSystemPrompt(),
+        messages,
+        abort.signal,
+      )) {
         if (!started) {
           started = true;
           res.statusCode = 200;
@@ -213,7 +235,12 @@ function chatHandler(getSystemPrompt: () => Promise<string>): Connect.NextHandle
         }
         res.write(text);
       }
-      if (!started) return fail(res, 502, `${provider.name} returned no text (it may have declined the request).`);
+      if (!started)
+        return fail(
+          res,
+          502,
+          `${provider.name} returned no text (it may have declined the request).`,
+        );
       res.end();
     } catch (error) {
       if (abort.signal.aborted) return;

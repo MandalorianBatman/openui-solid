@@ -1,22 +1,25 @@
 import {
   createLibrary as coreCreateLibrary,
   defineComponent as coreDefineComponent,
-  type DefinedAction,
   type DefinedComponent as CoreDefinedComponent,
   type Library as CoreLibrary,
   type LibraryDefinition as CoreLibraryDefinition,
   type LibraryExtension as CoreLibraryExtension,
+  type DefinedAction,
 } from "@openuidev/lang-core";
 import type { Component, Element } from "solid-js";
 import type { z } from "zod/v4";
 import type { $ZodObject, $ZodType } from "zod/v4/core";
 
+// Re-export framework-agnostic types unchanged
 export type {
   ComponentGroup,
   PromptOptions,
   SubComponentOf,
   ToolDescriptor,
 } from "@openuidev/lang-core";
+
+// ─── Solid-specific types ────────────────────────────────────────────────────
 
 /**
  * Props every component renderer receives.
@@ -58,6 +61,8 @@ export type LibraryExtension<A extends AnyAction = AnyAction> = CoreLibraryExten
   A
 >;
 
+// ─── defineComponent (Solid) ─────────────────────────────────────────────────
+
 /**
  * Define a component: its name, Zod props schema, a description for the model, and the Solid
  * component that draws it. The returned `.ref` is used in parent schemas.
@@ -80,6 +85,8 @@ export function defineComponent<T extends $ZodObject>(config: {
 }): DefinedComponent<T> {
   return coreDefineComponent<T, ComponentRenderer<z.infer<T>>>(config);
 }
+
+// ─── createLibrary (Solid) ───────────────────────────────────────────────────
 
 /**
  * Create a component library from defined components, functions and custom actions.

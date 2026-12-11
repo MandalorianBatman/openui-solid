@@ -1,21 +1,28 @@
 import solid from "@solidjs/vite-plugin";
-import { defineConfig } from "vite";
+import { resolve } from "path";
+import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   plugins: [solid()],
   build: {
     lib: {
-      entry: "src/index.ts",
+      entry: resolve(import.meta.dirname, "src/index.ts"),
       formats: ["es"],
       fileName: "index",
     },
     rollupOptions: {
-      external: [/^solid-js/, /^@solidjs\//, /^@openuidev\//, /^zod/],
+      // Solid and lang-core stay external: one copy of solid-js and lang-core per app (reactivity, brands, registry).
+      external: [
+        /^solid-js(\/.*)?$/,
+        /^@solidjs\//,
+        /^@openuidev\/lang-core(\/.*)?$/,
+        /^zod(\/.*)?$/,
+      ],
     },
     sourcemap: true,
   },
   test: {
     environment: "jsdom",
-    include: ["src/**/*.test.{ts,tsx}", "test/**/*.test.{ts,tsx}"],
+    include: ["src/**/*.test.{ts,tsx}"],
   },
 });
