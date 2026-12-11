@@ -1,4 +1,3 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
 import {
   defineComponent,
   parseStructuredRules,
@@ -8,7 +7,8 @@ import {
   useSetDefaultValue,
   useStateField,
 } from "openui-solid";
-import { createEffect, createMemo, For } from "solid-js";
+import { createMemo, For } from "solid-js";
+import { useFieldRules } from "../useFieldRules";
 import { SliderSchema } from "./schema";
 
 export { SliderSchema } from "./schema";
@@ -44,13 +44,10 @@ export const Slider = defineComponent({
       defaultValue: () => p.props.defaultValue,
     });
 
-    createEffect(
-      () => ({ streaming: isStreaming(), name: field.name, rules: rules() }),
-      ({ streaming, name, rules }) => {
-        if (streaming || rules.length === 0 || !validation) return;
-        validation.registerField(name, rules, () => field.value ?? p.props.defaultValue);
-        return () => validation.unregisterField(name);
-      },
+    useFieldRules(
+      () => field.name,
+      rules,
+      () => field.value ?? p.props.defaultValue,
     );
 
     const setThumb = (index: number, raw: number) => {

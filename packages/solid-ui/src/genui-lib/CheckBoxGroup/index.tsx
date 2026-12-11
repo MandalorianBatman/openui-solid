@@ -1,4 +1,3 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
 import {
   defineComponent,
   parseStructuredRules,
@@ -8,7 +7,9 @@ import {
   useSetDefaultValue,
   useStateField,
 } from "openui-solid";
-import { createEffect, createMemo, For, Show } from "solid-js";
+import { createMemo, For, Show } from "solid-js";
+import { checkedByName } from "../selectionFieldUtils";
+import { useFieldRules } from "../useFieldRules";
 import { CheckBoxItemSchema, createCheckBoxGroupSchema } from "./schema";
 
 export { CheckBoxItemSchema } from "./schema";
@@ -40,31 +41,22 @@ export const CheckBoxGroup = defineComponent({
       ((p.props.items ?? []) as CheckBoxItemNode[]).filter((item) => item?.props?.name),
     );
 
-    // Aggregate: map of item name -> checked, falling back to each item's defaultChecked.
-    const aggregate = createMemo(() => {
-      const stored = field.value as Record<string, boolean> | undefined;
-      const result: Record<string, boolean> = {};
-      for (const item of items()) {
-        const name = item.props.name as string;
-        result[name] = stored?.[name] ?? item.props.defaultChecked ?? false;
-      }
-      return result;
-    });
+    const aggregate = createMemo(() =>
+      checkedByName(items(), field.value as Record<string, boolean> | undefined),
+    );
 
     useSetDefaultValue({
       formName: useFormName(),
       componentType: "CheckBoxGroup",
       name: () => p.props.name,
-      defaultValue: () => (items().some((item) => item.props.defaultChecked) ? aggregate() : undefined),
+      defaultValue: () =>
+        items().some((item) => item.props.defaultChecked) ? aggregate() : undefined,
     });
 
-    createEffect(
-      () => ({ streaming: isStreaming(), name: field.name, rules: rules() }),
-      ({ streaming, name, rules }) => {
-        if (streaming || rules.length === 0 || !validation) return;
-        validation.registerField(name, rules, () => field.value ?? aggregate());
-        return () => validation.unregisterField(name);
-      },
+    useFieldRules(
+      () => field.name,
+      rules,
+      () => field.value ?? aggregate(),
     );
 
     const toggle = (itemName: string, checked: boolean) => {

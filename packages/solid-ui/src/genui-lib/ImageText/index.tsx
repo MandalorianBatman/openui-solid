@@ -1,7 +1,6 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
 import { defineComponent } from "openui-solid";
-import { safeUrl } from "../../shared/CardBlockLayout";
-import { TextBlock } from "../../shared/TextBlock";
+import { TextBlock } from "../../components/_shared/TextBlock";
+import { safeUrl } from "../../components/_shared/utils/safeUrl";
 import { ImageTextSchema } from "./schema";
 
 export * from "./schema";
@@ -21,7 +20,11 @@ export const ImageText = defineComponent({
           style={size() ? { width: `${size()}px`, height: `${size()}px` } : undefined}
         >
           {safeUrl(p.props.src) ? (
-            <img src={safeUrl(p.props.src)} alt={p.props.alt ?? p.props.title ?? ""} loading="lazy" />
+            <img
+              src={safeUrl(p.props.src)}
+              alt={p.props.alt ?? p.props.title ?? ""}
+              loading="lazy"
+            />
           ) : null}
         </div>
         <div class="oui-image-text__content">

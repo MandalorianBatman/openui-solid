@@ -79,7 +79,7 @@ export function ElementRenderer(props: { node: ElementNode }): Element {
   return (
     <Show when={component()} keyed>
       {(Component) => (
-        <ElementBoundary typeName={node().typeName} node={node()}>
+        <ElementBoundary node={node()}>
           <Component
             props={node().props}
             renderNode={ctx.renderNode}
@@ -97,7 +97,7 @@ export function ElementRenderer(props: { node: ElementNode }): Element {
  * tried again when a different element arrives, when streaming starts or ends, or when the
  * store or query results change.
  */
-function ElementBoundary(props: { typeName: string; node: ElementNode; children: Element }) {
+function ElementBoundary(props: { node: ElementNode; children: Element }): Element {
   const ctx = useOpenUI();
   const setRenderError = useContext(RenderErrorContext);
   const owner = {};
@@ -111,7 +111,10 @@ function ElementBoundary(props: { typeName: string; node: ElementNode; children:
         createEffect(
           () => error(),
           (failure) => {
-            setRenderError(owner, { component: untrack(() => props.typeName), error: failure });
+            setRenderError(owner, {
+              component: untrack(() => props.node.typeName),
+              error: failure,
+            });
             return () => setRenderError(owner, null);
           },
         );

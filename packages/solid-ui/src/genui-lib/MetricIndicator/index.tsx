@@ -1,4 +1,3 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
 import type { JSX } from "@solidjs/web";
 import { defineComponent } from "openui-solid";
 import {
@@ -18,7 +17,8 @@ interface MetricProps {
 
 /** One metric block; `inline` keeps the subtext on the value's line. */
 function Metric(props: MetricProps & { inline: boolean }): JSX.Element {
-  const subtext = () => (props.subtext ? <div class="oui-metric__subtext">{props.subtext}</div> : null);
+  const subtext = () =>
+    props.subtext ? <div class="oui-metric__subtext">{props.subtext}</div> : null;
   return (
     <div class={["oui-metric", { "oui-metric--inline": props.inline }]}>
       <div class="oui-metric__row">

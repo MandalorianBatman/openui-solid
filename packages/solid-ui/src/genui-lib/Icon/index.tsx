@@ -1,10 +1,9 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
 import { defineComponent } from "openui-solid";
-import { IconWrapper } from "./IconWrapper";
+import { IconWrapper } from "../../components/_shared/icons/IconWrapper";
 import { IconSchema } from "./schema";
 
-export { IconSchema, type IconProps } from "./schema";
-export { IconWrapper, type IconWrapperProps } from "./IconWrapper";
+export { IconWrapper, type IconWrapperProps } from "../../components/_shared/icons/IconWrapper";
+export * from "./schema";
 
 export const Icon = defineComponent({
   name: "Icon",

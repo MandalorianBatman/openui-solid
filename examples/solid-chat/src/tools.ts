@@ -20,7 +20,12 @@ const TICKETS = [
   { title: "Invoice PDF shows wrong VAT", customer: "Contoso", priority: "medium", status: "open" },
   { title: "SSO login loops after reset", customer: "Fabrikam", priority: "high", status: "open" },
   { title: "Export to CSV drops emoji", customer: "Tailspin", priority: "low", status: "closed" },
-  { title: "Webhook retries too aggressive", customer: "Litware", priority: "medium", status: "closed" },
+  {
+    title: "Webhook retries too aggressive",
+    customer: "Litware",
+    priority: "medium",
+    status: "closed",
+  },
   { title: "Dark mode chart contrast", customer: "Adatum", priority: "low", status: "open" },
 ];
 

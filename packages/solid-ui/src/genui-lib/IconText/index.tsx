@@ -1,7 +1,6 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
 import { defineComponent } from "openui-solid";
-import { CardIcon } from "../../shared/CardIcon";
-import { TextBlock } from "../../shared/TextBlock";
+import { CardIcon } from "../../components/_shared/cards/CardIcon";
+import { TextBlock } from "../../components/_shared/TextBlock";
 import { IconTextSchema } from "./schema";
 
 export * from "./schema";

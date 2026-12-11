@@ -1,4 +1,3 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
 import {
   defineComponent,
   RenderNode,
@@ -23,11 +22,12 @@ type TabsRenderProps = ComponentRenderProps<{
   items: SubComponentOf<{ value: string; trigger: string; content: unknown[] }>[];
 }>;
 
-/** Shared renderer: also usable by a chat library's Tabs variant (wider content union). */
 export const TabsRenderer = (p: TabsRenderProps) => {
   const uid = createUniqueId();
   const isStreaming = useIsStreaming();
-  const items = createMemo(() => (p.props.items ?? []).filter((item) => item?.props?.value != null));
+  const items = createMemo(() =>
+    (p.props.items ?? []).filter((item) => item?.props?.value != null),
+  );
 
   // The tab the user picked, or the one the model is writing into while it streams.
   const [picked, setPicked] = createSignal<string>();

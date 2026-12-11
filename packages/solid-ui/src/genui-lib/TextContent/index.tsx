@@ -1,6 +1,5 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
 import { defineComponent } from "openui-solid";
-import { Markdown } from "../../shared/Markdown";
+import { Markdown } from "../../components/_shared/Markdown";
 import { TextContentSchema } from "./schema";
 
 export { TextContentSchema } from "./schema";

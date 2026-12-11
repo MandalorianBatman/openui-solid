@@ -3,11 +3,7 @@
 // ImageGallery to real photos, or list live web results; the app runs the queries once the
 // answer is complete (src/tools.ts -> server/searchTools.ts).
 import type { ToolSpec } from "openui-solid";
-import {
-  openuiAdditionalRules,
-  openuiLibrary,
-  openuiPromptOptions,
-} from "openui-solid-ui";
+import { openuiAdditionalRules, openuiLibrary, openuiPromptOptions } from "openui-solid-ui";
 
 const searchImages: ToolSpec = {
   name: "search_images",
@@ -16,7 +12,10 @@ const searchImages: ToolSpec = {
   inputSchema: {
     type: "object",
     properties: {
-      query: { type: "string", description: "What the photos should show, e.g. \"Senso-ji temple Tokyo\"" },
+      query: {
+        type: "string",
+        description: 'What the photos should show, e.g. "Senso-ji temple Tokyo"',
+      },
       limit: { type: "number", description: "How many photos, 1-12 (default 6)" },
     },
     required: ["query"],
@@ -28,7 +27,11 @@ const searchImages: ToolSpec = {
         type: "array",
         items: {
           type: "object",
-          properties: { src: { type: "string" }, alt: { type: "string" }, details: { type: "string" } },
+          properties: {
+            src: { type: "string" },
+            alt: { type: "string" },
+            details: { type: "string" },
+          },
         },
       },
     },
@@ -55,7 +58,11 @@ const webSearch: ToolSpec = {
         type: "array",
         items: {
           type: "object",
-          properties: { title: { type: "string" }, url: { type: "string" }, snippet: { type: "string" } },
+          properties: {
+            title: { type: "string" },
+            url: { type: "string" },
+            snippet: { type: "string" },
+          },
         },
       },
     },
@@ -92,13 +99,15 @@ export const systemPrompt = openuiLibrary.prompt({
   toolExamples: [toolExample],
   additionalRules: [
     ...openuiAdditionalRules,
-    'Photos make answers better: whenever the answer is about real places, landmarks, animals, plants, food, products or people, include at least one photo.',
+    "Photos make answers better: whenever the answer is about real places, landmarks, animals, plants, food, products or people, include at least one photo.",
     'Get every photo from Query("search_images", { query }, { images: [] }) and bind ImageGallery, ImageBlock or Image to its results. NEVER write an image URL yourself, not from upload.wikimedia.org nor any other host: a URL you write is broken.',
     'Keep each search_images query to ONE subject in 2-4 words ("Kinkaku-ji", "Kyoto bamboo grove").',
     "A Query is a top-level statement: its arguments can use literals and $bindings (it runs again when they change), but never an @Each loop variable. For several subjects, write one named Query per subject (kinkakuPhotos = Query(...), ryoanjiPhotos = Query(...)) and reference each from its own card, or use one Query for the whole topic bound to an ImageGallery.",
     "Index arrays with brackets: photos.images[0].src is the first photo's URL. photos.images.src (dot on an array) plucks src from every photo into a list, for ImageGallery or Table columns; never write photos.images.0.src.",
     ...(hasWebSearch
-      ? ['Use Query("web_search", { query }, { results: [] }) to add live sources, news or links, shown as a ListBlock of ListItems that open the page. Put the ListBlock in the layout, never the Query itself: a Query is data, not a component.']
+      ? [
+          'Use Query("web_search", { query }, { results: [] }) to add live sources, news or links, shown as a ListBlock of ListItems that open the page. Put the ListBlock in the layout, never the Query itself: a Query is data, not a component.',
+        ]
       : []),
   ],
 });

@@ -98,9 +98,10 @@ export function App() {
     if (event.type !== BuiltinActionType.ContinueConversation) return;
     const message = event.humanFriendlyMessage;
     if (mode() === "replay") return void ask(message, acknowledgement(message, event.formState));
-    const context = event.formState && Object.keys(event.formState).length
-      ? `\n\n[Current UI state: ${JSON.stringify(event.formState)}]`
-      : "";
+    const context =
+      event.formState && Object.keys(event.formState).length
+        ? `\n\n[Current UI state: ${JSON.stringify(event.formState)}]`
+        : "";
     void ask(message + context);
   }
 
@@ -157,7 +158,12 @@ export function App() {
             />
             <span>OpenUI Lang</span>
           </label>
-          <button type="button" class="icon-button" onClick={toggleTheme} aria-label="Toggle dark mode">
+          <button
+            type="button"
+            class="icon-button"
+            onClick={toggleTheme}
+            aria-label="Toggle dark mode"
+          >
             {theme() === "dark" ? "☀" : "☾"}
           </button>
         </div>

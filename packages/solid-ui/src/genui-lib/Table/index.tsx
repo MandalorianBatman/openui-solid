@@ -1,4 +1,3 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
 import { defineComponent, RenderNode } from "openui-solid";
 import { createMemo, createSignal, For, Show } from "solid-js";
 import { z } from "zod/v4";
@@ -8,6 +7,8 @@ import { ColSchema } from "./schema";
 export { ColSchema } from "./schema";
 
 const PAGE_SIZE = 10;
+const PAGER_BUTTON_CLASS =
+  "oui-icon-button oui-icon-button--secondary oui-icon-button--small oui-icon-button--square";
 
 export const Col = defineComponent({
   name: "Col",
@@ -16,6 +17,7 @@ export const Col = defineComponent({
   component: () => null,
 });
 
+type ColNode = { props?: { label?: string; type?: string; data?: unknown } };
 type ColDef = { label: string; type?: string; data: unknown[] };
 
 function formatCell(cell: unknown, type: string | undefined): string {
@@ -34,9 +36,9 @@ export const Table = defineComponent({
     const [page, setPage] = createSignal(0);
 
     const cols = createMemo<ColDef[]>(() =>
-      asArray(p.props.columns)
-        .filter((c: any) => c != null && c.props)
-        .map((c: any) => ({
+      (asArray(p.props.columns) as (ColNode | null | undefined)[])
+        .filter((c): c is Required<ColNode> => c != null && !!c.props)
+        .map((c) => ({
           label: c.props.label ?? "",
           type: c.props.type,
           data: asArray(c.props.data ?? []),
@@ -97,7 +99,7 @@ export const Table = defineComponent({
             <div class="oui-table__pager">
               <button
                 type="button"
-                class="oui-icon-button oui-icon-button--secondary oui-icon-button--small oui-icon-button--square"
+                class={PAGER_BUTTON_CLASS}
                 aria-label="Previous page"
                 disabled={safePage() === 0}
                 onClick={() => setPage(Math.max(0, safePage() - 1))}
@@ -109,7 +111,7 @@ export const Table = defineComponent({
               </span>
               <button
                 type="button"
-                class="oui-icon-button oui-icon-button--secondary oui-icon-button--small oui-icon-button--square"
+                class={PAGER_BUTTON_CLASS}
                 aria-label="Next page"
                 disabled={safePage() >= totalPages() - 1}
                 onClick={() => setPage(Math.min(totalPages() - 1, safePage() + 1))}

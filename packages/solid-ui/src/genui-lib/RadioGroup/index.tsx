@@ -1,4 +1,3 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
 import {
   defineComponent,
   parseStructuredRules,
@@ -9,9 +8,10 @@ import {
   useSetDefaultValue,
   useStateField,
 } from "openui-solid";
-import { createEffect, createMemo, createUniqueId, For, Show } from "solid-js";
+import { createMemo, createUniqueId, For, Show } from "solid-js";
 import { z } from "zod/v4";
 import { rulesSchema } from "../rules";
+import { useFieldRules } from "../useFieldRules";
 import { RadioItemSchema } from "./schema";
 
 export { RadioItemSchema } from "./schema";
@@ -55,13 +55,10 @@ export const RadioGroup = defineComponent({
       defaultValue: () => p.props.defaultValue,
     });
 
-    createEffect(
-      () => ({ streaming: isStreaming(), name: field.name, rules: rules() }),
-      ({ streaming, name, rules }) => {
-        if (streaming || rules.length === 0 || !validation) return;
-        validation.registerField(name, rules, () => field.value ?? p.props.defaultValue);
-        return () => validation.unregisterField(name);
-      },
+    useFieldRules(
+      () => field.name,
+      rules,
+      () => field.value ?? p.props.defaultValue,
     );
 
     const group = createUniqueId();

@@ -1,4 +1,3 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
 import {
   defineComponent,
   parseStructuredRules,
@@ -7,7 +6,8 @@ import {
   useStateField,
 } from "openui-solid";
 import { createEffect, createMemo, For } from "solid-js";
-import { SelectItemSchema, createSelectSchema } from "./schema";
+import { useFieldRules } from "../useFieldRules";
+import { createSelectSchema, SelectItemSchema } from "./schema";
 
 export { SelectItemSchema } from "./schema";
 
@@ -48,13 +48,10 @@ export const Select = defineComponent({
       },
     );
 
-    createEffect(
-      () => ({ streaming: isStreaming(), name: field.name, rules: rules() }),
-      ({ streaming, name, rules }) => {
-        if (streaming || rules.length === 0 || !validation) return;
-        validation.registerField(name, rules, () => field.value);
-        return () => validation.unregisterField(name);
-      },
+    useFieldRules(
+      () => field.name,
+      rules,
+      () => field.value,
     );
 
     return (
@@ -76,9 +73,7 @@ export const Select = defineComponent({
         </option>
         <For each={items()} keyed={false}>
           {(item) => (
-            <option value={item().props.value}>
-              {item().props.label || item().props.value}
-            </option>
+            <option value={item().props.value}>{item().props.label || item().props.value}</option>
           )}
         </For>
       </select>

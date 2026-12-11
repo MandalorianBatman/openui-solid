@@ -1,4 +1,3 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
 import { Portal } from "@solidjs/web";
 import { defineComponent, RenderNode, useStateField } from "openui-solid";
 import { createEffect, createMemo, createSignal, createUniqueId, Show } from "solid-js";
@@ -50,7 +49,10 @@ export const Modal = defineComponent({
       const last = focusable[focusable.length - 1];
       if (!first || !last) {
         e.preventDefault();
-      } else if (e.shiftKey && (document.activeElement === first || document.activeElement === dialog)) {
+      } else if (
+        e.shiftKey &&
+        (document.activeElement === first || document.activeElement === dialog)
+      ) {
         e.preventDefault();
         last.focus();
       } else if (!e.shiftKey && document.activeElement === last) {
@@ -63,7 +65,9 @@ export const Modal = defineComponent({
       <>
         <span
           hidden
-          ref={(el) => queueMicrotask(() => setHost(el.closest(".openui-renderer") ?? document.body))}
+          ref={(el) =>
+            queueMicrotask(() => setHost(el.closest(".openui-renderer") ?? document.body))
+          }
         />
         <Show when={isOpen() && host()}>
           {(mount) => (
@@ -90,7 +94,12 @@ export const Modal = defineComponent({
                     <h2 class="oui-modal__title" id={titleId}>
                       {p.props.title}
                     </h2>
-                    <button type="button" class="oui-modal__close" aria-label="Close" onClick={close}>
+                    <button
+                      type="button"
+                      class="oui-modal__close"
+                      aria-label="Close"
+                      onClick={close}
+                    >
                       ×
                     </button>
                   </div>

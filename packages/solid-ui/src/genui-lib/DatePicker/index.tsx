@@ -1,4 +1,3 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
 import {
   defineComponent,
   parseStructuredRules,
@@ -6,7 +5,8 @@ import {
   useIsStreaming,
   useStateField,
 } from "openui-solid";
-import { createEffect, createMemo, Show } from "solid-js";
+import { createMemo, Show } from "solid-js";
+import { useFieldRules } from "../useFieldRules";
 import { DatePickerSchema } from "./schema";
 
 export { DatePickerSchema } from "./schema";
@@ -38,13 +38,10 @@ export const DatePicker = defineComponent({
       return { from: toInputDate(v?.from), to: toInputDate(v?.to) };
     };
 
-    createEffect(
-      () => ({ streaming: isStreaming(), name: field.name, rules: rules() }),
-      ({ streaming, name, rules }) => {
-        if (streaming || rules.length === 0 || !validation) return;
-        validation.registerField(name, rules, () => field.value);
-        return () => validation.unregisterField(name);
-      },
+    useFieldRules(
+      () => field.name,
+      rules,
+      () => field.value,
     );
 
     const commit = (next: unknown) => {

@@ -1,4 +1,3 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
 import {
   defineComponent,
   useFormName,
@@ -9,7 +8,7 @@ import {
 import { IconWrapper } from "../Icon";
 import { IconButtonSchema } from "./schema";
 
-export { IconButtonSchema, type IconButtonProps } from "./schema";
+export * from "./schema";
 
 export const IconButton = defineComponent({
   name: "IconButton",

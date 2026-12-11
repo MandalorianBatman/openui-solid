@@ -1,7 +1,3 @@
-// openui-solid: the Solid 2 runtime for OpenUI Lang. The API follows OpenUI's official
-// framework packages (@openuidev/react-lang, vue-lang, svelte-lang), with Solid's own idioms:
-// accessors instead of refs, contexts as providers, and <RenderNode> for streaming child slots.
-
 // ─── Component definition ───
 
 export { action, defineAction, defineFunction, steps, tagSchemaId } from "@openuidev/lang-core";
@@ -20,7 +16,7 @@ export type {
   ToolDescriptor,
 } from "./library.js";
 
-// ─── Renderer and its parts ───
+// ─── Renderer and slots ───
 
 export type { ActionConfig, ToolProviderInput } from "@openuidev/lang-core/runtime";
 export {
@@ -62,9 +58,15 @@ export { useStateField } from "./useStateField.js";
 
 // ─── Form validation ───
 
-export { createFormValidation, FormValidationContext, useFormValidation } from "./validation.js";
+export { FormValidationContext, createFormValidation, useFormValidation } from "./validation.js";
 export type { FormValidationContextValue } from "./validation.js";
-export { builtInValidators, parseRules, parseStructuredRules, validate } from "@openuidev/lang-core";
+
+export {
+  builtInValidators,
+  parseRules,
+  parseStructuredRules,
+  validate,
+} from "@openuidev/lang-core";
 export type { ParsedRule, ValidatorFn } from "@openuidev/lang-core";
 
 // ─── Actions ───
@@ -74,7 +76,7 @@ export type { ActionEvent, ActionPlan, ActionStep, LibraryActionEvent } from "@o
 
 // ─── Runtime re-exports from lang-core ───
 
-export { extractToolResult, isElementNode, ToolNotFoundError } from "@openuidev/lang-core";
+export { ToolNotFoundError, extractToolResult, isElementNode } from "@openuidev/lang-core";
 export type {
   ElementNode,
   EvaluationContext,

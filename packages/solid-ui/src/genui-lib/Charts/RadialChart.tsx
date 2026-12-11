@@ -1,9 +1,8 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
-import { createMemo, Show } from "solid-js";
 import { defineComponent } from "openui-solid";
+import { createMemo, Show } from "solid-js";
 import { z } from "zod/v4";
+import { RadialSvg } from "../../components/Charts/RadialSvg";
 import { asArray, buildSliceData } from "../helpers";
-import { RadialSvg } from "./svg/RadialSvg";
 
 export const RadialChartSchema = z.object({
   labels: z.array(z.string()),

@@ -117,7 +117,7 @@
   fill: var(--openui-surface-sunk);
 }
 
-/* Legend */
+/* ─── Legend ─── */
 
 .oui-chart__legend {
   display: flex;
@@ -150,7 +150,7 @@
   border-radius: 3px;
 }
 
-/* Tooltip */
+/* ─── Tooltip ─── */
 
 .oui-chart__tip {
   position: absolute;
@@ -194,7 +194,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Single stacked bar */
+/* ─── Single stacked bar ─── */
 
 .oui-stackbar {
   display: flex;

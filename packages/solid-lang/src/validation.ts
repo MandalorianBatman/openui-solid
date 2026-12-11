@@ -5,6 +5,8 @@ import {
 } from "@openuidev/lang-core/runtime";
 import { createContext, createSignal, useContext } from "solid-js";
 
+// ─── Form validation context ───
+
 export interface FormValidationContextValue extends FieldValidator {
   /** The current field errors by name. Reading a key in JSX tracks it. */
   readonly errors: FieldErrors;

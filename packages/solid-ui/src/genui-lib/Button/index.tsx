@@ -1,4 +1,3 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
 import {
   ACTION_STEPS,
   defineComponent,
@@ -12,7 +11,7 @@ import { ButtonSchema } from "./schema";
 
 export { ButtonSchema } from "./schema";
 
-const variants: Record<string, "primary" | "secondary" | "tertiary"> = {
+const variantMap: Record<string, "primary" | "secondary" | "tertiary"> = {
   primary: "primary",
   secondary: "secondary",
   ghost: "tertiary",
@@ -51,7 +50,7 @@ export const Button = defineComponent({
         type="button"
         class={[
           "oui-button",
-          `oui-button--${variants[p.props.variant ?? "primary"] ?? "primary"}`,
+          `oui-button--${variantMap[p.props.variant ?? "primary"] ?? "primary"}`,
           `oui-button--${p.props.size ?? "medium"}`,
           { "oui-button--destructive": p.props.type === "destructive" },
         ]}

@@ -1,7 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import type { SubComponentOf } from "openui-solid";
 import type { z } from "zod/v4";
-import { CardIcon } from "../shared/CardIcon";
+import { CardIcon } from "../components/_shared/cards/CardIcon";
 import type { TagSchema } from "./Tag/schema";
 
 type TagProps = z.infer<typeof TagSchema>;

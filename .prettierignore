@@ -1,0 +1,4 @@
+spec/**
+**/__tests__/fixtures/**/*.txt
+dist
+pnpm-lock.yaml

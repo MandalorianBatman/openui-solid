@@ -1,16 +1,23 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
 import type { SubComponentOf } from "openui-solid";
-import { defineComponent, RenderNode, useFormName, useIsStreaming, useTriggerAction } from "openui-solid";
+import {
+  defineComponent,
+  RenderNode,
+  useFormName,
+  useIsStreaming,
+  useTriggerAction,
+} from "openui-solid";
 import { For } from "solid-js";
-import { CardBlockLayout, cardKeyDown, isInnerControl } from "../../shared/CardBlockLayout";
-import { CardIcon } from "../../shared/CardIcon";
+import {
+  CardBlockLayout,
+  clickableCardProps,
+} from "../../components/_shared/cards/CardBlockLayout";
+import { CardIcon } from "../../components/_shared/cards/CardIcon";
 import { BoldText } from "../BoldText";
 import { Button } from "../Button";
 import { withItemContext } from "../cardActionUtils";
 import { AreaChartCondensed, BarChartCondensed, LineChartCondensed } from "../Charts";
 import { EntityList } from "../EntityList";
 import { ListBlock } from "../ListBlock";
-import { MetricIndicatorInline, MetricIndicatorWithStrikethrough } from "../MetricIndicator";
 import { TagBlock } from "../TagBlock";
 import { Text } from "../Text";
 import { CompositeCardBlockSchema, type CompositeCardItemProps } from "./schema";
@@ -40,7 +47,9 @@ function sized(node: unknown, location: "body" | "footer"): unknown {
   if (location === "body" && isElementOf(node, [Text.name, BoldText.name])) {
     return withProps(node, { size: "xs" });
   }
-  if (isElementOf(node, [AreaChartCondensed.name, BarChartCondensed.name, LineChartCondensed.name])) {
+  if (
+    isElementOf(node, [AreaChartCondensed.name, BarChartCondensed.name, LineChartCondensed.name])
+  ) {
     return withProps(node, { height: COMPOSITE_CARD_CHART_HEIGHT });
   }
   if (isElementOf(node, [ListBlock.name])) return withProps(node, { size: "small" });
@@ -120,12 +129,9 @@ export const CompositeCardBlock = defineComponent({
                 "oui-composite-card",
                 clickable() ? "oui-composite-card--clickable" : "oui-composite-card--static",
               ]}
-              role={clickable() ? "button" : undefined}
-              tabindex={clickable() ? 0 : undefined}
-              onClick={(e) => {
-                if (clickable() && !isInnerControl(e)) onItemClick(index);
-              }}
-              onKeyDown={(e) => clickable() && cardKeyDown(() => onItemClick(index))(e)}
+              {...clickableCardProps(clickable, () => onItemClick(index), {
+                ignoreInnerControls: true,
+              })}
             >
               {item().props.header ? (
                 <div class="oui-composite-card__header">
@@ -142,7 +148,9 @@ export const CompositeCardBlock = defineComponent({
               {footer()?.price || footer()?.button ? (
                 <div class="oui-composite-card__footer">
                   {footer()?.price ? <RenderNode value={sized(footer()?.price, "footer")} /> : null}
-                  {footer()?.button ? <RenderNode value={sized(footer()?.button, "footer")} /> : null}
+                  {footer()?.button ? (
+                    <RenderNode value={sized(footer()?.button, "footer")} />
+                  ) : null}
                 </div>
               ) : null}
               {clickable() ? (

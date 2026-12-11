@@ -1,6 +1,5 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
 import { defineComponent } from "openui-solid";
-import { TextBlock } from "../../shared/TextBlock";
+import { TextBlock } from "../../components/_shared/TextBlock";
 import { getMetricSubtextTone } from "../Text";
 import { BoldTextSchema } from "./schema";
 

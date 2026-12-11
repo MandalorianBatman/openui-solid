@@ -1,4 +1,3 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
 import { defineComponent, useTriggerAction, type ActionPlan } from "openui-solid";
 import { createMemo, For, Show } from "solid-js";
 import { z } from "zod/v4";
@@ -38,7 +37,10 @@ export const ListBlock = defineComponent({
             const body = (
               <>
                 <span
-                  class={["oui-list-item__indicator", { "oui-list-item__indicator--top": hasSubtitle() }]}
+                  class={[
+                    "oui-list-item__indicator",
+                    { "oui-list-item__indicator--top": hasSubtitle() },
+                  ]}
                 >
                   <Show
                     when={variant() === "image"}

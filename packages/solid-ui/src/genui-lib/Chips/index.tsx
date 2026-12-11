@@ -1,4 +1,3 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
 import {
   defineComponent,
   parseStructuredRules,
@@ -10,8 +9,9 @@ import {
   useSetDefaultValue,
   useSetFieldValue,
 } from "openui-solid";
-import { createEffect, createMemo, For, Show } from "solid-js";
+import { createMemo, For, Show } from "solid-js";
 import { getStoredDefaultValue, normalizeSelection, toggleSelection } from "../selectionFieldUtils";
+import { useFieldRules } from "../useFieldRules";
 import { ChipsSchema, type ChipItemProps } from "./schema";
 
 export * from "./schema";
@@ -48,16 +48,13 @@ export const Chips = defineComponent({
       defaultValue: storedDefault,
     });
 
-    createEffect(
-      () => ({ streaming: isStreaming(), name: p.props.name, rules: rules() }),
-      ({ streaming, name, rules }) => {
-        if (streaming || rules.length === 0 || !validation) return;
-        validation.registerField(name, rules, () => {
-          const value = getFieldValue(formName(), name) ?? storedDefault();
-          if (type() === "single") return typeof value === "string" && value ? value : undefined;
-          return Array.isArray(value) && value.length > 0 ? value : undefined;
-        });
-        return () => validation.unregisterField(name);
+    useFieldRules(
+      () => p.props.name,
+      rules,
+      (name) => {
+        const value = getFieldValue(formName(), name) ?? storedDefault();
+        if (type() === "single") return typeof value === "string" && value ? value : undefined;
+        return Array.isArray(value) && value.length > 0 ? value : undefined;
       },
     );
 
@@ -78,7 +75,10 @@ export const Chips = defineComponent({
           {(item) => (
             <button
               type="button"
-              class={["oui-chip", { "oui-chip--selected": selection().includes(item().props.value!) }]}
+              class={[
+                "oui-chip",
+                { "oui-chip--selected": selection().includes(item().props.value!) },
+              ]}
               aria-pressed={selection().includes(item().props.value!) ? "true" : "false"}
               disabled={isStreaming() || !!item().props.disabled}
               onClick={() => toggle(item().props.value!)}

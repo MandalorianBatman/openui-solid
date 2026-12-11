@@ -5,6 +5,7 @@ import type {
   ParseResult,
 } from "@openuidev/lang-core";
 import type { ToolProviderInput } from "@openuidev/lang-core/runtime";
+import type { JSX } from "@solidjs/web";
 import {
   createContext,
   createMemo,
@@ -17,11 +18,12 @@ import {
 } from "solid-js";
 import { OpenUIContext, type OpenUIContextValue } from "./context.js";
 import type { Library } from "./library.js";
+import { dimStyle, Spinner } from "./parts.js";
 import { ElementRenderer, RenderErrorContext, renderNode } from "./RenderNode.js";
-import { useRendererRuntime, type RendererRuntimeProps } from "./runtime.js";
+import { useRendererRuntime, type RendererRuntimeProps } from "./useRendererRuntime.js";
 
 export interface RendererQueryState {
-  /** A query is waiting for generation or fetching data. */
+  /** Whether any query is waiting for generation or fetching data. */
   isLoading: boolean;
   errors: OpenUIError[];
   retry: () => void;
@@ -29,33 +31,33 @@ export interface RendererQueryState {
 }
 
 /**
- * The Renderer's props. `RendererProps<typeof library>` types `onAction`'s event by the
- * library's custom actions.
+ * Props accepted by the Renderer (and Renderer.Root). `RendererProps<typeof library>` types
+ * `onAction`'s event by the library's custom actions; the default is `ActionEvent`.
  */
 export interface RendererProps<L extends Library = Library> {
-  /** The model's answer so far: OpenUI Lang, or a stored message with protocol markers. */
+  /** Raw response: openui-lang code, or a stored message with protocol markers. */
   response?: string | null;
-  /** The component library from `createLibrary()`. */
+  /** Component library from createLibrary(). */
   library: L;
-  /** The model is still writing: elements draw as they arrive and interactions wait. */
+  /** Whether the LLM is still streaming (form interactions disabled during streaming). */
   isStreaming?: boolean;
-  /** A component ran an action (a button's @ToAssistant, a custom action, ...). */
+  /** Callback when a component triggers an action. Typed by the library's custom actions. */
   onAction?: (event: LibraryActionEvent<L>) => void;
-  /** The state changed (raw state map). Declared defaults do not call it. */
+  /** Called whenever the state changes, with the raw state map. Declared defaults do not call it. */
   onStateUpdate?: (state: Record<string, unknown>) => void;
-  /** State to restore: `$`-prefixed keys are bindings, other keys are forms. */
+  /** State to restore: `$`-prefixed keys are bindings, everything else is form state. */
   initialState?: Record<string, unknown>;
-  /** The raw (unevaluated) parse result, whenever it changes. */
+  /** Called whenever the parse result changes, with the raw (unevaluated) result. */
   onParseResult?: (result: ParseResult | null) => void;
-  /** Tools for `Query()` and `Mutation()`: a function map or an MCP client. */
+  /** Tool provider for Query()/Mutation() calls: a function map or an MCP client. */
   toolProvider?: ToolProviderInput | null;
-  /** What to show while a query loads. Defaults to a small spinner. */
+  /** Custom loading indicator. Defaults to a spinner. */
   queryLoader?: Element;
-  /** Structured errors; `[]` once they clear. Without it, one console.error. */
+  /** Called with structured errors; [] when they are resolved. Without it, one console.error. */
   onError?: (errors: OpenUIError[]) => void;
   /** Class for the default content's root element. */
   class?: string;
-  /** Compose your own layout from `Renderer.Content`, `Renderer.QueryLoading`, ... */
+  /** Your own layout from the slots (`Renderer.Content`, `Renderer.QueryLoading`, ...). */
   children?: Element;
 }
 
@@ -67,13 +69,17 @@ interface RendererContextValue {
 
 const RendererContext = createContext<RendererContextValue>();
 
-/** Query loading, failures and retry of the nearest Renderer. */
+function useRendererContext(): RendererContextValue {
+  return useContext(RendererContext);
+}
+
+/** Query loading, failures and retry of the nearest Renderer root. */
 export function useRendererQuery(): Accessor<RendererQueryState> {
-  return useContext(RendererContext).query;
+  return useRendererContext().query;
 }
 
 /** One message's runtime: provides the contexts and renders its children. */
-function RendererMessage(props: RendererProps) {
+function RendererMessage(props: RendererProps): Element {
   const { runtime, view, tree, epoch } = useRendererRuntime(props as RendererRuntimeProps);
 
   const isStreaming = createMemo(() => view().isStreaming);
@@ -145,7 +151,7 @@ function RendererMessage(props: RendererProps) {
   );
 }
 
-/** The runtime without presentation: renders its children inside the Renderer's contexts. */
+/** The runtime without presentation: renders its children. */
 export function RendererRoot<L extends Library>(props: RendererProps<L>): Element {
   // A runtime belongs to one library: a different library starts a new message.
   return (
@@ -155,20 +161,17 @@ export function RendererRoot<L extends Library>(props: RendererProps<L>): Elemen
   );
 }
 
-/** The generated content, kept mounted while queries load or fail. */
+/** Displays generated content, preserving mounted components while queries load or fail. */
 export function RendererContent(props: { hidden?: boolean; class?: string }): Element {
-  const renderer = useContext(RendererContext);
+  const renderer = useRendererContext();
   return (
     <Show when={renderer.root()}>
       {(root) => (
         <div
+          style={dimStyle(renderer.query().isLoading)}
           class={props.class}
           aria-busy={renderer.query().isLoading ? "true" : undefined}
           hidden={props.hidden || renderer.query().errors.length > 0}
-          style={{
-            opacity: renderer.query().isLoading ? 0.7 : 1,
-            transition: "opacity 0.2s ease",
-          }}
         >
           <ElementRenderer node={root()} />
         </div>
@@ -177,9 +180,9 @@ export function RendererContent(props: { hidden?: boolean; class?: string }): El
   );
 }
 
-/** Query loading feedback, except while a query failure is shown. */
+/** Shows query loading feedback, except while a query failure is being displayed. */
 export function RendererQueryLoading(props: { children?: Element }): Element {
-  const renderer = useContext(RendererContext);
+  const renderer = useRendererContext();
   return (
     <Show when={renderer.query().isLoading && renderer.query().errors.length === 0}>
       {props.children ?? renderer.loader()}
@@ -187,14 +190,18 @@ export function RendererQueryLoading(props: { children?: Element }): Element {
   );
 }
 
-/** Its children when queries fail. */
+/** Shows its children when queries fail; renders nothing without them. */
 export function RendererQueryError(props: { children?: Element }): Element {
   const query = useRendererQuery();
   return <Show when={query().errors.length > 0}>{props.children}</Show>;
 }
 
-/** A button that refetches the failed queries. */
-export function RendererRetry(props: { disabled?: boolean; class?: string; children?: Element }) {
+/** A button that retries the failed queries. */
+export function RendererRetry(props: {
+  disabled?: boolean;
+  class?: string;
+  children?: Element;
+}): JSX.Element {
   const query = useRendererQuery();
   return (
     <button
@@ -208,9 +215,9 @@ export function RendererRetry(props: { disabled?: boolean; class?: string; child
   );
 }
 
-/** What `<Renderer>` shows without children: the content, dimmed under a loader while queries run. */
+/** What `Renderer` shows without children, to compose with your own. */
 export function RendererDefaultContent(props: { class?: string }): Element {
-  const renderer = useContext(RendererContext);
+  const renderer = useRendererContext();
   return (
     <Show when={renderer.root()}>
       {(root) => (
@@ -220,12 +227,7 @@ export function RendererDefaultContent(props: { class?: string }): Element {
           style={{ position: "relative" }}
         >
           <Show when={renderer.query().isLoading}>{renderer.loader()}</Show>
-          <div
-            style={{
-              opacity: renderer.query().isLoading ? 0.7 : 1,
-              transition: "opacity 0.2s ease",
-            }}
-          >
+          <div style={dimStyle(renderer.query().isLoading)}>
             <ElementRenderer node={root()} />
           </div>
         </div>
@@ -260,34 +262,3 @@ export const Renderer = Object.assign(DefaultRenderer, {
   QueryError: RendererQueryError,
   Retry: RendererRetry,
 });
-
-let spinnerStyleInjected = false;
-
-/** The default query loader: a small spinner in the top-right corner. */
-function Spinner(): Element {
-  if (!spinnerStyleInjected && typeof document !== "undefined") {
-    spinnerStyleInjected = true;
-    const style = document.createElement("style");
-    style.textContent =
-      "@keyframes openui-solid-spin { to { transform: rotate(360deg); } }";
-    document.head.appendChild(style);
-  }
-  return (
-    <div
-      role="status"
-      aria-label="Loading data"
-      style={{
-        position: "absolute",
-        top: "8px",
-        right: "8px",
-        width: "16px",
-        height: "16px",
-        border: "2px solid #e5e7eb",
-        "border-top-color": "#3b82f6",
-        "border-radius": "50%",
-        animation: "openui-solid-spin 0.6s linear infinite",
-        "z-index": 10,
-      }}
-    />
-  );
-}

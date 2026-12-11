@@ -1,9 +1,9 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
 import { defineComponent } from "openui-solid";
+import { TagPill } from "../../components/Tag/Tag";
 import { IconWrapper } from "../Icon";
 import { TagSchema } from "./schema";
 
-export { TagSchema } from "./schema";
+export * from "./schema";
 
 export const Tag = defineComponent({
   name: "Tag",
@@ -12,16 +12,9 @@ export const Tag = defineComponent({
   component: (p) => {
     const icon = () => p.props.icon as { props?: { name?: string; category?: string } } | undefined;
     return (
-      <span
-        class={[
-          "oui-tag",
-          `oui-tag--${p.props.size ?? "md"}`,
-          `oui-tag--${p.props.variant ?? "neutral"}`,
-        ]}
-      >
+      <TagPill text={p.props.text} size={p.props.size} variant={p.props.variant}>
         <IconWrapper name={icon()?.props?.name} category={icon()?.props?.category} size={14} />
-        <span class="oui-tag__text">{p.props.text}</span>
-      </span>
+      </TagPill>
     );
   },
 });

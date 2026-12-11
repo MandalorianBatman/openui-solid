@@ -1,5 +1,3 @@
-// Ported from @openuidev/react-ui (MIT, Thesys Inc.): the schema is unchanged, so the model
-// sees the same component signatures as with OpenUI's React library.
 export type SelectionType = "single" | "multiple";
 export type SelectionDefaultValue = string | string[] | undefined;
 
@@ -81,4 +79,17 @@ export function toggleSelection(
   return selection.includes(itemValue)
     ? selection.filter((value) => value !== itemValue)
     : [...selection, itemValue];
+}
+
+/** A group's checked state by item name: the stored value, else the item's `defaultChecked`. */
+export function checkedByName(
+  items: readonly { props: { name?: string; defaultChecked?: boolean } }[],
+  stored: Record<string, boolean> | undefined,
+): Record<string, boolean> {
+  const result: Record<string, boolean> = {};
+  for (const item of items) {
+    const name = item.props.name as string;
+    result[name] = stored?.[name] ?? item.props.defaultChecked ?? false;
+  }
+  return result;
 }

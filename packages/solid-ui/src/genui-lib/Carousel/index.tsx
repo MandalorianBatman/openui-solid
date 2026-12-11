@@ -1,4 +1,3 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
 import { defineComponent, RenderNode, type ComponentRenderProps } from "openui-solid";
 import { For } from "solid-js";
 import { z } from "zod/v4";
@@ -9,7 +8,6 @@ type CarouselRenderProps = ComponentRenderProps<{
   variant?: "card" | "sunk";
 }>;
 
-/** Shared renderer: also usable by a chat library's Carousel variant (wider content union). */
 export const CarouselRenderer = (p: CarouselRenderProps) => {
   let track!: HTMLDivElement;
   const scrollBy = (direction: 1 | -1) =>

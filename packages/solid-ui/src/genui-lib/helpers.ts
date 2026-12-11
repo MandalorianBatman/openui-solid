@@ -1,6 +1,4 @@
-// Ported from @openuidev/react-ui (MIT, Thesys Inc.): the schema is unchanged, so the model
-// sees the same component signatures as with OpenUI's React library.
-import { toChartNumber } from "./chartValue";
+import { toChartNumber } from "../components/Charts/utils/chartValue";
 
 type ElementLike = {
   type: "element";

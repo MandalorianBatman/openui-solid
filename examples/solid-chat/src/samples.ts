@@ -53,12 +53,37 @@ export const SAMPLES: Sample[] = [
     hint: "$state · @Set · expressions",
     answer: PLAN_BUILDER,
   },
-  { id: "chart", prompt: "Compare Q4 revenue for our two products", hint: "BarChart · Series", answer: official(1) },
-  { id: "form", prompt: "I want to contact your team", hint: "Form · validation", answer: official(2) },
+  {
+    id: "chart",
+    prompt: "Compare Q4 revenue for our two products",
+    hint: "BarChart · Series",
+    answer: official(1),
+  },
+  {
+    id: "form",
+    prompt: "I want to contact your team",
+    hint: "Form · validation",
+    answer: official(2),
+  },
   { id: "tabs", prompt: "React vs Vue, briefly", hint: "Tabs · Callout", answer: official(3) },
-  { id: "kpis", prompt: "How is the business doing this month?", hint: "Card blocks · Icons", answer: official(4) },
-  { id: "table", prompt: "Which programming languages are most popular?", hint: "Table", answer: official(0) },
-  { id: "roster", prompt: "Set up my team roster and preferences", hint: "EditableTable · Chips", answer: official(5) },
+  {
+    id: "kpis",
+    prompt: "How is the business doing this month?",
+    hint: "Card blocks · Icons",
+    answer: official(4),
+  },
+  {
+    id: "table",
+    prompt: "Which programming languages are most popular?",
+    hint: "Table",
+    answer: official(0),
+  },
+  {
+    id: "roster",
+    prompt: "Set up my team roster and preferences",
+    hint: "EditableTable · Chips",
+    answer: official(5),
+  },
 ];
 
 /** The best recorded answer for a typed prompt (replay mode has no model). */
@@ -69,7 +94,9 @@ export function sampleFor(prompt: string): Sample {
   let best = SAMPLES[0]!;
   let bestScore = -1;
   for (const s of SAMPLES) {
-    const score = (s.prompt.toLowerCase().match(/[a-z]+/g) ?? []).filter((w) => words.has(w)).length;
+    const score = (s.prompt.toLowerCase().match(/[a-z]+/g) ?? []).filter((w) =>
+      words.has(w),
+    ).length;
     if (score > bestScore) [best, bestScore] = [s, score];
   }
   return best;
@@ -99,7 +126,10 @@ function flattenForm(state?: Record<string, unknown>): Record<string, unknown> {
     if (key.startsWith("$")) continue;
     if (value && typeof value === "object" && !Array.isArray(value)) {
       for (const [field, entry] of Object.entries(value as Record<string, unknown>)) {
-        out[field] = entry && typeof entry === "object" && "value" in entry ? (entry as { value: unknown }).value : entry;
+        out[field] =
+          entry && typeof entry === "object" && "value" in entry
+            ? (entry as { value: unknown }).value
+            : entry;
       }
     }
   }

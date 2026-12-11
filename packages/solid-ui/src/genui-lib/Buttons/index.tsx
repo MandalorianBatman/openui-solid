@@ -1,4 +1,3 @@
-// Solid port of @openuidev/react-ui (MIT, Thesys Inc.): same schema, name and description.
 import { defineComponent, RenderNode } from "openui-solid";
 import { ButtonsSchema } from "./schema";
 

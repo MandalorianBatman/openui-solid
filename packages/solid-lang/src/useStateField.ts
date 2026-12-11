@@ -4,7 +4,7 @@ import {
   type StateField,
 } from "@openuidev/lang-core";
 import { createMemo, type Accessor } from "solid-js";
-import { useFormName, useOpenUI } from "./context.js";
+import { read, useFormName, useOpenUI } from "./context.js";
 
 /**
  * A component's field. When `value` is a reactive binding (a prop whose schema is wrapped in
@@ -31,7 +31,7 @@ export function useStateField<T = unknown>(
     ctx.epoch();
     const form = formName();
     return resolveStateField<InferStateFieldValue<T>>(
-      typeof name === "function" ? name() : name,
+      read(name),
       value?.(),
       ctx.store,
       ctx.evaluationContext,
