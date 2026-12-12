@@ -1,8 +1,8 @@
 import { defineComponent } from "openui-solid";
 import { Show } from "solid-js";
-import { InlineHeaderSchema } from "./schema";
+import { InlineHeaderSchema } from "./schema.js";
 
-export * from "./schema";
+export * from "./schema.js";
 
 export const InlineHeader = defineComponent({
   name: "InlineHeader",

@@ -1,6 +1,14 @@
-import { createMemo, For, Show } from "solid-js";
-import { ChartFrame } from "./ChartFrame";
-import { chartColor, formatTick, formatValue, niceTicks } from "./utils/chartUtils";
+import { createMemo, For } from "solid-js";
+import { AxisLabels } from "./AxisLabels.js";
+import { ChartFrame } from "./ChartFrame.js";
+import {
+  chartColor,
+  formatTick,
+  formatValue,
+  niceTicks,
+  seriesLegend,
+  TICK_CHAR_WIDTH,
+} from "./utils/chartUtils.js";
 
 export type ScatterDataset = { name: string; data: { x: number; y: number; z?: number }[] };
 
@@ -28,11 +36,7 @@ export function ScatterSvg(props: { data: ScatterDataset[]; xLabel?: string; yLa
     return { x: niceTicks(x0, x1, 6), y: niceTicks(y0, y1, 5), z0, z1 };
   });
 
-  const legend = createMemo(() =>
-    props.data.length > 1
-      ? props.data.map((d, i) => ({ label: d.name, color: chartColor(i) }))
-      : [],
-  );
+  const legend = createMemo(() => seriesLegend(props.data.map((d) => d.name)));
 
   return (
     <ChartFrame legend={legend()}>
@@ -42,7 +46,7 @@ export function ScatterSvg(props: { data: ScatterDataset[]; xLabel?: string; yLa
           const H = 320;
           const y = bounds().y;
           const labelChars = Math.max(...y.ticks.map((t) => formatTick(t, y.step).length));
-          const left = 14 + labelChars * 6.4 + (props.yLabel ? 18 : 0);
+          const left = 14 + labelChars * TICK_CHAR_WIDTH + (props.yLabel ? 18 : 0);
           const right = 18;
           const top = 14;
           const bottom = 28 + (props.xLabel ? 20 : 0);
@@ -155,25 +159,7 @@ export function ScatterSvg(props: { data: ScatterDataset[]; xLabel?: string; yLa
               )}
             </For>
 
-            <Show when={props.xLabel}>
-              <text
-                class="oui-chart__axis-label"
-                x={box().left + box().iw / 2}
-                y={box().H - 6}
-                text-anchor="middle"
-              >
-                {props.xLabel}
-              </text>
-            </Show>
-            <Show when={props.yLabel}>
-              <text
-                class="oui-chart__axis-label"
-                transform={`translate(12 ${box().top + box().ih / 2}) rotate(-90)`}
-                text-anchor="middle"
-              >
-                {props.yLabel}
-              </text>
-            </Show>
+            <AxisLabels box={box()} xLabel={props.xLabel} yLabel={props.yLabel} />
           </svg>
         );
       }}

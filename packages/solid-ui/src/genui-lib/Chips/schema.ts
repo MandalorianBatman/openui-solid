@@ -1,7 +1,7 @@
 import { defineComponent } from "openui-solid";
 import { z } from "zod/v4";
-import { Icon } from "../Icon";
-import { rulesSchema } from "../rules";
+import { Icon } from "../Icon/index.js";
+import { rulesSchema } from "../rules.js";
 
 export const ChipItemSchema = z.object({
   value: z.string(),

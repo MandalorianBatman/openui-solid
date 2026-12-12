@@ -1,6 +1,6 @@
 import { z } from "zod/v4";
-import { Buttons } from "../Buttons";
-import { FormControl } from "../FormControl";
+import { Buttons } from "../Buttons/index.js";
+import { FormControl } from "../FormControl/index.js";
 
 export const FormSchema = z.object({
   name: z.string(),

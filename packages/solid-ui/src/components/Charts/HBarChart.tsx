@@ -1,15 +1,24 @@
-import { createMemo, createSignal, For, Show } from "solid-js";
-import { ChartFrame } from "./ChartFrame";
+import { createMemo, For, Show } from "solid-js";
+import { AxisLabels } from "./AxisLabels.js";
+import { ChartFrame } from "./ChartFrame.js";
 import {
+  categoryOf,
   chartColor,
+  createStacker,
   formatTick,
-  formatValue,
   niceTicks,
+  rowValue,
   seriesKeys,
+  seriesLegend,
+  TICK_CHAR_WIDTH,
+  tooltipRows,
   truncate,
-} from "./utils/chartUtils";
-import { toChartNumber } from "./utils/chartValue";
-import type { ChartRow } from "./XYChart";
+  valueExtent,
+  type ChartRow,
+} from "./utils/chartUtils.js";
+
+/** Category labels on the y axis are cut to this many characters. */
+const CATEGORY_LABEL_CHARS = 22;
 
 export function HBarChart(props: {
   data: ChartRow[];
@@ -18,48 +27,25 @@ export function HBarChart(props: {
   yLabel?: string;
 }) {
   const keys = createMemo(() => seriesKeys(props.data));
-  const cats = createMemo(() => props.data.map((r) => String(r["category"] ?? "")));
+  const cats = createMemo(() => props.data.map(categoryOf));
   const stacked = () => props.variant === "stacked";
-  const value = (row: ChartRow, key: string) => toChartNumber(row[key]);
 
-  const legend = createMemo(() =>
-    keys().length > 1 ? keys().map((k, i) => ({ label: k, color: chartColor(i) })) : [],
-  );
+  const legend = createMemo(() => seriesLegend(keys()));
 
   return (
     <ChartFrame legend={legend()}>
       {(ctx) => {
-        const [hover, setHover] = createSignal(-1);
+        const hover = ctx.hover;
 
-        const axis = createMemo(() => {
-          let lo = 0;
-          let hi = 0;
-          for (const row of props.data) {
-            let pos = 0;
-            let neg = 0;
-            for (const k of keys()) {
-              const v = value(row, k);
-              if (v === null) continue;
-              if (stacked()) {
-                if (v >= 0) pos += v;
-                else neg += v;
-              } else {
-                hi = Math.max(hi, v);
-                lo = Math.min(lo, v);
-              }
-            }
-            if (stacked()) {
-              hi = Math.max(hi, pos);
-              lo = Math.min(lo, neg);
-            }
-          }
-          return niceTicks(lo, hi, 5);
-        });
+        const axis = createMemo(() => niceTicks(...valueExtent(props.data, keys(), stacked()), 5));
 
         const box = createMemo(() => {
           const W = Math.max(ctx.width(), 220);
-          const labelChars = Math.min(22, Math.max(3, ...cats().map((c) => c.length)));
-          const left = 16 + labelChars * 6.4 + (props.yLabel ? 18 : 0);
+          const labelChars = Math.min(
+            CATEGORY_LABEL_CHARS,
+            Math.max(3, ...cats().map((c) => c.length)),
+          );
+          const left = 16 + labelChars * TICK_CHAR_WIDTH + (props.yLabel ? 18 : 0);
           const right = 16;
           const top = 8;
           const bottom = 26 + (props.xLabel ? 20 : 0);
@@ -90,17 +76,11 @@ export function HBarChart(props: {
           const group = box().rowH * 0.72;
           const barH = Math.min(stacked() ? group : group / Math.max(k, 1), 28);
           props.data.forEach((row, i) => {
-            let pos = 0;
-            let neg = 0;
+            const stackFrom = createStacker();
             keys().forEach((key, si) => {
-              const v = value(row, key);
+              const v = rowValue(row, key);
               if (v === null) return;
-              let from = 0;
-              if (stacked()) {
-                from = v >= 0 ? pos : neg;
-                if (v >= 0) pos += v;
-                else neg += v;
-              }
+              const from = stacked() ? stackFrom(v) : 0;
               const x0 = xOf(from);
               const x1 = xOf(from + v);
               out.push({
@@ -115,21 +95,8 @@ export function HBarChart(props: {
           return out;
         });
 
-        const tooltip = (e: MouseEvent, i: number) => {
-          setHover(i);
-          ctx.show(
-            e,
-            cats()[i],
-            keys().flatMap((k, si) => {
-              const v = value(props.data[i]!, k);
-              return v === null ? [] : [{ color: chartColor(si), label: k, value: formatValue(v) }];
-            }),
-          );
-        };
-        const leave = () => {
-          setHover(-1);
-          ctx.hide();
-        };
+        const tooltip = (e: MouseEvent, i: number) =>
+          ctx.show(e, cats()[i], tooltipRows(props.data[i]!, keys()), i);
 
         return (
           <svg
@@ -196,7 +163,7 @@ export function HBarChart(props: {
                     text-anchor="end"
                     dominant-baseline="central"
                   >
-                    {truncate(c(), 22)}
+                    {truncate(c(), CATEGORY_LABEL_CHARS)}
                   </text>
                   <rect
                     class="oui-chart__hit"
@@ -205,31 +172,13 @@ export function HBarChart(props: {
                     width={box().W}
                     height={box().rowH}
                     onPointerMove={(e) => tooltip(e, i)}
-                    onPointerLeave={leave}
+                    onPointerLeave={ctx.hide}
                   />
                 </>
               )}
             </For>
 
-            <Show when={props.xLabel}>
-              <text
-                class="oui-chart__axis-label"
-                x={box().left + box().iw / 2}
-                y={box().H - 6}
-                text-anchor="middle"
-              >
-                {props.xLabel}
-              </text>
-            </Show>
-            <Show when={props.yLabel}>
-              <text
-                class="oui-chart__axis-label"
-                transform={`translate(12 ${box().top + box().ih / 2}) rotate(-90)`}
-                text-anchor="middle"
-              >
-                {props.yLabel}
-              </text>
-            </Show>
+            <AxisLabels box={box()} xLabel={props.xLabel} yLabel={props.yLabel} />
           </svg>
         );
       }}

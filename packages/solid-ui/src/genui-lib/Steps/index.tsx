@@ -1,10 +1,10 @@
 import { defineComponent, RenderNode } from "openui-solid";
 import { For } from "solid-js";
 import { z } from "zod/v4";
-import { Markdown } from "../../components/_shared/Markdown";
-import { StepsItemSchema } from "./schema";
+import { Markdown } from "../../components/_shared/Markdown.js";
+import { StepsItemSchema } from "./schema.js";
 
-export { StepsItemSchema } from "./schema";
+export { StepsItemSchema } from "./schema.js";
 
 export const StepsItem = defineComponent({
   name: "StepsItem",

@@ -1,9 +1,9 @@
 import { defineComponent } from "openui-solid";
 import { Show } from "solid-js";
-import { retryImage } from "../../components/_shared/retryImage";
-import { ImageSchema } from "./schema";
+import { retryImage } from "../../components/_shared/retryImage.js";
+import { ImageSchema } from "./schema.js";
 
-export { ImageSchema } from "./schema";
+export { ImageSchema } from "./schema.js";
 
 export const Image = defineComponent({
   name: "Image",

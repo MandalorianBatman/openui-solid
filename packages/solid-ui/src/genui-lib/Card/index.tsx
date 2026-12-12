@@ -1,8 +1,8 @@
 import { defineComponent, RenderNode } from "openui-solid";
-import { flexStyle } from "../../components/_shared/flex";
-import { CardSchema } from "./schema";
+import { flexStyle } from "../../components/_shared/flex.js";
+import { CardSchema } from "./schema.js";
 
-export { CardSchema } from "./schema";
+export { CardSchema } from "./schema.js";
 
 export const Card = defineComponent({
   name: "Card",

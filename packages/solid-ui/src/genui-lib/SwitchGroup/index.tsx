@@ -6,10 +6,11 @@ import {
   useStateField,
 } from "openui-solid";
 import { createMemo, For, Show } from "solid-js";
-import { checkedByName } from "../selectionFieldUtils";
-import { createSwitchGroupSchema, SwitchItemSchema } from "./schema";
+import { useFieldAria } from "../fieldContext.js";
+import { checkedByName } from "../selectionFieldUtils.js";
+import { createSwitchGroupSchema, SwitchItemSchema } from "./schema.js";
 
-export { SwitchItemSchema } from "./schema";
+export { SwitchItemSchema } from "./schema.js";
 
 type SwitchItemNode = {
   props: { name?: string; label?: string; description?: string; defaultChecked?: boolean };
@@ -40,6 +41,12 @@ export const SwitchGroup = defineComponent({
       checkedByName(items(), field.value as Record<string, boolean> | undefined),
     );
 
+    // A SwitchGroup takes no rules; the helper is used for its group label only.
+    const aria = useFieldAria(
+      () => field.name,
+      () => [],
+    );
+
     useSetDefaultValue({
       formName: useFormName(),
       componentType: "SwitchGroup",
@@ -53,7 +60,8 @@ export const SwitchGroup = defineComponent({
         <div
           class={["oui-switch-group", `oui-switch-group--${p.props.variant || "clear"}`]}
           role="group"
-          aria-label={field.name}
+          aria-labelledby={aria.labelledBy}
+          aria-label={aria.groupLabel()}
         >
           <For each={items()} keyed={false}>
             {(item) => (

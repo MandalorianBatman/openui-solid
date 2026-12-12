@@ -1,6 +1,6 @@
 import { defineComponent } from "openui-solid";
 import { z } from "zod/v4";
-import { actionPropSchema } from "../Action/schema";
+import { actionPropSchema } from "../Action/schema.js";
 
 // Data-only: ListBlock reads each item's props and draws the row.
 export const ListItem = defineComponent({

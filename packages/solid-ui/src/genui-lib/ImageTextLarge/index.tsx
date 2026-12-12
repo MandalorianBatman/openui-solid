@@ -1,9 +1,10 @@
 import { defineComponent } from "openui-solid";
-import { TextBlock } from "../../components/_shared/TextBlock";
-import { safeUrl } from "../../components/_shared/utils/safeUrl";
-import { ImageTextLargeSchema } from "./schema";
+import { Show } from "solid-js";
+import { TextBlock } from "../../components/_shared/TextBlock.js";
+import { safeUrl } from "../../components/_shared/utils/safeUrl.js";
+import { ImageTextLargeSchema } from "./schema.js";
 
-export * from "./schema";
+export * from "./schema.js";
 
 export const ImageTextLarge = defineComponent({
   name: "ImageTextLarge",
@@ -13,9 +14,9 @@ export const ImageTextLarge = defineComponent({
   component: (p) => (
     <div class="oui-image-text-large">
       <div class="oui-image-text-large__image">
-        {safeUrl(p.props.src) ? (
-          <img src={safeUrl(p.props.src)} alt={p.props.alt ?? p.props.title ?? ""} loading="lazy" />
-        ) : null}
+        <Show when={safeUrl(p.props.src)}>
+          {(src) => <img src={src()} alt={p.props.alt ?? p.props.title ?? ""} loading="lazy" />}
+        </Show>
       </div>
       <div class="oui-image-text-large__content">
         <TextBlock variant="highlight-text" primary={p.props.title} secondary={p.props.subtitle} />

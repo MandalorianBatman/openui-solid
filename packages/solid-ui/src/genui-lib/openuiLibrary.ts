@@ -2,43 +2,46 @@ import type { ComponentGroup } from "openui-solid";
 import { createLibrary } from "openui-solid";
 
 // Card building blocks
-import { BoldText } from "./BoldText";
-import { EntityList } from "./EntityList";
-import { IconButton } from "./IconButton";
-import { IconText } from "./IconText";
-import { ImageText } from "./ImageText";
-import { ImageTextLarge } from "./ImageTextLarge";
-import { InlineHeader } from "./InlineHeader";
-import { ListBlock } from "./ListBlock";
-import { ListItem } from "./ListItem";
-import { MetricIndicatorInline, MetricIndicatorWithStrikethrough } from "./MetricIndicator";
-import { Text } from "./Text";
+import { BoldText } from "./BoldText/index.js";
+import { EntityList } from "./EntityList/index.js";
+import { IconButton } from "./IconButton/index.js";
+import { IconText } from "./IconText/index.js";
+import { ImageText } from "./ImageText/index.js";
+import { ImageTextLarge } from "./ImageTextLarge/index.js";
+import { InlineHeader } from "./InlineHeader/index.js";
+import { ListBlock } from "./ListBlock/index.js";
+import { ListItem } from "./ListItem/index.js";
+import {
+  MetricIndicatorInline,
+  MetricIndicatorWithStrikethrough,
+} from "./MetricIndicator/index.js";
+import { Text } from "./Text/index.js";
 
 // Editable table
-import { EditableTable } from "./EditableTable";
+import { EditableTable } from "./EditableTable/index.js";
 
 // Selection inputs
-import { ChipItem, Chips } from "./Chips";
-import { OptionCard, OptionCards } from "./OptionCards";
+import { ChipItem, Chips } from "./Chips/index.js";
+import { OptionCard, OptionCards } from "./OptionCards/index.js";
 
 // Card blocks
-import { CompositeCardBlock, CompositeCardItem } from "./CompositeCardBlock";
-import { ContextCardBlock, ContextCardItem } from "./ContextCardBlock";
-import { OverviewCardBlock, OverviewCardItem } from "./OverviewCardBlock";
-import { SnippetCardBlock, SnippetCardItem } from "./SnippetCardBlock";
-import { VisualCardBlock, VisualCardItem } from "./VisualCardBlock";
+import { CompositeCardBlock, CompositeCardItem } from "./CompositeCardBlock/index.js";
+import { ContextCardBlock, ContextCardItem } from "./ContextCardBlock/index.js";
+import { OverviewCardBlock, OverviewCardItem } from "./OverviewCardBlock/index.js";
+import { SnippetCardBlock, SnippetCardItem } from "./SnippetCardBlock/index.js";
+import { VisualCardBlock, VisualCardItem } from "./VisualCardBlock/index.js";
 
 // Content
-import { Callout } from "./Callout";
-import { Card } from "./Card";
-import { CardHeader } from "./CardHeader";
-import { CodeBlock } from "./CodeBlock";
-import { Image } from "./Image";
-import { ImageBlock } from "./ImageBlock";
-import { ImageGallery } from "./ImageGallery";
-import { MarkDownRenderer } from "./MarkDownRenderer";
-import { TextCallout } from "./TextCallout";
-import { TextContent } from "./TextContent";
+import { Callout } from "./Callout/index.js";
+import { Card } from "./Card/index.js";
+import { CardHeader } from "./CardHeader/index.js";
+import { CodeBlock } from "./CodeBlock/index.js";
+import { Image } from "./Image/index.js";
+import { ImageBlock } from "./ImageBlock/index.js";
+import { ImageGallery } from "./ImageGallery/index.js";
+import { MarkDownRenderer } from "./MarkDownRenderer/index.js";
+import { TextCallout } from "./TextCallout/index.js";
+import { TextContent } from "./TextContent/index.js";
 
 // Charts
 import {
@@ -55,41 +58,41 @@ import {
   Series,
   SingleStackedBarChart,
   Slice,
-} from "./Charts";
+} from "./Charts/index.js";
 
 // Forms
-import { CheckBoxGroup, CheckBoxItem } from "./CheckBoxGroup";
-import { DatePicker } from "./DatePicker";
-import { Form } from "./Form";
-import { FormControl } from "./FormControl";
-import { Input } from "./Input";
-import { Label } from "./Label";
-import { RadioGroup, RadioItem } from "./RadioGroup";
-import { Select, SelectItem } from "./Select";
-import { Slider } from "./Slider";
-import { SwitchGroup, SwitchItem } from "./SwitchGroup";
-import { TextArea } from "./TextArea";
+import { CheckBoxGroup, CheckBoxItem } from "./CheckBoxGroup/index.js";
+import { DatePicker } from "./DatePicker/index.js";
+import { Form } from "./Form/index.js";
+import { FormControl } from "./FormControl/index.js";
+import { Input } from "./Input/index.js";
+import { Label } from "./Label/index.js";
+import { RadioGroup, RadioItem } from "./RadioGroup/index.js";
+import { Select, SelectItem } from "./Select/index.js";
+import { Slider } from "./Slider/index.js";
+import { SwitchGroup, SwitchItem } from "./SwitchGroup/index.js";
+import { TextArea } from "./TextArea/index.js";
 
 // Buttons
-import { Button } from "./Button";
-import { Buttons } from "./Buttons";
+import { Button } from "./Button/index.js";
+import { Buttons } from "./Buttons/index.js";
 
 // Layout
-import { Accordion, AccordionItem } from "./Accordion";
-import { Carousel } from "./Carousel";
-import { Separator } from "./Separator";
-import { Stack } from "./Stack";
-import { Steps, StepsItem } from "./Steps";
-import { TabItem, Tabs } from "./Tabs";
+import { Accordion, AccordionItem } from "./Accordion/index.js";
+import { Carousel } from "./Carousel/index.js";
+import { Separator } from "./Separator/index.js";
+import { Stack } from "./Stack/index.js";
+import { Steps, StepsItem } from "./Steps/index.js";
+import { TabItem, Tabs } from "./Tabs/index.js";
 
 // Data Display
-import { Icon } from "./Icon";
-import { Col, Table } from "./Table";
-import { Tag } from "./Tag";
-import { TagBlock } from "./TagBlock";
+import { Icon } from "./Icon/index.js";
+import { Col, Table } from "./Table/index.js";
+import { Tag } from "./Tag/index.js";
+import { TagBlock } from "./TagBlock/index.js";
 
 // Modal
-import { Modal } from "./Modal";
+import { Modal } from "./Modal/index.js";
 
 // ── Component Groups ──
 
@@ -272,7 +275,11 @@ export const openuiComponentGroups: ComponentGroup[] = [
 ];
 
 // ── Examples & prompt options ──
-export { openuiAdditionalRules, openuiExamples, openuiPromptOptions } from "./prompt-options";
+export {
+  openuiAdditionalRules,
+  openuiExamples,
+  openuiPromptOptions,
+} from "./prompt-options/index.js";
 
 // ── Library ──
 

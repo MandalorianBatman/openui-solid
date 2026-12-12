@@ -1,9 +1,9 @@
 import { defineComponent } from "openui-solid";
-import { TagPill } from "../../components/Tag/Tag";
-import { IconWrapper } from "../Icon";
-import { TagSchema } from "./schema";
+import { TagPill } from "../../components/Tag/Tag.js";
+import { IconWrapper } from "../Icon/index.js";
+import { TagSchema } from "./schema.js";
 
-export * from "./schema";
+export * from "./schema.js";
 
 export const Tag = defineComponent({
   name: "Tag",

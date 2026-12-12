@@ -1,6 +1,4 @@
-import { render } from "@solidjs/web";
-import type { Element } from "solid-js";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import * as z from "zod/v4";
 import { createLibrary, defineComponent } from "../library.js";
 import {
@@ -10,19 +8,8 @@ import {
   RendererQueryLoading,
   RendererRetry,
 } from "../Renderer.js";
-import { RenderNode } from "../RenderNode.js";
-import { settle as settleRounds } from "./fixtures/render.js";
-
-const Stack = defineComponent({
-  name: "Stack",
-  props: z.object({ children: z.array(z.any()) }),
-  description: "Container",
-  component: (p) => (
-    <div data-kind="stack">
-      <RenderNode value={p.props.children} />
-    </div>
-  ),
-});
+import { Stack } from "./fixtures/components.js";
+import { mount, settle as settleRounds } from "./fixtures/render.js";
 
 const Text = defineComponent({
   name: "Text",
@@ -54,23 +41,6 @@ function deferred<T>(): Deferred<T> {
 
 const settle = () => settleRounds(4);
 
-let dispose: (() => void) | undefined;
-afterEach(() => {
-  dispose?.();
-  dispose = undefined;
-});
-
-function mount(ui: () => Element): HTMLDivElement {
-  const container = document.createElement("div");
-  document.body.append(container);
-  const stop = render(ui, container);
-  dispose = () => {
-    stop();
-    container.remove();
-  };
-  return container;
-}
-
 describe("Renderer default content", () => {
   it("dims the content under a spinner while a query is pending", async () => {
     const pending = deferred<unknown>();
@@ -85,17 +55,6 @@ describe("Renderer default content", () => {
     await settle();
     expect(container.innerHTML).toMatchInlineSnapshot(
       `"<div style="position:relative" class="openui-renderer" aria-busy="true"><div role="status" aria-label="Loading data" style="position:absolute;top:8px;right:8px;width:16px;height:16px;border:2px solid #e5e7eb;border-top-color:#3b82f6;border-radius:50%;animation:openui-solid-spin 0.6s linear infinite;z-index:10"></div><div style="transition: opacity 0.2s; opacity: 0.7;"><div data-kind="stack"><span data-kind="text">hello</span><span data-kind="text">0</span></div></div></div>"`,
-    );
-    const dimmed = container.querySelector<HTMLElement>(".openui-renderer > div:last-child")!;
-    expect(dimmed.style.opacity).toBe("0.7");
-    expect(dimmed.style.transition).toBe("opacity 0.2s");
-
-    const spinStyles = [...document.head.querySelectorAll("style")].filter((s) =>
-      s.textContent?.includes("openui-solid-spin"),
-    );
-    expect(spinStyles).toHaveLength(1);
-    expect(spinStyles[0]!.textContent).toBe(
-      "@keyframes openui-solid-spin { to { transform: rotate(360deg); } }",
     );
 
     pending.resolve({ count: 3 });
@@ -127,6 +86,9 @@ describe("Renderer default content", () => {
       s.textContent?.includes("openui-solid-spin"),
     );
     expect(spinStyles).toHaveLength(1);
+    expect(spinStyles[0]!.textContent).toBe(
+      "@keyframes openui-solid-spin { to { transform: rotate(360deg); } }",
+    );
   });
 });
 
@@ -181,7 +143,7 @@ describe("Renderer slots with default children", () => {
     gate = deferred<unknown>();
     retry.click();
     await settle();
-    expect(calls).toBeGreaterThan(before);
+    expect(calls).toBe(before + 1);
     expect(container.innerHTML).toMatchInlineSnapshot(
       `"<div style="transition: opacity 0.2s; opacity: 0.7;" class="content" hidden="" aria-busy="true"><div data-kind="stack"><span data-kind="text">hello</span><span data-kind="text">0</span></div></div><p class="failed">failed</p><button type="button" disabled="">Retry</button>"`,
     );

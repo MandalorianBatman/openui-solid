@@ -4,9 +4,9 @@ import {
   MetricIndicatorInlineSchema,
   MetricIndicatorWithStrikethroughSchema,
   type MetricIndicatorTrend,
-} from "./schema";
+} from "./schema.js";
 
-export * from "./schema";
+export * from "./schema.js";
 
 interface MetricProps {
   value: string | undefined;

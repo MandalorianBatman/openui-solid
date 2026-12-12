@@ -1,10 +1,10 @@
 import { defineComponent } from "openui-solid";
 import { For, Show } from "solid-js";
-import { Markdown } from "../../components/_shared/Markdown";
-import { asArray } from "../helpers";
-import { EntityListSchema, type EntityListRow } from "./schema";
+import { Markdown } from "../../components/_shared/Markdown.js";
+import { asArray } from "../helpers.js";
+import { EntityListSchema, type EntityListRow } from "./schema.js";
 
-export * from "./schema";
+export * from "./schema.js";
 
 type RowType = "header" | "body" | "footer";
 

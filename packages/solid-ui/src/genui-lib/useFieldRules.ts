@@ -1,5 +1,5 @@
 import { useFormValidation, useIsStreaming, type ParsedRule } from "openui-solid";
-import { createEffect, type Accessor } from "solid-js";
+import { createEffect, createMemo, type Accessor } from "solid-js";
 
 /**
  * Registers a field's rules with its Form once the answer is complete, and unregisters them
@@ -12,8 +12,11 @@ export function useFieldRules(
 ): void {
   const isStreaming = useIsStreaming();
   const validation = useFormValidation();
+  // Callers read the name from a state field that recomputes on every store write; the memo
+  // keeps the effect below from re-registering unless the name itself changes.
+  const fieldName = createMemo(name);
   createEffect(
-    () => ({ streaming: isStreaming(), name: name(), rules: rules() }),
+    () => ({ streaming: isStreaming(), name: fieldName(), rules: rules() }),
     ({ streaming, name, rules }) => {
       if (streaming || rules.length === 0 || !validation) return;
       validation.registerField(name, rules, () => getValue(name));

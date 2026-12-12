@@ -1,18 +1,21 @@
 import { defineComponent } from "openui-solid";
 import { z } from "zod/v4";
-import { actionPropSchema } from "../Action/schema";
-import { BoldText } from "../BoldText";
-import { Button } from "../Button";
-import { AreaChartCondensed, BarChartCondensed, LineChartCondensed } from "../Charts";
-import { EntityList } from "../EntityList";
-import { IconText } from "../IconText";
-import { Image } from "../Image";
-import { ImageText } from "../ImageText";
-import { ImageTextLarge } from "../ImageTextLarge";
-import { ListBlock } from "../ListBlock";
-import { MetricIndicatorInline, MetricIndicatorWithStrikethrough } from "../MetricIndicator";
-import { TagBlock } from "../TagBlock";
-import { Text } from "../Text";
+import { actionPropSchema } from "../Action/schema.js";
+import { BoldText } from "../BoldText/index.js";
+import { Button } from "../Button/index.js";
+import { AreaChartCondensed, BarChartCondensed, LineChartCondensed } from "../Charts/index.js";
+import { EntityList } from "../EntityList/index.js";
+import { IconText } from "../IconText/index.js";
+import { Image } from "../Image/index.js";
+import { ImageText } from "../ImageText/index.js";
+import { ImageTextLarge } from "../ImageTextLarge/index.js";
+import { ListBlock } from "../ListBlock/index.js";
+import {
+  MetricIndicatorInline,
+  MetricIndicatorWithStrikethrough,
+} from "../MetricIndicator/index.js";
+import { TagBlock } from "../TagBlock/index.js";
+import { Text } from "../Text/index.js";
 
 export const CompositeCardBodyItemSchema = z.union([
   Text.ref,

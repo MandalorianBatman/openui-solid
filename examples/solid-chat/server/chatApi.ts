@@ -11,7 +11,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Connect, Plugin, ViteDevServer } from "vite";
-import { availableTools } from "./searchTools";
+import { availableTools } from "./searchTools.ts";
 
 interface Provider {
   name: "Claude" | "MiniMax";

@@ -1,8 +1,8 @@
 import { defineComponent } from "openui-solid";
 import { Show } from "solid-js";
-import { CardHeaderSchema } from "./schema";
+import { CardHeaderSchema } from "./schema.js";
 
-export { CardHeaderSchema } from "./schema";
+export { CardHeaderSchema } from "./schema.js";
 
 export const CardHeader = defineComponent({
   name: "CardHeader",

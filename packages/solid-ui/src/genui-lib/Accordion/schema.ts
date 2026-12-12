@@ -1,5 +1,5 @@
 import { z } from "zod/v4";
-import { ContentChildUnion } from "../unions";
+import { ContentChildUnion } from "../unions.js";
 
 export const AccordionItemSchema = z.object({
   value: z.string(),

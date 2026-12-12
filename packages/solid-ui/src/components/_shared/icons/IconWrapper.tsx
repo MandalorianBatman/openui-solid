@@ -1,6 +1,6 @@
 import { icons } from "lucide";
 import { createMemo, Show } from "solid-js";
-import { categoryFallbacks } from "./categoryFallbacks";
+import { categoryFallbacks } from "./categoryFallbacks.js";
 
 type IconNode = [string, Record<string, string | number>][];
 

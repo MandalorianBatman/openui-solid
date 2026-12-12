@@ -1,8 +1,8 @@
 import { defineComponent } from "openui-solid";
 import { createSignal, onSettled } from "solid-js";
-import { CodeBlockSchema } from "./schema";
+import { CodeBlockSchema } from "./schema.js";
 
-export { CodeBlockSchema } from "./schema";
+export { CodeBlockSchema } from "./schema.js";
 
 export const CodeBlock = defineComponent({
   name: "CodeBlock",

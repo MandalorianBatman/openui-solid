@@ -1,4 +1,5 @@
-import { toChartNumber } from "../components/Charts/utils/chartValue";
+import type { ChartRow } from "../components/Charts/utils/chartUtils.js";
+import { toChartNumber } from "../components/Charts/utils/chartValue.js";
 
 type ElementLike = {
   type: "element";
@@ -66,4 +67,24 @@ export function buildSliceData(slices: unknown): Record<string, string | number 
     category: s.props["category"] as string,
     value: toChartNumber(s.props["value"]),
   }));
+}
+
+/** Rows of a series chart (area, bar, line, horizontal bar, radar); empty until both props arrive. */
+export function seriesChartData(props: { labels?: unknown; series?: unknown }): ChartRow[] {
+  return hasAllProps(props, "labels", "series") ? buildChartData(props.labels, props.series) : [];
+}
+
+/** Rows of a slice chart (pie, radial, single stacked bar). */
+export function sliceChartData(labels: unknown, values: unknown): ChartRow[] {
+  const lbls = asArray(labels) as string[];
+  const vals = asArray(values) as number[];
+  // New format: labels[] + values[]
+  if (lbls.length > 0 && vals.length > 0) {
+    return lbls.map((category, i) => ({
+      category,
+      value: typeof vals[i] === "number" ? vals[i]! : 0,
+    }));
+  }
+  // Legacy fallback: Slice[] objects
+  return buildSliceData(labels);
 }

@@ -1,10 +1,10 @@
 import { defineComponent } from "openui-solid";
 import { createMemo, Show } from "solid-js";
 import { z } from "zod/v4";
-import { ScatterSvg, type ScatterDataset } from "../../components/Charts/ScatterSvg";
-import { toChartNumber } from "../../components/Charts/utils/chartValue";
-import { asArray, hasAllProps } from "../helpers";
-import { ScatterSeriesSchema } from "./ScatterSeries";
+import { ScatterSvg, type ScatterDataset } from "../../components/Charts/ScatterSvg.js";
+import { toChartNumber } from "../../components/Charts/utils/chartValue.js";
+import { asArray, hasAllProps } from "../helpers.js";
+import { ScatterSeriesSchema } from "./ScatterSeries.js";
 
 export const ScatterChartSchema = z.object({
   datasets: z.array(ScatterSeriesSchema),
@@ -27,18 +27,18 @@ export const ScatterChart = defineComponent({
   description: "X/Y scatter plot; use for correlations, distributions, and clustering",
   component: (p) => {
     const data = createMemo((): ScatterDataset[] => {
-      if (!hasAllProps(p.props as Record<string, unknown>, "datasets")) return [];
+      if (!hasAllProps(p.props, "datasets")) return [];
       return asArray(p.props.datasets).map((ds) => {
         const dsProps = unwrap(ds);
         return {
-          name: (dsProps?.name ?? "") as string,
+          name: (dsProps?.["name"] ?? "") as string,
           // Skip a point until both x and y arrive; a bad z just drops the size.
-          data: asArray(dsProps?.points).flatMap((pt) => {
+          data: asArray(dsProps?.["points"]).flatMap((pt) => {
             const ptProps = unwrap(pt);
-            const x = toChartNumber(ptProps?.x);
-            const y = toChartNumber(ptProps?.y);
+            const x = toChartNumber(ptProps?.["x"]);
+            const y = toChartNumber(ptProps?.["y"]);
             if (x === null || y === null) return [];
-            const z = toChartNumber(ptProps?.z);
+            const z = toChartNumber(ptProps?.["z"]);
             return [{ x, y, ...(z !== null ? { z } : {}) }];
           }),
         };

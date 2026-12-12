@@ -1,7 +1,7 @@
 import { defineComponent, RenderNode } from "openui-solid";
-import { ButtonsSchema } from "./schema";
+import { ButtonsSchema } from "./schema.js";
 
-export { ButtonsSchema } from "./schema";
+export { ButtonsSchema } from "./schema.js";
 
 export const Buttons = defineComponent({
   name: "Buttons",

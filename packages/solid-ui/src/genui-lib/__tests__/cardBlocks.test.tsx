@@ -1,14 +1,5 @@
-import { flush } from "solid-js";
 import { describe, expect, it } from "vitest";
-import { renderAnswer } from "./fixtures/render";
-
-async function settle() {
-  for (let i = 0; i < 3; i++) {
-    flush();
-    await new Promise((r) => setTimeout(r, 0));
-  }
-  flush();
-}
+import { renderAnswer, settle } from "./fixtures/render.js";
 
 async function mount(response: string, isStreaming = false) {
   const { container, actions } = renderAnswer(response, { isStreaming });
@@ -77,66 +68,12 @@ const press = (el: HTMLElement, key: string) =>
   el.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
 
 describe("clickable card blocks", () => {
-  it("draws every card of a block with an action as a focusable button", async () => {
-    const result: Record<string, unknown> = {};
-    for (const name of NAMES) {
-      const { container } = await mount(programOf(name));
-      result[name] = attributes(cards(container, name));
-    }
-    expect(result).toMatchInlineSnapshot(`
-      {
-        "CompositeCardBlock": [
-          {
-            "role": "button",
-            "tabindex": "0",
-          },
-          {
-            "role": "button",
-            "tabindex": "0",
-          },
-        ],
-        "ContextCardBlock": [
-          {
-            "role": "button",
-            "tabindex": "0",
-          },
-          {
-            "role": "button",
-            "tabindex": "0",
-          },
-        ],
-        "OverviewCardBlock": [
-          {
-            "role": "button",
-            "tabindex": "0",
-          },
-          {
-            "role": "button",
-            "tabindex": "0",
-          },
-        ],
-        "SnippetCardBlock": [
-          {
-            "role": "button",
-            "tabindex": "0",
-          },
-          {
-            "role": "button",
-            "tabindex": "0",
-          },
-        ],
-        "VisualCardBlock": [
-          {
-            "role": "button",
-            "tabindex": "0",
-          },
-          {
-            "role": "button",
-            "tabindex": "0",
-          },
-        ],
-      }
-    `);
+  it.each(NAMES)("%s: draws every card as a focusable button", async (name) => {
+    const { container } = await mount(programOf(name));
+    expect(attributes(cards(container, name))).toEqual([
+      { role: "button", tabindex: "0" },
+      { role: "button", tabindex: "0" },
+    ]);
   });
 
   it.each(NAMES)("%s: click, Enter and Space send the same action", async (name) => {

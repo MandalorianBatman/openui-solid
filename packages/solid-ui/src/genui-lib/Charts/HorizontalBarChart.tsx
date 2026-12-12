@@ -1,9 +1,9 @@
 import { defineComponent } from "openui-solid";
 import { createMemo, Show } from "solid-js";
 import { z } from "zod/v4";
-import { HBarChart } from "../../components/Charts/HBarChart";
-import { buildChartData, hasAllProps } from "../helpers";
-import { SeriesSchema } from "./Series";
+import { HBarChart } from "../../components/Charts/HBarChart.js";
+import { seriesChartData } from "../helpers.js";
+import { SeriesSchema } from "./Series.js";
 
 export const HorizontalBarChartSchema = z.object({
   labels: z.array(z.string()),
@@ -18,11 +18,7 @@ export const HorizontalBarChart = defineComponent({
   props: HorizontalBarChartSchema,
   description: "Horizontal bars; prefer when category labels are long or for ranked lists",
   component: (p) => {
-    const data = createMemo(() =>
-      hasAllProps(p.props as Record<string, unknown>, "labels", "series")
-        ? buildChartData(p.props.labels, p.props.series)
-        : [],
-    );
+    const data = createMemo(() => seriesChartData(p.props));
     return (
       <Show when={data().length > 0}>
         <HBarChart

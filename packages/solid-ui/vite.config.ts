@@ -24,6 +24,8 @@ export default defineConfig({
       ],
     },
     sourcemap: true,
+    // Published unminified, as libraries are: readable stack traces, and app bundlers minify anyway.
+    minify: false,
   },
   test: {
     environment: "jsdom",

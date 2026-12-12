@@ -6,7 +6,14 @@ import type {
   Store,
 } from "@openuidev/lang-core";
 import type { DefaultValueRequest, TriggerAction } from "@openuidev/lang-core/runtime";
-import { createContext, createEffect, useContext, type Accessor, type Element } from "solid-js";
+import {
+  createContext,
+  createEffect,
+  createMemo,
+  useContext,
+  type Accessor,
+  type Element,
+} from "solid-js";
 import type { Library } from "./library.js";
 
 // ─── OpenUI context ───
@@ -152,22 +159,27 @@ export function useSetDefaultValue(options: {
   shouldTriggerSaveCallback?: boolean;
 }): void {
   const ctx = useOpenUI();
-  // Compute tracks every input (and the streaming flag, which gates the write); apply hands the
-  // request to the runtime, which writes only when streaming is over and the field is empty.
+  // The field value sits behind a memo so unrelated store or query writes do not re-run the effect.
+  const existingValue = createMemo(() =>
+    ctx.getFieldValue(read(options.formName), read(options.name)),
+  );
+  // Compute tracks every input; apply hands the request to the runtime, which writes only when
+  // streaming is over and the field is empty.
   createEffect(
-    (): DefaultValueRequest & { streaming: boolean } => {
+    (): DefaultValueRequest => {
+      // Track the streaming flag, which gates the write.
+      ctx.isStreaming();
       const formName = read(options.formName);
       const name = read(options.name);
       return {
         formName,
         componentType: options.componentType,
         name,
-        existingValue: ctx.getFieldValue(formName, name),
+        existingValue: existingValue(),
         defaultValue: read(options.defaultValue),
         shouldTriggerSaveCallback: options.shouldTriggerSaveCallback ?? false,
-        streaming: ctx.isStreaming(),
       };
     },
-    ({ streaming: _streaming, ...request }) => ctx.applyDefault(request),
+    (request) => ctx.applyDefault(request),
   );
 }

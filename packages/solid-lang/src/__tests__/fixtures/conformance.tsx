@@ -21,7 +21,7 @@ type Params = { properties?: Dict };
 
 // OPENUI_FIXTURES points the runners at another fixture folder.
 export const FIXTURES = path.resolve(
-  process.env.OPENUI_FIXTURES ?? path.join(__dirname, "../../../../../spec/fixtures/1.0"),
+  process.env["OPENUI_FIXTURES"] ?? path.join(__dirname, "../../../../../spec/fixtures/1.0"),
 );
 export const read = (...p: string[]) => fs.readFileSync(path.join(FIXTURES, ...p), "utf8");
 export const exists = (...p: string[]) => fs.existsSync(path.join(FIXTURES, ...p));
@@ -66,9 +66,9 @@ const Generic: ComponentRenderer<Dict> = (p) => {
 
 const RENDERERS: Record<string, ComponentRenderer<Dict>> = {
   Form: (p) => (
-    <FormNameContext value={() => p.props.name as string}>
+    <FormNameContext value={() => p.props["name"] as string}>
       <form>
-        <RenderNode value={p.props.children} />
+        <RenderNode value={p.props["children"]} />
       </form>
     </FormNameContext>
   ),
@@ -77,8 +77,8 @@ const RENDERERS: Record<string, ComponentRenderer<Dict>> = {
     handlers.ctx = ctx;
     const formName = useFormName();
     const field = useStateField(
-      () => p.props.name as string,
-      () => p.props.value,
+      () => p.props["name"] as string,
+      () => p.props["value"],
     );
     // A form field records its componentType; a bound $variable takes the plain value.
     createEffect(
@@ -87,7 +87,7 @@ const RENDERERS: Record<string, ComponentRenderer<Dict>> = {
         handlers.inputs.set(id!, (text) =>
           field.isReactive
             ? field.setValue(text)
-            : ctx.setFieldValue(formName(), "input", p.props.name as string, text),
+            : ctx.setFieldValue(formName(), "input", p.props["name"] as string, text),
         );
       },
     );
@@ -101,11 +101,11 @@ const RENDERERS: Record<string, ComponentRenderer<Dict>> = {
       () => p.statementId,
       (id) => {
         handlers.clicks.set(id!, () =>
-          ctx.triggerAction(p.props.label as string, formName(), p.props.action as never),
+          ctx.triggerAction(p.props["label"] as string, formName(), p.props["action"] as never),
         );
       },
     );
-    return <button type="button">{String(p.props.label)}</button>;
+    return <button type="button">{String(p.props["label"])}</button>;
   },
 };
 

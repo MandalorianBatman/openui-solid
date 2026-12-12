@@ -8,10 +8,10 @@ import {
   useStateField,
 } from "openui-solid";
 import { createMemo, For } from "solid-js";
-import { useFieldRules } from "../useFieldRules";
-import { SliderSchema } from "./schema";
+import { useFieldRules } from "../useFieldRules.js";
+import { SliderSchema } from "./schema.js";
 
-export { SliderSchema } from "./schema";
+export { SliderSchema } from "./schema.js";
 
 export const Slider = defineComponent({
   name: "Slider",

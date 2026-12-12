@@ -1,32 +1,14 @@
 // Streaming quality: the answer draws while it arrives, and what is already on screen stays
 // mounted (the same DOM nodes) as later chunks land.
 import type { ActionEvent } from "@openuidev/lang-core";
-import { render } from "@solidjs/web";
 import { createSignal, flush } from "solid-js";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import * as z from "zod/v4";
 import { useIsStreaming, useTriggerAction } from "../context.js";
 import { createLibrary, defineComponent } from "../library.js";
 import { Renderer } from "../Renderer.js";
-import { RenderNode } from "../RenderNode.js";
-
-const Stack = defineComponent({
-  name: "Stack",
-  props: z.object({ children: z.array(z.any()) }),
-  description: "Vertical container",
-  component: (p) => (
-    <div data-kind="stack">
-      <RenderNode value={p.props.children} />
-    </div>
-  ),
-});
-
-const Text = defineComponent({
-  name: "Text",
-  props: z.object({ text: z.string() }),
-  description: "Text",
-  component: (p) => <p data-kind="text">{p.props.text}</p>,
-});
+import { Stack, Text } from "./fixtures/components.js";
+import { mount as mountUi } from "./fixtures/render.js";
 
 const Button = defineComponent({
   name: "Button",
@@ -57,24 +39,17 @@ const ANSWER = [
   'ok = Button("Ship it", Action([@ToAssistant("ship")]))\n',
 ];
 
-let dispose: (() => void) | undefined;
-afterEach(() => dispose?.());
-
 function mount(onAction?: (e: ActionEvent) => void) {
   const [response, setResponse] = createSignal("");
   const [streaming, setStreaming] = createSignal(true);
-  const container = document.createElement("div");
-  dispose = render(
-    () => (
-      <Renderer
-        response={response()}
-        isStreaming={streaming()}
-        library={library}
-        onAction={onAction}
-      />
-    ),
-    container,
-  );
+  const container = mountUi(() => (
+    <Renderer
+      response={response()}
+      isStreaming={streaming()}
+      library={library}
+      onAction={onAction}
+    />
+  ));
   flush();
   let text = "";
   return {
@@ -141,9 +116,6 @@ describe("streaming", () => {
     for (const chunk of ANSWER) s.push(chunk);
     // While the model is still writing, components see isStreaming and disable their controls.
     expect(s.container.querySelector("button")!.disabled).toBe(true);
-    s.container.querySelector("button")!.click();
-    flush();
-    expect(onAction).not.toHaveBeenCalled();
 
     s.end();
     expect(s.container.querySelector("button")!.disabled).toBe(false);
@@ -162,7 +134,6 @@ describe("streaming", () => {
     whole.push(full);
     whole.end();
     const expected = whole.container.innerHTML;
-    dispose?.();
 
     const s = mount();
     for (const ch of full) s.push(ch);

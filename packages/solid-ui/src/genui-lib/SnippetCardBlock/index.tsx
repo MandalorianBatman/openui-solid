@@ -1,19 +1,13 @@
-import {
-  defineComponent,
-  RenderNode,
-  useFormName,
-  useIsStreaming,
-  useTriggerAction,
-} from "openui-solid";
+import { defineComponent, RenderNode } from "openui-solid";
 import {
   CardBlockLayout,
   clickableCardProps,
-} from "../../components/_shared/cards/CardBlockLayout";
-import { CardIcon } from "../../components/_shared/cards/CardIcon";
-import { getStringProp, withItemContext } from "../cardActionUtils";
-import { SnippetCardBlockSchema, type SnippetCardItemNode } from "./schema";
+} from "../../components/_shared/cards/CardBlockLayout.js";
+import { CardIcon } from "../../components/_shared/cards/CardIcon.js";
+import { getStringProp, useCardItemAction } from "../cardActionUtils.js";
+import { SnippetCardBlockSchema, type SnippetCardItemNode } from "./schema.js";
 
-export * from "./schema";
+export * from "./schema.js";
 
 /** The value slot is drawn at the compact "xs" size, whatever size the model gave it. */
 function compact(node: unknown): unknown {
@@ -31,32 +25,29 @@ export const SnippetCardBlock = defineComponent({
   description:
     "A responsive grid of compact label/value cards (2 per row) for showing several short facts side by side; optionally clickable with a shared action.",
   component: (p) => {
-    const triggerAction = useTriggerAction();
-    const formName = useFormName();
-    const isStreaming = useIsStreaming();
-    const clickable = () => Boolean(p.props.action) && !isStreaming();
-
-    const onItemClick = (index: number) => {
-      const item = (p.props.items as SnippetCardItemNode[] | undefined)?.[index];
-      if (!item || !p.props.action || isStreaming()) return;
-      const { id, lhs, rhs } = item.props;
-      triggerAction(
-        getStringProp(lhs, "title") ?? id ?? `Snippet card ${index + 1}`,
-        formName(),
-        withItemContext(p.props.action, {
-          itemIndex: index,
-          itemId: id,
-          itemTitle: getStringProp(lhs, "title"),
-          itemSubtitle: getStringProp(lhs, "subtitle"),
-          itemValue: getStringProp(rhs, "value"),
-        }),
-      );
-    };
+    const items = () => p.props.items as SnippetCardItemNode[] | undefined;
+    const { clickable, onItemClick } = useCardItemAction(
+      items,
+      () => p.props.action,
+      (item, index) => {
+        const { id, lhs, rhs } = item.props;
+        return {
+          label: getStringProp(lhs, "title") ?? id ?? `Snippet card ${index + 1}`,
+          context: {
+            itemIndex: index,
+            itemId: id,
+            itemTitle: getStringProp(lhs, "title"),
+            itemSubtitle: getStringProp(lhs, "subtitle"),
+            itemValue: getStringProp(rhs, "value"),
+          },
+        };
+      },
+    );
 
     return (
       <CardBlockLayout
         cardType="snippet"
-        items={p.props.items as SnippetCardItemNode[] | undefined}
+        items={items()}
         responsive={p.props.responsive}
         maxPerRow={2}
         gap={p.props.gap}

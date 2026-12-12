@@ -1,7 +1,7 @@
 import { defineComponent, useTriggerAction, type ActionPlan } from "openui-solid";
 import { createMemo, For, Show } from "solid-js";
 import { z } from "zod/v4";
-import { ListItem } from "../ListItem";
+import { ListItem } from "../ListItem/index.js";
 
 type Item = {
   props?: {

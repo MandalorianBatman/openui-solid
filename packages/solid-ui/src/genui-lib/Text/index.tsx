@@ -1,8 +1,8 @@
 import { defineComponent } from "openui-solid";
-import { TextBlock } from "../../components/_shared/TextBlock";
-import { TextSchema } from "./schema";
+import { TextBlock } from "../../components/_shared/TextBlock.js";
+import { TextSchema } from "./schema.js";
 
-export * from "./schema";
+export * from "./schema.js";
 
 export function getMetricSubtextTone(
   subtextVariant: "text" | "number" | "metric" | undefined,

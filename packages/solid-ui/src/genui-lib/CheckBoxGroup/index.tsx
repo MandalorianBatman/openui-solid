@@ -8,11 +8,12 @@ import {
   useStateField,
 } from "openui-solid";
 import { createMemo, For, Show } from "solid-js";
-import { checkedByName } from "../selectionFieldUtils";
-import { useFieldRules } from "../useFieldRules";
-import { CheckBoxItemSchema, createCheckBoxGroupSchema } from "./schema";
+import { useFieldAria } from "../fieldContext.js";
+import { checkedByName } from "../selectionFieldUtils.js";
+import { useFieldRules } from "../useFieldRules.js";
+import { CheckBoxItemSchema, createCheckBoxGroupSchema } from "./schema.js";
 
-export { CheckBoxItemSchema } from "./schema";
+export { CheckBoxItemSchema } from "./schema.js";
 
 type CheckBoxItemNode = {
   props: { name?: string; label?: string; description?: string; defaultChecked?: boolean };
@@ -53,6 +54,8 @@ export const CheckBoxGroup = defineComponent({
         items().some((item) => item.props.defaultChecked) ? aggregate() : undefined,
     });
 
+    const aria = useFieldAria(() => field.name, rules);
+
     useFieldRules(
       () => field.name,
       rules,
@@ -67,7 +70,14 @@ export const CheckBoxGroup = defineComponent({
 
     return (
       <Show when={items().length > 0}>
-        <div class="oui-choice-group" role="group" aria-label={field.name}>
+        <div
+          class="oui-choice-group"
+          role="group"
+          aria-labelledby={aria.labelledBy}
+          aria-label={aria.groupLabel()}
+          aria-describedby={aria.describedBy()}
+          aria-invalid={aria.invalid()}
+        >
           <For each={items()} keyed={false}>
             {(item) => (
               <label class="oui-choice">

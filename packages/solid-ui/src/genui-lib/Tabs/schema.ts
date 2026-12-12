@@ -1,5 +1,5 @@
 import { z } from "zod/v4";
-import { ContentChildUnion } from "../unions";
+import { ContentChildUnion } from "../unions.js";
 
 export const TabItemSchema = z.object({
   value: z.string(),

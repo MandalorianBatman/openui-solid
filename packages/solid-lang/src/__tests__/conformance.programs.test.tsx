@@ -27,7 +27,7 @@ function renderStream(chunks: string[]) {
         isStreaming={streaming()}
         library={library}
         toolProvider={{}}
-        onError={() => {}}
+        onError={(reported) => errors.push(...reported.filter((e) => e.source === "runtime"))}
       />
     ),
     container,

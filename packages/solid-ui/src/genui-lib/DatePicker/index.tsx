@@ -6,20 +6,12 @@ import {
   useStateField,
 } from "openui-solid";
 import { createMemo, Show } from "solid-js";
-import { useFieldRules } from "../useFieldRules";
-import { DatePickerSchema } from "./schema";
+import { toInputDate } from "../../components/_shared/utils/date.js";
+import { useFieldAria } from "../fieldContext.js";
+import { useFieldRules } from "../useFieldRules.js";
+import { DatePickerSchema } from "./schema.js";
 
-export { DatePickerSchema } from "./schema";
-
-/** Normalises a stored Date or date string to the "YYYY-MM-DD" a native date input expects. */
-function toInputDate(value: unknown): string {
-  if (value instanceof Date) {
-    return Number.isNaN(value.getTime()) ? "" : value.toISOString().slice(0, 10);
-  }
-  // A date still streaming in ("2024-0") is not a value the input accepts yet.
-  const date = typeof value === "string" ? value.slice(0, 10) : "";
-  return /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : "";
-}
+export { DatePickerSchema } from "./schema.js";
 
 export const DatePicker = defineComponent({
   name: "DatePicker",
@@ -37,6 +29,8 @@ export const DatePicker = defineComponent({
       const v = field.value as { from?: unknown; to?: unknown } | undefined;
       return { from: toInputDate(v?.from), to: toInputDate(v?.to) };
     };
+
+    const aria = useFieldAria(() => field.name, rules);
 
     useFieldRules(
       () => field.name,
@@ -62,6 +56,9 @@ export const DatePicker = defineComponent({
             name={field.name}
             type="date"
             class="oui-input oui-date"
+            aria-required={aria.required()}
+            aria-invalid={aria.invalid()}
+            aria-describedby={aria.describedBy()}
             value={toInputDate(field.value)}
             disabled={isStreaming()}
             onFocus={() => validation?.clearFieldError(field.name)}
@@ -69,12 +66,20 @@ export const DatePicker = defineComponent({
           />
         }
       >
-        <div class="oui-date-range" role="group" aria-label={field.name}>
+        <div
+          class="oui-date-range"
+          role="group"
+          aria-labelledby={aria.labelledBy}
+          aria-label={aria.groupLabel()}
+        >
           <input
             id={field.name}
             name={`${field.name}-from`}
             type="date"
             class="oui-input oui-date"
+            aria-required={aria.required()}
+            aria-invalid={aria.invalid()}
+            aria-describedby={aria.describedBy()}
             aria-label="Start date"
             value={range().from}
             max={range().to || undefined}
@@ -89,6 +94,9 @@ export const DatePicker = defineComponent({
             name={`${field.name}-to`}
             type="date"
             class="oui-input oui-date"
+            aria-required={aria.required()}
+            aria-invalid={aria.invalid()}
+            aria-describedby={aria.describedBy()}
             aria-label="End date"
             value={range().to}
             min={range().from || undefined}

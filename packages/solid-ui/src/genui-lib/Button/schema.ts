@@ -1,5 +1,5 @@
 import { z } from "zod/v4";
-import { actionPropSchema } from "../Action/schema";
+import { actionPropSchema } from "../Action/schema.js";
 
 export const ButtonSchema = z.object({
   label: z.string(),

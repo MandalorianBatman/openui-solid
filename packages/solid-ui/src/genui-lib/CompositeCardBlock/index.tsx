@@ -1,28 +1,22 @@
 import type { SubComponentOf } from "openui-solid";
-import {
-  defineComponent,
-  RenderNode,
-  useFormName,
-  useIsStreaming,
-  useTriggerAction,
-} from "openui-solid";
+import { defineComponent, RenderNode } from "openui-solid";
 import { For } from "solid-js";
 import {
   CardBlockLayout,
   clickableCardProps,
-} from "../../components/_shared/cards/CardBlockLayout";
-import { CardIcon } from "../../components/_shared/cards/CardIcon";
-import { BoldText } from "../BoldText";
-import { Button } from "../Button";
-import { withItemContext } from "../cardActionUtils";
-import { AreaChartCondensed, BarChartCondensed, LineChartCondensed } from "../Charts";
-import { EntityList } from "../EntityList";
-import { ListBlock } from "../ListBlock";
-import { TagBlock } from "../TagBlock";
-import { Text } from "../Text";
-import { CompositeCardBlockSchema, type CompositeCardItemProps } from "./schema";
+} from "../../components/_shared/cards/CardBlockLayout.js";
+import { CardIcon } from "../../components/_shared/cards/CardIcon.js";
+import { BoldText } from "../BoldText/index.js";
+import { Button } from "../Button/index.js";
+import { getHeadingText, getStringProp, useCardItemAction } from "../cardActionUtils.js";
+import { AreaChartCondensed, BarChartCondensed, LineChartCondensed } from "../Charts/index.js";
+import { EntityList } from "../EntityList/index.js";
+import { ListBlock } from "../ListBlock/index.js";
+import { TagBlock } from "../TagBlock/index.js";
+import { Text } from "../Text/index.js";
+import { CompositeCardBlockSchema, type CompositeCardItemProps } from "./schema.js";
 
-export * from "./schema";
+export * from "./schema.js";
 
 type CompositeCardItemElement = SubComponentOf<CompositeCardItemProps>;
 type ElementNode = SubComponentOf<Record<string, unknown>>;
@@ -62,19 +56,10 @@ function sized(node: unknown, location: "body" | "footer"): unknown {
 }
 
 function getCompositeHeaderText(item: CompositeCardItemElement) {
-  const headerProps = item.props.header?.props as Record<string, unknown> | undefined;
-  if (!headerProps) return {};
-  const pick = (...keys: string[]) => {
-    for (const key of keys) {
-      const value = headerProps[key];
-      if (typeof value === "string") return value;
-    }
-    return undefined;
-  };
+  const header = item.props.header;
   return {
-    title: pick("title", "value"),
-    subtitle: pick("subtitle", "subtext"),
-    imageAlt: pick("alt"),
+    ...getHeadingText(header),
+    imageAlt: getStringProp(header, "alt"),
   };
 }
 
@@ -84,37 +69,34 @@ export const CompositeCardBlock = defineComponent({
   description:
     "A two-per-row grid or carousel of rich cards, each with an optional header, stacked body content (text, metrics, charts, lists, tags) and a price/button footer; an optional action makes every card clickable.",
   component: (p) => {
-    const triggerAction = useTriggerAction();
-    const formName = useFormName();
-    const isStreaming = useIsStreaming();
-    const clickable = () => Boolean(p.props.action) && !isStreaming();
-
-    const onItemClick = (index: number) => {
-      const item = (p.props.items as CompositeCardItemElement[] | undefined)?.[index];
-      if (!item || !p.props.action || isStreaming()) return;
-      const { title, subtitle, imageAlt } = getCompositeHeaderText(item);
-      const { id, body, footer } = item.props;
-      const priceProps = footer?.price?.props as Record<string, unknown> | undefined;
-      triggerAction(
-        title || imageAlt || id || `Composite card ${index + 1}`,
-        formName(),
-        withItemContext(p.props.action, {
-          itemIndex: index,
-          itemId: id,
-          itemHeaderTitle: title,
-          itemHeaderSubtitle: subtitle,
-          itemHeaderAlt: imageAlt,
-          itemBodyCount: Array.isArray(body) ? body.length : 0,
-          itemFooterPrice: priceProps && "value" in priceProps ? priceProps["value"] : undefined,
-          itemFooterButtonLabel: footer?.button?.props.label,
-        }),
-      );
-    };
+    const items = () => p.props.items as CompositeCardItemElement[] | undefined;
+    const { clickable, onItemClick } = useCardItemAction(
+      items,
+      () => p.props.action,
+      (item, index) => {
+        const { title, subtitle, imageAlt } = getCompositeHeaderText(item);
+        const { id, body, footer } = item.props;
+        const priceProps = footer?.price?.props as Record<string, unknown> | undefined;
+        return {
+          label: title || imageAlt || id || `Composite card ${index + 1}`,
+          context: {
+            itemIndex: index,
+            itemId: id,
+            itemHeaderTitle: title,
+            itemHeaderSubtitle: subtitle,
+            itemHeaderAlt: imageAlt,
+            itemBodyCount: Array.isArray(body) ? body.length : 0,
+            itemFooterPrice: priceProps?.["value"],
+            itemFooterButtonLabel: footer?.button?.props.label,
+          },
+        };
+      },
+    );
 
     return (
       <CardBlockLayout
         cardType="composite"
-        items={p.props.items as CompositeCardItemElement[] | undefined}
+        items={items()}
         layout={p.props.layout}
         responsive={p.props.responsive}
         maxPerRow={2}

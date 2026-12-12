@@ -1,6 +1,6 @@
 import solid from "@solidjs/vite-plugin";
 import { resolve } from "path";
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 
 export default defineConfig({
   plugins: [solid()],
@@ -20,9 +20,13 @@ export default defineConfig({
       ],
     },
     sourcemap: true,
+    // Published unminified, as libraries are: readable stack traces, and app bundlers minify anyway.
+    minify: false,
   },
   test: {
     environment: "jsdom",
     include: ["src/**/*.test.{ts,tsx}"],
+    // Server rendering has its own run: vitest.ssr.config.ts.
+    exclude: [...configDefaults.exclude, "src/**/ssr.test.{ts,tsx}"],
   },
 });

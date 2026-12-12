@@ -1,8 +1,8 @@
 import { defineComponent } from "openui-solid";
 import { z } from "zod/v4";
-import { actionPropSchema } from "../Action/schema";
-import { BoldText } from "../BoldText";
-import { Tag } from "../Tag";
+import { actionPropSchema } from "../Action/schema.js";
+import { BoldText } from "../BoldText/index.js";
+import { Tag } from "../Tag/index.js";
 
 export const VisualCardItemSchema = z.object({
   body: BoldText.ref,

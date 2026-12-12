@@ -1,10 +1,10 @@
 import { defineComponent } from "openui-solid";
 import { For } from "solid-js";
-import { TagPill } from "../../components/Tag/Tag";
-import { asArray } from "../helpers";
-import { TagBlockSchema } from "./schema";
+import { TagPill } from "../../components/Tag/Tag.js";
+import { asArray } from "../helpers.js";
+import { TagBlockSchema } from "./schema.js";
 
-export * from "./schema";
+export * from "./schema.js";
 
 export const TagBlock = defineComponent({
   name: "TagBlock",

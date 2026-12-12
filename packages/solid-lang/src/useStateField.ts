@@ -4,7 +4,7 @@ import {
   type StateField,
 } from "@openuidev/lang-core";
 import { createMemo, type Accessor } from "solid-js";
-import { read, useFormName, useOpenUI } from "./context.js";
+import { read, useFormName, useOpenUI, type MaybeAccessor } from "./context.js";
 
 /**
  * A component's field. When `value` is a reactive binding (a prop whose schema is wrapped in
@@ -20,7 +20,7 @@ import { read, useFormName, useOpenUI } from "./context.js";
  * store, query results and the arguments.
  */
 export function useStateField<T = unknown>(
-  name: string | Accessor<string>,
+  name: MaybeAccessor<string>,
   value?: Accessor<T>,
 ): StateField<InferStateFieldValue<T>> {
   const ctx = useOpenUI();

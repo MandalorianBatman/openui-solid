@@ -1,20 +1,9 @@
-import {
-  defineComponent,
-  parseStructuredRules,
-  RenderNode,
-  useFormName,
-  useFormValidation,
-  useGetFieldValue,
-  useIsStreaming,
-  useSetDefaultValue,
-  useSetFieldValue,
-} from "openui-solid";
-import { createMemo, For, Show } from "solid-js";
-import { getStoredDefaultValue, normalizeSelection, toggleSelection } from "../selectionFieldUtils";
-import { useFieldRules } from "../useFieldRules";
-import { OptionCardsSchema, type OptionCardProps } from "./schema";
+import { defineComponent, RenderNode } from "openui-solid";
+import { For, Show } from "solid-js";
+import { useSelectionField } from "../useSelectionField.js";
+import { OptionCardsSchema, type OptionCardProps } from "./schema.js";
 
-export * from "./schema";
+export * from "./schema.js";
 
 /** An Image element carries a string `src`; anything else on top is treated as an icon. */
 function isImageTopContent(topContent: unknown): boolean {
@@ -33,54 +22,21 @@ export const OptionCards = defineComponent({
   description:
     "A form field of selectable cards (title, optional subtitle, optional icon or image) laid out in a responsive grid for choosing one or many options; the selection is stored under `name`.",
   component: (p) => {
-    const formName = useFormName();
-    const getFieldValue = useGetFieldValue();
-    const setFieldValue = useSetFieldValue();
-    const isStreaming = useIsStreaming();
-    const validation = useFormValidation();
-
-    const type = () => p.props.type ?? "single";
-    const rules = createMemo(() => parseStructuredRules(p.props.rules));
-    const items = createMemo(() =>
-      ((p.props.items ?? []) as Array<{ props: Partial<OptionCardProps> }>).filter(
-        (item) => item?.props?.value,
-      ),
+    const { items, selection, toggle, aria, isStreaming } = useSelectionField<OptionCardProps>(
+      "OptionCards",
+      "single",
+      p,
     );
-    const storedDefault = createMemo(() => getStoredDefaultValue(type(), p.props.defaultValue));
-    const selection = createMemo(() =>
-      normalizeSelection(type(), getFieldValue(formName(), p.props.name), p.props.defaultValue),
-    );
-
-    useSetDefaultValue({
-      formName,
-      componentType: "OptionCards",
-      name: () => p.props.name,
-      defaultValue: storedDefault,
-    });
-
-    useFieldRules(
-      () => p.props.name,
-      rules,
-      (name) => {
-        const value = getFieldValue(formName(), name) ?? storedDefault();
-        if (type() === "single") return typeof value === "string" && value ? value : undefined;
-        return Array.isArray(value) && value.length > 0 ? value : undefined;
-      },
-    );
-
-    const toggle = (itemValue: string) => {
-      if (isStreaming()) return;
-      const next = toggleSelection(type(), selection(), itemValue);
-      const stored = type() === "single" ? next[0] : next;
-      setFieldValue(formName(), "OptionCards", p.props.name, stored, true);
-      if (rules().length) {
-        const value = type() === "single" ? next[0] : next.length > 0 ? next : undefined;
-        validation?.validateField(p.props.name, value, rules());
-      }
-    };
 
     return (
-      <div class="oui-option-cards" role="group" aria-label={p.props.name}>
+      <div
+        class="oui-option-cards"
+        role="group"
+        aria-labelledby={aria.labelledBy}
+        aria-label={aria.groupLabel()}
+        aria-describedby={aria.describedBy()}
+        aria-invalid={aria.invalid()}
+      >
         <For each={items()} keyed={false}>
           {(item) => (
             <button

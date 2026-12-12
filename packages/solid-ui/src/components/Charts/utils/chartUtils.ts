@@ -1,8 +1,31 @@
 // Small pure helpers shared by the hand-written SVG charts: colors, nice ticks, number
 // formatting and path builders (linear / natural / step curves with gaps for null values).
+import { toChartNumber } from "./chartValue.js";
 
 export type Pt = { x: number; y: number };
 export type CurveType = "linear" | "natural" | "step";
+
+/** A row of chart data: `category` plus one value per series (or `value` for slice charts). */
+export type ChartRow = Record<string, string | number | null>;
+/** A row of a pie, radial or stacked-bar chart: `category` and `value`. */
+export type SliceRow = ChartRow;
+
+/** A row's category label ("" when it has none). */
+export const categoryOf = (row: ChartRow): string => String(row["category"] ?? "");
+
+/** Approximate advance of one character of the 11px tick font, for sizing label gutters. */
+export const TICK_CHAR_WIDTH = 6.4;
+
+/** Slice rows as label and value, a missing or negative value counting as 0. */
+export function sliceRows(data: readonly SliceRow[]): { label: string; value: number }[] {
+  return data.map((r) => ({
+    label: categoryOf(r),
+    value: Math.max(toChartNumber(r["value"]) ?? 0, 0),
+  }));
+}
+
+/** A fraction (0..1) as a percentage with one decimal: 0.1234 -> "12.3%". */
+export const formatPercent = (fraction: number): string => `${Math.round(fraction * 1000) / 10}%`;
 
 export const chartColor = (i: number): string => `var(--openui-chart-${(i % 8) + 1})`;
 
@@ -39,6 +62,75 @@ export function seriesKeys(rows: Record<string, unknown>[], categoryKey = "categ
     for (const k of Object.keys(row)) if (k !== categoryKey && !keys.includes(k)) keys.push(k);
   }
   return keys;
+}
+
+/** The value of `key` in a chart row as a number, or null where it is missing. */
+export function rowValue(row: Record<string, unknown>, key: string): number | null {
+  return toChartNumber(row[key]);
+}
+
+/** One legend entry per series; a single series needs no legend. */
+export function seriesLegend(keys: string[]): { label: string; color: string }[] {
+  return keys.length > 1 ? keys.map((k, i) => ({ label: k, color: chartColor(i) })) : [];
+}
+
+/** Tooltip rows for one chart row: each series with a value there, in series colour. */
+export function tooltipRows(
+  row: Record<string, unknown>,
+  keys: string[],
+): { color: string; label: string; value: string }[] {
+  return keys.flatMap((k, si) => {
+    const v = rowValue(row, k);
+    return v === null ? [] : [{ color: chartColor(si), label: k, value: formatValue(v) }];
+  });
+}
+
+/**
+ * The value range a bar chart's axis must cover, always including 0. Stacked, each row counts
+ * as the sum of its positive values and the sum of its negative ones.
+ */
+export function valueExtent(
+  rows: Record<string, unknown>[],
+  keys: string[],
+  stacked: boolean,
+): [lo: number, hi: number] {
+  let lo = 0;
+  let hi = 0;
+  for (const row of rows) {
+    let pos = 0;
+    let neg = 0;
+    for (const k of keys) {
+      const v = rowValue(row, k);
+      if (v === null) continue;
+      if (stacked) {
+        if (v >= 0) pos += v;
+        else neg += v;
+      } else {
+        if (v > hi) hi = v;
+        if (v < lo) lo = v;
+      }
+    }
+    if (stacked) {
+      hi = Math.max(hi, pos);
+      lo = Math.min(lo, neg);
+    }
+  }
+  return [lo, hi];
+}
+
+/**
+ * Stacks one row's bars: each call takes a value and returns where its bar starts. Positive
+ * values stack up from 0 and negative ones down, separately.
+ */
+export function createStacker(): (v: number) => number {
+  let pos = 0;
+  let neg = 0;
+  return (v) => {
+    const from = v >= 0 ? pos : neg;
+    if (v >= 0) pos += v;
+    else neg += v;
+    return from;
+  };
 }
 
 /** Round, human-friendly ticks covering [min, max]. */
@@ -131,7 +223,7 @@ export function runsOf<T>(points: (T | null)[]): T[][] {
   const runs: T[][] = [];
   let cur: T[] = [];
   for (const p of points) {
-    if (p) cur.push(p);
+    if (p !== null) cur.push(p);
     else if (cur.length) {
       runs.push(cur);
       cur = [];

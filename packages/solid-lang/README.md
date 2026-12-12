@@ -93,6 +93,11 @@ Solid idioms throughout: read `p.props.x` in JSX (never destructure), use `<Rend
 - `extractToolResult`, `isElementNode`, `ToolNotFoundError`, and the types `ElementNode`, `ToolProvider`, `OpenUIError`, `ParseResult`.
 - `buildMessage`, `parseMessage`, `createParser`, `createStreamingParser`, `mergeStatements`, `generatePrompt`, `generateSystemPrompt`.
 
+## Known differences
+
+- Server rendering: `renderToString` draws the program once. The runtime mounts and commits only on the client, so `$state` defaults and `initialState` are applied there, and no callback (`onAction`, `onStateUpdate`, `onError`, `onParseResult`) is called on the server.
+- Server rendering: a component that throws is contained by its element boundary and drawn as nothing; the rest of the program still renders.
+
 ## Documentation
 
 - [OpenUI Lang guide](https://openui.com/docs/openui-lang)

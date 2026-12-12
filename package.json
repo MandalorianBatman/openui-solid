@@ -15,7 +15,8 @@
   },
   "scripts": {
     "dev": "pnpm --filter solid-chat-example dev",
-    "build": "pnpm -r --filter ./packages/** build",
+    "build": "pnpm run build:packages",
+    "build:packages": "pnpm --filter \"./packages/**\" --workspace-concurrency=1 run build",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
     "lint:check": "pnpm -r run lint:check",

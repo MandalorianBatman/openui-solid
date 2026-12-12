@@ -7,9 +7,9 @@ import {
   useTriggerAction,
   type ActionPlan,
 } from "openui-solid";
-import { ButtonSchema } from "./schema";
+import { ButtonSchema } from "./schema.js";
 
-export { ButtonSchema } from "./schema";
+export { ButtonSchema } from "./schema.js";
 
 const variantMap: Record<string, "primary" | "secondary" | "tertiary"> = {
   primary: "primary",

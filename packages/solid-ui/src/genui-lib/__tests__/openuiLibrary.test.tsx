@@ -4,8 +4,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { flush } from "solid-js";
 import { describe, expect, it } from "vitest";
-import { openuiExamples, openuiLibrary, openuiPromptOptions } from "../../index";
-import { renderAnswer } from "./fixtures/render";
+import { openuiExamples, openuiLibrary, openuiPromptOptions } from "../../index.js";
+import { renderAnswer, runtimeErrors, settle } from "./fixtures/render.js";
 
 const answers = openuiExamples.map((e) => e.replace(/^Example \d+ — [^\n]*\n\n/, "").trim());
 
@@ -14,6 +14,8 @@ function stream(answer: string, chunk = 5) {
   for (let i = chunk; i < answer.length + chunk; i += chunk) {
     s.setResponse(answer.slice(0, i));
     flush();
+    // Checked per prefix: an error that clears once the prop completes would vanish by the end.
+    expect(runtimeErrors(s.errors), answer.slice(0, i)).toEqual([]);
   }
   s.setStreaming(false);
   flush();
@@ -40,9 +42,8 @@ describe("openuiLibrary", () => {
   answers.forEach((answer, n) => {
     it(`streams official example ${n + 1} without render errors`, async () => {
       const s = stream(answer);
-      await new Promise((r) => setTimeout(r, 0));
-      flush();
-      expect(s.errors.filter((e) => e.source === "runtime").map((e) => e.message)).toEqual([]);
+      await settle(1);
+      expect(runtimeErrors(s.errors)).toEqual([]);
       expect(s.container.textContent?.length ?? 0).toBeGreaterThan(10);
     });
   });

@@ -7,9 +7,9 @@ import {
 } from "openui-solid";
 import { createEffect, createMemo, createSignal, createUniqueId, For, Show } from "solid-js";
 import { z } from "zod/v4";
-import { TabItemSchema } from "./schema";
+import { TabItemSchema } from "./schema.js";
 
-export { TabItemSchema } from "./schema";
+export { TabItemSchema } from "./schema.js";
 
 export const TabItem = defineComponent({
   name: "TabItem",
@@ -91,7 +91,7 @@ export const TabsRenderer = (p: TabsRenderProps) => {
                 role="tab"
                 id={`${uid}-tab-${i}`}
                 aria-selected={active() === item().props.value ? "true" : "false"}
-                aria-controls={`${uid}-panel-${i}`}
+                aria-controls={active() === item().props.value ? `${uid}-panel-${i}` : undefined}
                 tabindex={active() === item().props.value ? "0" : "-1"}
                 class={[
                   "oui-tabs__trigger",

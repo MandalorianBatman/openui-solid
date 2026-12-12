@@ -1,15 +1,15 @@
 import { z } from "zod/v4";
 
-import { Callout } from "./Callout";
-import { CardHeader } from "./CardHeader";
-import { CodeBlock } from "./CodeBlock";
-import { Image } from "./Image";
-import { ImageBlock } from "./ImageBlock";
-import { ImageGallery } from "./ImageGallery";
-import { MarkDownRenderer } from "./MarkDownRenderer";
-import { Separator } from "./Separator";
-import { TextCallout } from "./TextCallout";
-import { TextContent } from "./TextContent";
+import { Callout } from "./Callout/index.js";
+import { CardHeader } from "./CardHeader/index.js";
+import { CodeBlock } from "./CodeBlock/index.js";
+import { Image } from "./Image/index.js";
+import { ImageBlock } from "./ImageBlock/index.js";
+import { ImageGallery } from "./ImageGallery/index.js";
+import { MarkDownRenderer } from "./MarkDownRenderer/index.js";
+import { Separator } from "./Separator/index.js";
+import { TextCallout } from "./TextCallout/index.js";
+import { TextContent } from "./TextContent/index.js";
 
 import {
   AreaChartCondensed,
@@ -21,25 +21,25 @@ import {
   RadialChart,
   ScatterChart,
   SingleStackedBarChart,
-} from "./Charts";
+} from "./Charts/index.js";
 
-import { IconButton } from "./IconButton";
-import { Table } from "./Table";
-import { TagBlock } from "./TagBlock";
+import { IconButton } from "./IconButton/index.js";
+import { Table } from "./Table/index.js";
+import { TagBlock } from "./TagBlock/index.js";
 
-import { Buttons } from "./Buttons";
-import { Form } from "./Form";
+import { Buttons } from "./Buttons/index.js";
+import { Form } from "./Form/index.js";
 
-import { Steps } from "./Steps";
+import { Steps } from "./Steps/index.js";
 
-import { CompositeCardBlock } from "./CompositeCardBlock";
-import { ContextCardBlock } from "./ContextCardBlock";
-import { EditableTable } from "./EditableTable";
-import { EntityList } from "./EntityList";
-import { InlineHeader } from "./InlineHeader";
-import { OverviewCardBlock } from "./OverviewCardBlock";
-import { SnippetCardBlock } from "./SnippetCardBlock";
-import { VisualCardBlock } from "./VisualCardBlock";
+import { CompositeCardBlock } from "./CompositeCardBlock/index.js";
+import { ContextCardBlock } from "./ContextCardBlock/index.js";
+import { EditableTable } from "./EditableTable/index.js";
+import { EntityList } from "./EntityList/index.js";
+import { InlineHeader } from "./InlineHeader/index.js";
+import { OverviewCardBlock } from "./OverviewCardBlock/index.js";
+import { SnippetCardBlock } from "./SnippetCardBlock/index.js";
+import { VisualCardBlock } from "./VisualCardBlock/index.js";
 
 export const ContentChildUnion = z.union([
   TextContent.ref,

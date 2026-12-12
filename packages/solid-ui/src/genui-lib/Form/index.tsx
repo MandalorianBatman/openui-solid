@@ -5,9 +5,9 @@ import {
   FormValidationContext,
   RenderNode,
 } from "openui-solid";
-import { FormSchema } from "./schema";
+import { FormSchema } from "./schema.js";
 
-export { FormSchema } from "./schema";
+export { FormSchema } from "./schema.js";
 
 export const Form = defineComponent({
   name: "Form",

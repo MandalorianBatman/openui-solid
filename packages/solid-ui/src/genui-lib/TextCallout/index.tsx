@@ -1,8 +1,8 @@
 import { defineComponent } from "openui-solid";
 import { Show } from "solid-js";
-import { TextCalloutSchema } from "./schema";
+import { TextCalloutSchema } from "./schema.js";
 
-export { TextCalloutSchema } from "./schema";
+export { TextCalloutSchema } from "./schema.js";
 
 export const TextCallout = defineComponent({
   name: "TextCallout",

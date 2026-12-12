@@ -5,10 +5,10 @@ import {
   useTriggerAction,
   type ActionPlan,
 } from "openui-solid";
-import { IconWrapper } from "../Icon";
-import { IconButtonSchema } from "./schema";
+import { IconWrapper } from "../Icon/index.js";
+import { IconButtonSchema } from "./schema.js";
 
-export * from "./schema";
+export * from "./schema.js";
 
 export const IconButton = defineComponent({
   name: "IconButton",

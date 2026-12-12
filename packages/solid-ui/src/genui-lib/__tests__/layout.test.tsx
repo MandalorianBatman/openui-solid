@@ -1,33 +1,16 @@
 // Layout components (Modal, ImageBlock, ImageGallery): focus and loading state survive the
 // store writes and prop updates that happen while a user interacts or an answer streams.
 import { flush } from "solid-js";
-import { afterEach, describe, expect, it } from "vitest";
-import { renderAnswer } from "./fixtures/render";
+import { describe, expect, it } from "vitest";
+import { onCleanup, renderAnswerNow, settle } from "./fixtures/render.js";
 
-const cleanups: (() => void)[] = [];
-afterEach(() => {
-  while (cleanups.length) cleanups.pop()!();
-});
-
-/** Lets queued microtasks and timers (host lookup, focus) run, then flushes Solid's queue. */
-async function settle() {
-  for (let i = 0; i < 3; i++) {
-    await new Promise((r) => setTimeout(r, 0));
-    flush();
-  }
-}
-
-function mount(initial: string, isStreaming = false) {
-  const s = renderAnswer(initial, { isStreaming });
-  flush();
-  return s;
-}
+const mount = (initial: string, isStreaming = false) => renderAnswerNow(initial, { isStreaming });
 
 function outsideButton() {
   const button = document.createElement("button");
   button.textContent = "outside";
   document.body.append(button);
-  cleanups.push(() => button.remove());
+  onCleanup(() => button.remove());
   button.focus();
   return button;
 }

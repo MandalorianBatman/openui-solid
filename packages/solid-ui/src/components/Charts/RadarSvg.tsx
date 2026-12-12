@@ -2,19 +2,21 @@
 // or not streamed yet) leaves a gap at its spoke, as in OpenUI's React RadarChart: each run of
 // present axes gets an open line plus a fill wedge from the centre, and a lone axis gets a dot.
 import { createMemo, For } from "solid-js";
-import { ChartFrame } from "./ChartFrame";
+import { ChartFrame } from "./ChartFrame.js";
 import {
+  categoryOf,
   chartColor,
   circularRuns,
-  formatValue,
   niceTicks,
   polar,
+  rowValue,
   seriesKeys,
+  seriesLegend,
+  tooltipRows,
   truncate,
+  type ChartRow,
   type Pt,
-} from "./utils/chartUtils";
-import { toChartNumber } from "./utils/chartValue";
-import type { ChartRow } from "./XYChart";
+} from "./utils/chartUtils.js";
 
 const S = 380;
 const C = S / 2;
@@ -22,33 +24,37 @@ const R = 120;
 
 export function RadarSvg(props: { data: ChartRow[] }) {
   const keys = createMemo(() => seriesKeys(props.data));
-  const cats = createMemo(() => props.data.map((r) => String(r["category"] ?? "")));
-  const value = (row: ChartRow, key: string) => toChartNumber(row[key]);
+  const cats = createMemo(() => props.data.map(categoryOf));
 
   const axis = createMemo(() => {
     let hi = 0;
     for (const row of props.data)
       for (const k of keys()) {
-        const v = value(row, k);
+        const v = rowValue(row, k);
         if (v !== null) hi = Math.max(hi, v);
       }
     return niceTicks(0, hi, 5);
   });
   const angle = (i: number) => (i / Math.max(cats().length, 1)) * Math.PI * 2;
   const radius = (v: number) => (R * v) / (axis().max || 1);
-  const ring = (t: number) =>
-    cats()
-      .map((_, i) => polar(C, C, radius(t), angle(i)))
-      .map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(1)},${p.y.toFixed(1)}`)
-      .join("") + "Z";
+  // The outer end of spoke i.
+  const tip = (i: number) => polar(C, C, R, angle(i));
+  // Where spoke i's label sits, and which way it reads from there.
+  const labelAt = (i: number) => polar(C, C, R + 14, angle(i));
+  const labelAnchor = (i: number) => {
+    const s = Math.sin(angle(i));
+    return Math.abs(s) < 0.2 ? "middle" : s > 0 ? "start" : "end";
+  };
 
+  // One decimal is plenty at this size; keep it so the drawn paths stay the same.
   const path = (pts: Pt[]) =>
     pts.map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join("");
+  const ring = (t: number) => path(cats().map((_, i) => polar(C, C, radius(t), angle(i)))) + "Z";
 
   const shapes = createMemo(() =>
     keys().map((k, si) => {
       const pts = props.data.map((row, i) => {
-        const v = value(row, k);
+        const v = rowValue(row, k);
         return v === null ? null : polar(C, C, radius(v), angle(i));
       });
       const color = chartColor(si);
@@ -68,9 +74,7 @@ export function RadarSvg(props: { data: ChartRow[] }) {
     }),
   );
 
-  const legend = createMemo(() =>
-    keys().length > 1 ? keys().map((k, i) => ({ label: k, color: chartColor(i) })) : [],
-  );
+  const legend = createMemo(() => seriesLegend(keys()));
 
   return (
     <ChartFrame class="oui-chart--radar" legend={legend()}>
@@ -82,24 +86,12 @@ export function RadarSvg(props: { data: ChartRow[] }) {
           <For each={cats()} keyed={false}>
             {(c, i) => (
               <g>
-                <line
-                  class="oui-chart__grid"
-                  x1={C}
-                  y1={C}
-                  x2={polar(C, C, R, angle(i)).x}
-                  y2={polar(C, C, R, angle(i)).y}
-                />
+                <line class="oui-chart__grid" x1={C} y1={C} x2={tip(i).x} y2={tip(i).y} />
                 <text
                   class="oui-chart__tick"
-                  x={polar(C, C, R + 14, angle(i)).x}
-                  y={polar(C, C, R + 14, angle(i)).y}
-                  text-anchor={
-                    Math.abs(Math.sin(angle(i))) < 0.2
-                      ? "middle"
-                      : Math.sin(angle(i)) > 0
-                        ? "start"
-                        : "end"
-                  }
+                  x={labelAt(i).x}
+                  y={labelAt(i).y}
+                  text-anchor={labelAnchor(i)}
                   dominant-baseline="central"
                 >
                   {truncate(c(), 16)}
@@ -128,21 +120,10 @@ export function RadarSvg(props: { data: ChartRow[] }) {
             {(c, i) => (
               <circle
                 class="oui-chart__hit"
-                cx={polar(C, C, R, angle(i)).x}
-                cy={polar(C, C, R, angle(i)).y}
+                cx={tip(i).x}
+                cy={tip(i).y}
                 r="22"
-                onPointerMove={(e) =>
-                  ctx.show(
-                    e,
-                    c(),
-                    keys().flatMap((k, si) => {
-                      const v = value(props.data[i]!, k);
-                      return v === null
-                        ? []
-                        : [{ color: chartColor(si), label: k, value: formatValue(v) }];
-                    }),
-                  )
-                }
+                onPointerMove={(e) => ctx.show(e, c(), tooltipRows(props.data[i]!, keys()))}
                 onPointerLeave={ctx.hide}
               />
             )}

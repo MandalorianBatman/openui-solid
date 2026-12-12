@@ -1,5 +1,5 @@
 import { z } from "zod/v4";
-import { Icon } from "../Icon";
+import { Icon } from "../Icon/index.js";
 
 export const IconTextSchema = z.object({
   icon: Icon.ref,

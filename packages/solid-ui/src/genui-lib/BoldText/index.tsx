@@ -1,9 +1,9 @@
 import { defineComponent } from "openui-solid";
-import { TextBlock } from "../../components/_shared/TextBlock";
-import { getMetricSubtextTone } from "../Text";
-import { BoldTextSchema } from "./schema";
+import { TextBlock } from "../../components/_shared/TextBlock.js";
+import { getMetricSubtextTone } from "../Text/index.js";
+import { BoldTextSchema } from "./schema.js";
 
-export * from "./schema";
+export * from "./schema.js";
 
 export const BoldText = defineComponent({
   name: "BoldText",

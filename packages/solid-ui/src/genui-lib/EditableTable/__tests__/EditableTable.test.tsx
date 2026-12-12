@@ -1,8 +1,7 @@
 // EditableTable: half-streamed rows draw without a render error, and number cells keep what the user types.
-import type { OpenUIError } from "openui-solid";
 import { flush } from "solid-js";
 import { describe, expect, it } from "vitest";
-import { renderAnswer } from "../../__tests__/fixtures/render";
+import { renderAnswer, runtimeErrors } from "../../__tests__/fixtures/render.js";
 
 const answer = `root = EditableTable("roster", [name, score], [r1, r2, r3])
 name = { type: "text", key: "name", header: "Name" }
@@ -13,13 +12,10 @@ r3 = { id: "3", values: ["Kim", 9] }`;
 
 const mount = () => renderAnswer("", { isStreaming: true });
 
-const runtimeErrors = (errors: OpenUIError[]) =>
-  errors.filter((e) => e.source === "runtime").map((e) => e.message);
-
 describe("EditableTable", () => {
   it("stays drawn while each row streams in, including rows whose values have not arrived", () => {
     const s = mount();
-    const firstRow = answer.indexOf("r2 =");
+    const firstRow = answer.indexOf("r1 =");
     let seenPartial = false;
     for (let i = firstRow; i <= answer.length; i++) {
       s.setResponse(answer.slice(0, i));

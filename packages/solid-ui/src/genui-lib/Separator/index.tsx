@@ -1,7 +1,7 @@
 import { defineComponent } from "openui-solid";
-import { SeparatorSchema } from "./schema";
+import { SeparatorSchema } from "./schema.js";
 
-export * from "./schema";
+export * from "./schema.js";
 
 export const Separator = defineComponent({
   name: "Separator",

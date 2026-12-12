@@ -1,7 +1,7 @@
 import { defineComponent } from "openui-solid";
-import { LabelSchema } from "./schema";
+import { LabelSchema } from "./schema.js";
 
-export { LabelSchema } from "./schema";
+export { LabelSchema } from "./schema.js";
 
 export const Label = defineComponent({
   name: "Label",

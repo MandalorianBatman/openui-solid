@@ -1,25 +1,13 @@
-// Element error boundaries: a component that throws is reported through onError, and the report
-// clears once it renders again, also when the error came from an update, not the first render.
+// Element error boundaries: a component that throws is reported through onError, on the first
+// render and on an update, and the report clears once it renders again.
 import type { OpenUIError } from "@openuidev/lang-core";
-import { render } from "@solidjs/web";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import * as z from "zod/v4";
 import { useTriggerAction } from "../context.js";
 import { createLibrary, defineComponent } from "../library.js";
 import { Renderer } from "../Renderer.js";
-import { RenderNode } from "../RenderNode.js";
-import { settle } from "./fixtures/render.js";
-
-const Stack = defineComponent({
-  name: "Stack",
-  props: z.object({ children: z.array(z.any()) }),
-  description: "Container",
-  component: (p) => (
-    <div>
-      <RenderNode value={p.props.children} />
-    </div>
-  ),
-});
+import { Stack } from "./fixtures/components.js";
+import { mount, settle } from "./fixtures/render.js";
 
 /** Throws when amount is not a number: `null.toFixed` in its JSX. */
 const Money = defineComponent({
@@ -48,24 +36,17 @@ const library = createLibrary({ components: [Stack, Money, Btn], root: "Stack" }
 const PROGRAM = `$a = 5
 root = Stack([Money($a), Btn("bad", Action([@Set($a, null)])), Btn("good", Action([@Set($a, 7)]))])`;
 
-let dispose: (() => void) | undefined;
-afterEach(() => dispose?.());
-
 describe("element error boundaries", () => {
   it("reports an error thrown on update, and clears it once the element renders again", async () => {
     const reports: OpenUIError[][] = [];
-    const container = document.createElement("div");
-    dispose = render(
-      () => (
-        <Renderer
-          response={PROGRAM}
-          library={library}
-          isStreaming={false}
-          onError={(errors) => reports.push(errors)}
-        />
-      ),
-      container,
-    );
+    const container = mount(() => (
+      <Renderer
+        response={PROGRAM}
+        library={library}
+        isStreaming={false}
+        onError={(errors) => reports.push(errors)}
+      />
+    ));
     await settle();
     expect(container.querySelector('[data-kind="money"]')?.textContent).toBe("5.00");
 
@@ -80,5 +61,20 @@ describe("element error boundaries", () => {
     await settle();
     expect(container.querySelector('[data-kind="money"]')?.textContent).toBe("7.00");
     expect(reports.at(-1)).toEqual([]);
+  });
+
+  it("reports an element that throws on first render", async () => {
+    const reports: OpenUIError[][] = [];
+    const container = mount(() => (
+      <Renderer
+        response={PROGRAM.replace("$a = 5", "$a = null")}
+        library={library}
+        isStreaming={false}
+        onError={(errors) => reports.push(errors)}
+      />
+    ));
+    await settle();
+    expect(container.querySelector('[data-kind="money"]')).toBeNull();
+    expect(reports.at(-1)?.map((e) => e.component)).toEqual(["Money"]);
   });
 });

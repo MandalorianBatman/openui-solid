@@ -1,9 +1,9 @@
 import { z } from "zod/v4";
-import { Carousel } from "../Carousel";
-import { Stack } from "../Stack";
-import { FlexPropsSchema } from "../Stack/schema";
-import { Tabs } from "../Tabs";
-import { ContentChildUnion } from "../unions";
+import { Carousel } from "../Carousel/index.js";
+import { Stack } from "../Stack/index.js";
+import { FlexPropsSchema } from "../Stack/schema.js";
+import { Tabs } from "../Tabs/index.js";
+import { ContentChildUnion } from "../unions.js";
 
 export const CardChildUnion = z.union([
   ...ContentChildUnion.options,

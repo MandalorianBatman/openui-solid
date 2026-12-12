@@ -20,7 +20,7 @@ import { OpenUIContext, type OpenUIContextValue } from "./context.js";
 import type { Library } from "./library.js";
 import { dimStyle, Spinner } from "./parts.js";
 import { ElementRenderer, RenderErrorContext, renderNode } from "./RenderNode.js";
-import { useRendererRuntime, type RendererRuntimeProps } from "./useRendererRuntime.js";
+import { useRendererRuntime } from "./useRendererRuntime.js";
 
 export interface RendererQueryState {
   /** Whether any query is waiting for generation or fetching data. */
@@ -80,7 +80,7 @@ export function useRendererQuery(): Accessor<RendererQueryState> {
 
 /** One message's runtime: provides the contexts and renders its children. */
 function RendererMessage(props: RendererProps): Element {
-  const { runtime, view, tree, epoch } = useRendererRuntime(props as RendererRuntimeProps);
+  const { runtime, view, tree, epoch } = useRendererRuntime(props);
 
   const isStreaming = createMemo(() => view().isStreaming);
   const isQueryLoading = createMemo(() => tree().isQueryLoading);
@@ -144,7 +144,7 @@ function RendererMessage(props: RendererProps): Element {
 
   return (
     <OpenUIContext value={context}>
-      <RenderErrorContext value={(owner, failure) => runtime.setRenderError(owner, failure)}>
+      <RenderErrorContext value={(boundary, failure) => runtime.setRenderError(boundary, failure)}>
         <RendererContext value={rendererContext}>{props.children}</RendererContext>
       </RenderErrorContext>
     </OpenUIContext>
@@ -156,7 +156,7 @@ export function RendererRoot<L extends Library>(props: RendererProps<L>): Elemen
   // A runtime belongs to one library: a different library starts a new message.
   return (
     <Show when={props.library} keyed>
-      {(library) => <RendererMessage {...(props as RendererProps)} library={library} />}
+      {(library) => <RendererMessage {...props} library={library} />}
     </Show>
   );
 }

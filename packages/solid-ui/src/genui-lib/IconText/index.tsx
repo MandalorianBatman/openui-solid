@@ -1,9 +1,9 @@
 import { defineComponent } from "openui-solid";
-import { CardIcon } from "../../components/_shared/cards/CardIcon";
-import { TextBlock } from "../../components/_shared/TextBlock";
-import { IconTextSchema } from "./schema";
+import { CardIcon } from "../../components/_shared/cards/CardIcon.js";
+import { TextBlock } from "../../components/_shared/TextBlock.js";
+import { IconTextSchema } from "./schema.js";
 
-export * from "./schema";
+export * from "./schema.js";
 
 export const IconText = defineComponent({
   name: "IconText",

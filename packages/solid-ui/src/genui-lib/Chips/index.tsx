@@ -1,20 +1,9 @@
-import {
-  defineComponent,
-  parseStructuredRules,
-  RenderNode,
-  useFormName,
-  useFormValidation,
-  useGetFieldValue,
-  useIsStreaming,
-  useSetDefaultValue,
-  useSetFieldValue,
-} from "openui-solid";
-import { createMemo, For, Show } from "solid-js";
-import { getStoredDefaultValue, normalizeSelection, toggleSelection } from "../selectionFieldUtils";
-import { useFieldRules } from "../useFieldRules";
-import { ChipsSchema, type ChipItemProps } from "./schema";
+import { defineComponent, RenderNode } from "openui-solid";
+import { For, Show } from "solid-js";
+import { useSelectionField } from "../useSelectionField.js";
+import { ChipsSchema, type ChipItemProps } from "./schema.js";
 
-export * from "./schema";
+export * from "./schema.js";
 
 export const Chips = defineComponent({
   name: "Chips",
@@ -22,55 +11,21 @@ export const Chips = defineComponent({
   description:
     "A form field of compact selectable chips for choosing one or many short options; the selection is stored under `name`.",
   component: (p) => {
-    const formName = useFormName();
-    const getFieldValue = useGetFieldValue();
-    const setFieldValue = useSetFieldValue();
-    const isStreaming = useIsStreaming();
-    const validation = useFormValidation();
-
-    const type = () => p.props.type ?? "multiple";
-    const rules = createMemo(() => parseStructuredRules(p.props.rules));
-    const items = createMemo(() =>
-      ((p.props.items ?? []) as Array<{ props: Partial<ChipItemProps> }>).filter(
-        (item) => item?.props?.value,
-      ),
+    const { items, selection, toggle, aria, isStreaming } = useSelectionField<ChipItemProps>(
+      "Chips",
+      "multiple",
+      p,
     );
-    const storedValue = () => getFieldValue(formName(), p.props.name);
-    const storedDefault = createMemo(() => getStoredDefaultValue(type(), p.props.defaultValue));
-    const selection = createMemo(() =>
-      normalizeSelection(type(), storedValue(), p.props.defaultValue),
-    );
-
-    useSetDefaultValue({
-      formName,
-      componentType: "Chips",
-      name: () => p.props.name,
-      defaultValue: storedDefault,
-    });
-
-    useFieldRules(
-      () => p.props.name,
-      rules,
-      (name) => {
-        const value = getFieldValue(formName(), name) ?? storedDefault();
-        if (type() === "single") return typeof value === "string" && value ? value : undefined;
-        return Array.isArray(value) && value.length > 0 ? value : undefined;
-      },
-    );
-
-    const toggle = (itemValue: string) => {
-      if (isStreaming()) return;
-      const next = toggleSelection(type(), selection(), itemValue);
-      const stored = type() === "single" ? next[0] : next;
-      setFieldValue(formName(), "Chips", p.props.name, stored, true);
-      if (rules().length) {
-        const value = type() === "single" ? next[0] : next.length > 0 ? next : undefined;
-        validation?.validateField(p.props.name, value, rules());
-      }
-    };
 
     return (
-      <div class="oui-chips" role="group" aria-label={p.props.name}>
+      <div
+        class="oui-chips"
+        role="group"
+        aria-labelledby={aria.labelledBy}
+        aria-label={aria.groupLabel()}
+        aria-describedby={aria.describedBy()}
+        aria-invalid={aria.invalid()}
+      >
         <For each={items()} keyed={false}>
           {(item) => (
             <button

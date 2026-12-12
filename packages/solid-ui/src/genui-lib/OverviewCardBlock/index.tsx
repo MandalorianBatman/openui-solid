@@ -1,23 +1,13 @@
-import {
-  defineComponent,
-  RenderNode,
-  useFormName,
-  useIsStreaming,
-  useTriggerAction,
-} from "openui-solid";
+import { defineComponent, RenderNode } from "openui-solid";
 import {
   CardBlockLayout,
   clickableCardProps,
-} from "../../components/_shared/cards/CardBlockLayout";
-import { CardIcon } from "../../components/_shared/cards/CardIcon";
-import { getStringProp, withItemContext } from "../cardActionUtils";
-import { OverviewCardBlockSchema, type OverviewCardItemNode } from "./schema";
+} from "../../components/_shared/cards/CardBlockLayout.js";
+import { CardIcon } from "../../components/_shared/cards/CardIcon.js";
+import { getHeadingText, useCardItemAction } from "../cardActionUtils.js";
+import { OverviewCardBlockSchema, type OverviewCardItemNode } from "./schema.js";
 
-export * from "./schema";
-
-function getOverviewTitle(item: OverviewCardItemNode): string | undefined {
-  return getStringProp(item.props.top, "title") ?? getStringProp(item.props.top, "value");
-}
+export * from "./schema.js";
 
 export const OverviewCardBlock = defineComponent({
   name: "OverviewCardBlock",
@@ -25,33 +15,30 @@ export const OverviewCardBlock = defineComponent({
   description:
     "A grid or horizontal carousel of compact overview cards, each with a heading (icon/image/text) on top and an inline metric below; optionally clickable with a shared action.",
   component: (p) => {
-    const triggerAction = useTriggerAction();
-    const formName = useFormName();
-    const isStreaming = useIsStreaming();
-    const clickable = () => Boolean(p.props.action) && !isStreaming();
-
-    const onItemClick = (index: number) => {
-      const item = (p.props.items as OverviewCardItemNode[] | undefined)?.[index];
-      if (!item || !p.props.action || isStreaming()) return;
-      const { id, top, bottom } = item.props;
-      const title = getOverviewTitle(item);
-      triggerAction(
-        title ?? id ?? `Overview card ${index + 1}`,
-        formName(),
-        withItemContext(p.props.action, {
-          itemIndex: index,
-          itemId: id,
-          itemTitle: title,
-          itemSubtitle: getStringProp(top, "subtitle") ?? getStringProp(top, "subtext"),
-          itemMetricValue: bottom?.props.value,
-        }),
-      );
-    };
+    const items = () => p.props.items as OverviewCardItemNode[] | undefined;
+    const { clickable, onItemClick } = useCardItemAction(
+      items,
+      () => p.props.action,
+      (item, index) => {
+        const { id, top, bottom } = item.props;
+        const { title, subtitle } = getHeadingText(top);
+        return {
+          label: title ?? id ?? `Overview card ${index + 1}`,
+          context: {
+            itemIndex: index,
+            itemId: id,
+            itemTitle: title,
+            itemSubtitle: subtitle,
+            itemMetricValue: bottom?.props.value,
+          },
+        };
+      },
+    );
 
     return (
       <CardBlockLayout
         cardType="overview"
-        items={p.props.items as OverviewCardItemNode[] | undefined}
+        items={items()}
         layout={p.props.layout}
         responsive={p.props.responsive}
         maxPerRow={3}

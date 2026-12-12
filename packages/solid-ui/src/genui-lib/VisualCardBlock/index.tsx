@@ -1,22 +1,16 @@
 import type { SubComponentOf } from "openui-solid";
-import {
-  defineComponent,
-  RenderNode,
-  useFormName,
-  useIsStreaming,
-  useTriggerAction,
-} from "openui-solid";
+import { defineComponent, RenderNode } from "openui-solid";
 import {
   CardBlockLayout,
   clickableCardProps,
-} from "../../components/_shared/cards/CardBlockLayout";
-import { CardIcon } from "../../components/_shared/cards/CardIcon";
-import { toCssUrl } from "../../components/_shared/utils/safeUrl";
-import { withItemContext } from "../cardActionUtils";
-import { CardTag } from "../cardTagUtils";
-import { VisualCardBlockSchema, type VisualCardItemProps } from "./schema";
+} from "../../components/_shared/cards/CardBlockLayout.js";
+import { CardIcon } from "../../components/_shared/cards/CardIcon.js";
+import { toCssUrl } from "../../components/_shared/utils/safeUrl.js";
+import { useCardItemAction } from "../cardActionUtils.js";
+import { CardTag } from "../cardTagUtils.js";
+import { VisualCardBlockSchema, type VisualCardItemProps } from "./schema.js";
 
-export * from "./schema";
+export * from "./schema.js";
 
 type VisualCardItemElement = SubComponentOf<VisualCardItemProps>;
 
@@ -26,36 +20,33 @@ export const VisualCardBlock = defineComponent({
   description:
     "A grid or carousel of photo-first cards: a full-bleed background image with a tag on top and a bold text panel at the bottom; an optional action makes every card clickable.",
   component: (p) => {
-    const triggerAction = useTriggerAction();
-    const formName = useFormName();
-    const isStreaming = useIsStreaming();
-    const clickable = () => Boolean(p.props.action) && !isStreaming();
-
-    const onItemClick = (index: number) => {
-      const item = (p.props.items as VisualCardItemElement[] | undefined)?.[index];
-      if (!item || !p.props.action || isStreaming()) return;
-      const { id, body, tag, bgImageSrc, bgImageAlt } = item.props;
-      const bodyValue = body?.props?.value;
-      const tagText = tag?.props?.text;
-      triggerAction(
-        bodyValue || tagText || id || `Visual card ${index + 1}`,
-        formName(),
-        withItemContext(p.props.action, {
-          itemIndex: index,
-          itemId: id,
-          itemTag: tagText,
-          itemBody: bodyValue,
-          itemBodySubtext: body?.props?.subtext,
-          itemBgImageSrc: bgImageSrc,
-          itemBgImageAlt: bgImageAlt,
-        }),
-      );
-    };
+    const items = () => p.props.items as VisualCardItemElement[] | undefined;
+    const { clickable, onItemClick } = useCardItemAction(
+      items,
+      () => p.props.action,
+      (item, index) => {
+        const { id, body, tag, bgImageSrc, bgImageAlt } = item.props;
+        const bodyValue = body?.props?.value;
+        const tagText = tag?.props?.text;
+        return {
+          label: bodyValue || tagText || id || `Visual card ${index + 1}`,
+          context: {
+            itemIndex: index,
+            itemId: id,
+            itemTag: tagText,
+            itemBody: bodyValue,
+            itemBodySubtext: body?.props?.subtext,
+            itemBgImageSrc: bgImageSrc,
+            itemBgImageAlt: bgImageAlt,
+          },
+        };
+      },
+    );
 
     return (
       <CardBlockLayout
         cardType="visual"
-        items={p.props.items as VisualCardItemElement[] | undefined}
+        items={items()}
         layout={p.props.layout}
         responsive={p.props.responsive}
         maxPerRow={3}

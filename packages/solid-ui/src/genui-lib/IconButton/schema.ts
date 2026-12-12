@@ -1,6 +1,6 @@
 import { z } from "zod/v4";
-import { actionPropSchema } from "../Action/schema";
-import { Icon } from "../Icon";
+import { actionPropSchema } from "../Action/schema.js";
+import { Icon } from "../Icon/index.js";
 
 export const IconButtonSchema = z.object({
   name: z.string(),

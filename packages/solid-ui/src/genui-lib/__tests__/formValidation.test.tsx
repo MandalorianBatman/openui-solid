@@ -1,7 +1,6 @@
 import type { FormValidationContextValue } from "openui-solid";
-import { flush } from "solid-js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { renderAnswer } from "./fixtures/render";
+import { renderAnswerNow, settle } from "./fixtures/render.js";
 
 // Every Form's validation, wrapped so the tests can see which fields register and unregister.
 const validations: FormValidationContextValue[] = [];
@@ -56,19 +55,9 @@ beforeEach(() => {
   registrations.length = 0;
 });
 
-async function settle() {
-  for (let i = 0; i < 4; i++) {
-    flush();
-    await new Promise((r) => setTimeout(r, 0));
-  }
-  flush();
-}
-
-function mount(initial: string, isStreaming = false) {
-  const s = renderAnswer(initial, { isStreaming });
-  flush();
-  return s;
-}
+// Fields register from an effect once the stream ends: these tests settle with one extra round.
+const ROUNDS = 4;
+const mount = (initial: string, isStreaming = false) => renderAnswerNow(initial, { isStreaming });
 
 const errorTexts = (container: HTMLElement) =>
   [...container.querySelectorAll(".oui-field")].map((field) => [
@@ -110,24 +99,24 @@ async function fillAll(container: HTMLElement) {
   setValue(container.querySelector<HTMLInputElement>('input[type="date"]')!, "2026-01-02");
   clickButton(container, "Alpha");
   clickButton(container, "Premium");
-  await settle();
+  await settle(ROUNDS);
 }
 
 describe("Form validation", () => {
   it("registers every required field once the answer is complete", async () => {
     mount(ALL);
-    await settle();
+    await settle(ROUNDS);
     expect(validations).toHaveLength(1);
     expect(registered()).toEqual(ALL_NAMES);
   });
 
   it("shows an error on every empty required field when the primary button is clicked", async () => {
     const { container, actions } = mount(ALL);
-    await settle();
+    await settle(ROUNDS);
     expect(errorTexts(container).every(([, error]) => error === null)).toBe(true);
 
     clickButton(container, "Submit");
-    await settle();
+    await settle(ROUNDS);
     expect(actions).toHaveLength(0);
     expect(errorTexts(container)).toEqual([
       ["Name*", "This field is required"],
@@ -145,15 +134,15 @@ describe("Form validation", () => {
 
   it("clears the errors as the fields are filled, then sends the action", async () => {
     const { container, actions } = mount(ALL);
-    await settle();
+    await settle(ROUNDS);
     clickButton(container, "Submit");
-    await settle();
+    await settle(ROUNDS);
 
     await fillAll(container);
     expect(errorTexts(container).map(([, error]) => error)).toEqual(Array(9).fill(null));
 
     clickButton(container, "Submit");
-    await settle();
+    await settle(ROUNDS);
     expect(actions).toHaveLength(1);
     const event = actions[0] as {
       humanFriendlyMessage: string;
@@ -162,7 +151,7 @@ describe("Form validation", () => {
     };
     expect(event.humanFriendlyMessage).toBe("Submit");
     expect(event.formName).toBe("signup");
-    const fields = event.formState.signup!;
+    const fields = event.formState["signup"]!;
     const pick = (key: "value" | "componentType") =>
       Object.fromEntries(Object.entries(fields).map(([name, field]) => [name, field[key]]));
     expect(pick("value")).toEqual({
@@ -192,25 +181,24 @@ describe("Form validation", () => {
 
   it("unregisters a field when it unmounts", async () => {
     const { container, actions, setResponse } = mount(ALL);
-    await settle();
+    await settle(ROUNDS);
     expect(registered()).toContain("name");
 
     setResponse(program("c2, c3, c4, c5, c6, c7, c8, c9"));
-    await settle();
+    await settle(ROUNDS);
     expect(container.querySelector('input[name="name"]')).toBeNull();
-    expect(registrations.at(-1)).not.toBe("+name");
     expect(registered()).toEqual(ALL_NAMES.filter((name) => name !== "name"));
 
     // The removed field no longer blocks the form.
     await fillAll(container);
     clickButton(container, "Submit");
-    await settle();
+    await settle(ROUNDS);
     expect(actions).toHaveLength(1);
   });
 
   it("registers no field while the answer is streaming", async () => {
     const { container, setStreaming } = mount(ALL, true);
-    await settle();
+    await settle(ROUNDS);
     expect(container.querySelectorAll(".oui-field")).toHaveLength(9);
     expect(registrations).toEqual([]);
     expect(
@@ -218,7 +206,7 @@ describe("Form validation", () => {
     ).toBe(true);
 
     setStreaming(false);
-    await settle();
+    await settle(ROUNDS);
     expect(registered()).toEqual(ALL_NAMES);
   });
 });

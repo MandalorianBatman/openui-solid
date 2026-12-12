@@ -6,10 +6,11 @@ import {
   useStateField,
 } from "openui-solid";
 import { createMemo } from "solid-js";
-import { useFieldRules } from "../useFieldRules";
-import { InputSchema } from "./schema";
+import { useFieldAria } from "../fieldContext.js";
+import { useFieldRules } from "../useFieldRules.js";
+import { InputSchema } from "./schema.js";
 
-export { InputSchema } from "./schema";
+export { InputSchema } from "./schema.js";
 
 export const Input = defineComponent({
   name: "Input",
@@ -24,6 +25,8 @@ export const Input = defineComponent({
     );
     const rules = createMemo(() => parseStructuredRules(p.props.rules));
 
+    const aria = useFieldAria(() => field.name, rules);
+
     useFieldRules(
       () => field.name,
       rules,
@@ -33,6 +36,9 @@ export const Input = defineComponent({
     return (
       <input
         id={field.name}
+        aria-required={aria.required()}
+        aria-invalid={aria.invalid()}
+        aria-describedby={aria.describedBy()}
         name={field.name}
         class="oui-input"
         type={p.props.type ?? "text"}

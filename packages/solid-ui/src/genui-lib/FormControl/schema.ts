@@ -1,13 +1,13 @@
 import { z } from "zod/v4";
-import { CheckBoxGroup } from "../CheckBoxGroup";
-import { Chips } from "../Chips";
-import { DatePicker } from "../DatePicker";
-import { Input } from "../Input";
-import { OptionCards } from "../OptionCards";
-import { RadioGroup } from "../RadioGroup";
-import { Select } from "../Select";
-import { Slider } from "../Slider";
-import { TextArea } from "../TextArea";
+import { CheckBoxGroup } from "../CheckBoxGroup/index.js";
+import { Chips } from "../Chips/index.js";
+import { DatePicker } from "../DatePicker/index.js";
+import { Input } from "../Input/index.js";
+import { OptionCards } from "../OptionCards/index.js";
+import { RadioGroup } from "../RadioGroup/index.js";
+import { Select } from "../Select/index.js";
+import { Slider } from "../Slider/index.js";
+import { TextArea } from "../TextArea/index.js";
 
 export const FormControlSchema = z.object({
   label: z.string(),

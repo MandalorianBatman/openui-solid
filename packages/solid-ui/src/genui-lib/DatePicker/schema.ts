@@ -1,6 +1,6 @@
 import { reactive } from "openui-solid";
 import { z } from "zod/v4";
-import { rulesSchema } from "../rules";
+import { rulesSchema } from "../rules.js";
 
 export const DatePickerSchema = z.object({
   name: z.string(),

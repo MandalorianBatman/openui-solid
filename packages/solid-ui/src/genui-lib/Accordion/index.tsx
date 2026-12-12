@@ -6,9 +6,9 @@ import {
 } from "openui-solid";
 import { createEffect, createMemo, createSignal, createUniqueId, For, Show } from "solid-js";
 import { z } from "zod/v4";
-import { AccordionItemSchema } from "./schema";
+import { AccordionItemSchema } from "./schema.js";
 
-export { AccordionItemSchema } from "./schema";
+export { AccordionItemSchema } from "./schema.js";
 
 export const AccordionItem = defineComponent({
   name: "AccordionItem",

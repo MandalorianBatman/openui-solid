@@ -19,9 +19,6 @@ import { useOpenUI } from "./context.js";
 /** @internal The Renderer's channel for element render failures (the runtime reports them). */
 export const RenderErrorContext = createContext<RendererRuntime["setRenderError"]>();
 
-const isElement = (value: unknown): value is ElementNode =>
-  typeof value === "object" && value !== null && isElementNode(value);
-
 // Booleans draw as "true"/"false", as react-lang and vue-lang draw them.
 const isText = (value: unknown): value is string | number | boolean =>
   typeof value === "string" || typeof value === "number" || typeof value === "boolean";
@@ -47,7 +44,7 @@ export function RenderNode(props: { value: unknown }): Element {
           </For>
         )}
       </Match>
-      <Match when={isElement(props.value) && props.value}>
+      <Match when={isElementNode(props.value) && props.value}>
         {(node) => <ElementRenderer node={node()} />}
       </Match>
       <Match when={isText(props.value)}>{String(props.value)}</Match>
@@ -100,8 +97,8 @@ export function ElementRenderer(props: { node: ElementNode }): Element {
 function ElementBoundary(props: { node: ElementNode; children: Element }): Element {
   const ctx = useOpenUI();
   const setRenderError = useContext(RenderErrorContext);
-  const owner = {};
-  onSettled(() => () => setRenderError(owner, null));
+  const boundary = {};
+  onSettled(() => () => setRenderError(boundary, null));
 
   return (
     <Errored
@@ -111,11 +108,11 @@ function ElementBoundary(props: { node: ElementNode; children: Element }): Eleme
         createEffect(
           () => error(),
           (failure) => {
-            setRenderError(owner, {
+            setRenderError(boundary, {
               component: untrack(() => props.node.typeName),
               error: failure,
             });
-            return () => setRenderError(owner, null);
+            return () => setRenderError(boundary, null);
           },
         );
         createEffect(
@@ -127,7 +124,7 @@ function ElementBoundary(props: { node: ElementNode; children: Element }): Eleme
       }}
     >
       {props.children}
-      <Rendered onRendered={() => setRenderError(owner, null)} />
+      <Rendered onRendered={() => setRenderError(boundary, null)} />
     </Errored>
   );
 }

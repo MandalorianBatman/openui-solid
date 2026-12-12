@@ -8,19 +8,18 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "lint": "eslint ./src ./server",
     "lint:check": "eslint ./src ./server",
     "format:check": "prettier --check ./src ./server",
     "ci": "pnpm run lint:check && pnpm run format:check && pnpm run typecheck",
-    "verify": "pnpm typecheck && pnpm lint && pnpm build"
+    "verify": "pnpm run typecheck && pnpm run lint:check && pnpm run build"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
-    "@solidjs/web": "^2.0.5",
+    "@solidjs/web": "catalog:",
     "openui-solid": "workspace:*",
     "openui-solid-ui": "workspace:*",
-    "solid-js": "^2.0.5",
-    "zod": "^4.6.7"
+    "solid-js": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@babel/core": "catalog:",

@@ -1,8 +1,6 @@
-import { createMemo, createSignal, For } from "solid-js";
-import { ChartFrame } from "./ChartFrame";
-import type { SliceRow } from "./PieSvg";
-import { arcPath, chartColor, formatValue } from "./utils/chartUtils";
-import { toChartNumber } from "./utils/chartValue";
+import { createMemo, For } from "solid-js";
+import { ChartFrame } from "./ChartFrame.js";
+import { arcPath, chartColor, formatValue, sliceRows, type SliceRow } from "./utils/chartUtils.js";
 
 const S = 300;
 const C = S / 2;
@@ -11,13 +9,8 @@ const INNER = 36;
 const SWEEP = Math.PI * 1.5;
 
 export function RadialSvg(props: { data: SliceRow[] }) {
-  const [hover, setHover] = createSignal(-1);
-
   const tracks = createMemo(() => {
-    const rows = props.data.map((r) => ({
-      label: String(r["category"] ?? ""),
-      value: Math.max(toChartNumber(r["value"]) ?? 0, 0),
-    }));
+    const rows = sliceRows(props.data);
     const max = Math.max(...rows.map((r) => r.value), 0) || 1;
     const band = (OUTER - INNER) / Math.max(rows.length, 1);
     const thick = Math.min(band * 0.78, 22);
@@ -45,17 +38,16 @@ export function RadialSvg(props: { data: SliceRow[] }) {
           <For each={tracks()} keyed={false}>
             {(t, i) => (
               <g
-                style={{ opacity: hover() >= 0 && hover() !== i ? 0.55 : 1 }}
-                onPointerMove={(e) => {
-                  setHover(i);
-                  ctx.show(e, t().label, [
-                    { color: t().color, label: "Value", value: formatValue(t().value) },
-                  ]);
-                }}
-                onPointerLeave={() => {
-                  setHover(-1);
-                  ctx.hide();
-                }}
+                style={{ opacity: ctx.hover() >= 0 && ctx.hover() !== i ? 0.55 : 1 }}
+                onPointerMove={(e) =>
+                  ctx.show(
+                    e,
+                    t().label,
+                    [{ color: t().color, label: "Value", value: formatValue(t().value) }],
+                    i,
+                  )
+                }
+                onPointerLeave={ctx.hide}
               >
                 <path class="oui-chart__track" d={t().track} />
                 <path class="oui-chart__slice" d={t().bar} fill={t().color} />

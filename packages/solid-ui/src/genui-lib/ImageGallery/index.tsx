@@ -1,11 +1,12 @@
 import { Portal } from "@solidjs/web";
 import { defineComponent } from "openui-solid";
-import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
-import { Markdown } from "../../components/_shared/Markdown";
-import { retryImage } from "../../components/_shared/retryImage";
-import { ImageGallerySchema } from "./schema";
+import { createMemo, createSignal, For, Show } from "solid-js";
+import { trapTab, useRendererHost, useRestoreFocus } from "../../components/_shared/dialog.js";
+import { Markdown } from "../../components/_shared/Markdown.js";
+import { retryImage } from "../../components/_shared/retryImage.js";
+import { ImageGallerySchema } from "./schema.js";
 
-export { ImageGallerySchema } from "./schema";
+export { ImageGallerySchema } from "./schema.js";
 
 type GalleryImage = { src: string; alt?: string; details?: string };
 
@@ -17,7 +18,7 @@ export const ImageGallery = defineComponent({
     const images = () => (Array.isArray(p.props.images) ? (p.props.images as GalleryImage[]) : []);
     const [selected, setSelected] = createSignal<number | null>(null);
     // The lightbox mounts inside the renderer root so its theme tokens apply.
-    const [host, setHost] = createSignal<Element>();
+    const [host, hostRef] = useRendererHost();
     let lightbox: HTMLDivElement | undefined;
 
     const current = () => {
@@ -33,24 +34,11 @@ export const ImageGallery = defineComponent({
     // Move focus into the lightbox while open; hand it back on close. A memo, so stepping
     // between images (Prev/Next) does not re-run the effect and pull focus off the control.
     const isOpen = createMemo(() => selected() != null);
-    createEffect(
-      () => isOpen(),
-      (open) => {
-        if (!open) return;
-        const previous = document.activeElement as HTMLElement | null;
-        queueMicrotask(() => lightbox?.focus());
-        return () => previous?.focus?.();
-      },
-    );
+    useRestoreFocus(isOpen, () => queueMicrotask(() => lightbox?.focus()));
 
     return (
       <Show when={images().length > 0}>
-        <div
-          class="oui-image-gallery"
-          ref={(el) =>
-            queueMicrotask(() => setHost(el.closest(".openui-renderer") ?? document.body))
-          }
-        >
+        <div class="oui-image-gallery" ref={hostRef}>
           <For each={images()} keyed={false}>
             {(image, i) => (
               <button
@@ -86,6 +74,8 @@ export const ImageGallery = defineComponent({
                       setSelected(null);
                     } else if (e.key === "ArrowRight") step(1);
                     else if (e.key === "ArrowLeft") step(-1);
+                    // aria-modal promises focus stays in the dialog.
+                    else if (e.key === "Tab" && lightbox) trapTab(e, lightbox);
                   }}
                 >
                   <button

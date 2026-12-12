@@ -1,9 +1,9 @@
 import { defineComponent, useStateField } from "openui-solid";
-import { createEffect, Show } from "solid-js";
-import { Markdown } from "../../components/_shared/Markdown";
-import { CalloutSchema } from "./schema";
+import { createEffect, createMemo, Show } from "solid-js";
+import { Markdown } from "../../components/_shared/Markdown.js";
+import { CalloutSchema } from "./schema.js";
 
-export { CalloutSchema } from "./schema";
+export { CalloutSchema } from "./schema.js";
 
 const AUTO_DISMISS_MS = 3000;
 
@@ -23,17 +23,17 @@ export const Callout = defineComponent({
   component: (p) => {
     const field = useStateField("visible", () => p.props.visible);
     // Without a `visible` binding the callout always shows; with one, the binding decides.
-    const isVisible = () =>
-      !field.isReactive || field.value === true || (field.value as unknown) === "true";
-
-    createEffect(
-      () => field.isReactive && isVisible(),
-      (dismissable) => {
-        if (!dismissable) return;
-        const timer = setTimeout(() => field.setValue(false), AUTO_DISMISS_MS);
-        return () => clearTimeout(timer);
-      },
+    // A memo, so the timer below restarts only when visibility flips, not on every store write.
+    const isVisible = createMemo(
+      () => !field.isReactive || field.value === true || (field.value as unknown) === "true",
     );
+    const dismissable = createMemo(() => field.isReactive && isVisible());
+
+    createEffect(dismissable, (canDismiss) => {
+      if (!canDismiss) return;
+      const timer = setTimeout(() => field.setValue(false), AUTO_DISMISS_MS);
+      return () => clearTimeout(timer);
+    });
 
     return (
       <Show when={isVisible()}>

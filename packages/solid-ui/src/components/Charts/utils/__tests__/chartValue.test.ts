@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toChartNumber } from "../chartValue";
+import { toChartNumber } from "../chartValue.js";
 
 describe("toChartNumber", () => {
   it("keeps real numbers, including a literal 0 and negatives", () => {

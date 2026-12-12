@@ -15,9 +15,14 @@ import {
   Switch,
   untrack,
 } from "solid-js";
-import { EditableTableSchema, type EditableTableData, type EditableTableDataRow } from "./schema";
+import { toInputDate } from "../../components/_shared/utils/date.js";
+import {
+  EditableTableSchema,
+  type EditableTableData,
+  type EditableTableDataRow,
+} from "./schema.js";
 
-export * from "./schema";
+export * from "./schema.js";
 
 type Cell = string | number;
 
@@ -156,7 +161,7 @@ export const EditableTable = defineComponent({
                                   class="oui-editable-table__input"
                                   type="date"
                                   aria-label={label()}
-                                  value={isoDate(value())}
+                                  value={toInputDate(value())}
                                   disabled={isStreaming()}
                                   onInput={(e) => edit(ri, ci, e.currentTarget.value)}
                                 />
@@ -220,10 +225,4 @@ function normalizeRows(data: unknown): EditableTableData {
       id: typeof r.id === "string" ? r.id : String(r.id ?? ""),
       values: Array.isArray(r.values) ? r.values.map((v) => v ?? "") : [],
     }));
-}
-
-/** A cell as an <input type="date"> value: a date still streaming in ("2024-0") shows empty. */
-function isoDate(value: unknown): string {
-  const date = String(value ?? "").slice(0, 10);
-  return /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : "";
 }

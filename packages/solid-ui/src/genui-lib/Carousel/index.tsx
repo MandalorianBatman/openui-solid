@@ -1,7 +1,7 @@
 import { defineComponent, RenderNode, type ComponentRenderProps } from "openui-solid";
 import { For } from "solid-js";
 import { z } from "zod/v4";
-import { ContentChildUnion } from "../unions";
+import { ContentChildUnion } from "../unions.js";
 
 type CarouselRenderProps = ComponentRenderProps<{
   children: unknown[][];
@@ -14,7 +14,7 @@ export const CarouselRenderer = (p: CarouselRenderProps) => {
     track.scrollBy({ left: direction * track.clientWidth * 0.8, behavior: "smooth" });
 
   return (
-    <div class="oui-carousel" role="region" aria-roledescription="carousel">
+    <div class="oui-carousel" role="region" aria-roledescription="carousel" aria-label="Carousel">
       <button
         type="button"
         class="oui-carousel__nav oui-carousel__nav--prev"
@@ -33,11 +33,12 @@ export const CarouselRenderer = (p: CarouselRenderProps) => {
         }}
       >
         <For each={p.props.children ?? []} keyed={false}>
-          {(item) => (
+          {(item, i) => (
             <div
               class={["oui-carousel__item", `oui-carousel__item--${p.props.variant ?? "card"}`]}
               role="group"
               aria-roledescription="slide"
+              aria-label={`${i + 1} of ${(p.props.children ?? []).length}`}
             >
               <RenderNode value={item()} />
             </div>

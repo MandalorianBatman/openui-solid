@@ -2,7 +2,7 @@ import type { JSX } from "@solidjs/web";
 import { For, type Accessor } from "solid-js";
 
 /** Enter/Space activates a card that is a `role="button"` div (not a button inside the card). */
-export function cardKeyDown(onActivate: () => void) {
+function cardKeyDown(onActivate: () => void) {
   return (event: KeyboardEvent) => {
     if (event.target !== event.currentTarget) return;
     if (event.key !== "Enter" && event.key !== " ") return;
@@ -12,7 +12,7 @@ export function cardKeyDown(onActivate: () => void) {
 }
 
 /** True when a click landed on a control inside the card (a Button, link, input). */
-export function isInnerControl(event: Event): boolean {
+function isInnerControl(event: Event): boolean {
   const target = event.target as Element | null;
   return (
     !!target?.closest?.("button, a, input, select, textarea") && target !== event.currentTarget

@@ -13,7 +13,7 @@ pnpm install
 pnpm dev
 ```
 
-Open http://localhost:5173. **Replay** mode works without a key: pick a prompt and watch a recorded answer stream in at model speed, with the OpenUI Lang source beside it. For **Live** mode, copy `.env.example` to `.env`, set one key and restart the dev server.
+Open http://localhost:5173. **Replay** mode works without a key: pick a prompt and watch a recorded answer stream in at model speed, with the OpenUI Lang source beside it. For **Live** mode, copy `.env.example` to `.env`, set one key and restart the dev server. Live mode and the search tools run inside the Vite dev server (`pnpm dev`); a `vite build` / `vite preview` bundle has no `/api` routes and supports Replay only.
 
 ## Environment
 

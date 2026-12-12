@@ -1,9 +1,10 @@
 import { defineComponent } from "openui-solid";
-import { TextBlock } from "../../components/_shared/TextBlock";
-import { safeUrl } from "../../components/_shared/utils/safeUrl";
-import { ImageTextSchema } from "./schema";
+import { Show } from "solid-js";
+import { TextBlock } from "../../components/_shared/TextBlock.js";
+import { safeUrl } from "../../components/_shared/utils/safeUrl.js";
+import { ImageTextSchema } from "./schema.js";
 
-export * from "./schema";
+export * from "./schema.js";
 
 export const ImageText = defineComponent({
   name: "ImageText",
@@ -19,13 +20,9 @@ export const ImageText = defineComponent({
           class="oui-image-text__image"
           style={size() ? { width: `${size()}px`, height: `${size()}px` } : undefined}
         >
-          {safeUrl(p.props.src) ? (
-            <img
-              src={safeUrl(p.props.src)}
-              alt={p.props.alt ?? p.props.title ?? ""}
-              loading="lazy"
-            />
-          ) : null}
+          <Show when={safeUrl(p.props.src)}>
+            {(src) => <img src={src()} alt={p.props.alt ?? p.props.title ?? ""} loading="lazy" />}
+          </Show>
         </div>
         <div class="oui-image-text__content">
           <TextBlock

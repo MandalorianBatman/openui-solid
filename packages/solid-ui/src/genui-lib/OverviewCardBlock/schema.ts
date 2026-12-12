@@ -1,10 +1,10 @@
 import { defineComponent } from "openui-solid";
 import { z } from "zod/v4";
-import { actionPropSchema } from "../Action/schema";
-import { IconText } from "../IconText";
-import { ImageText } from "../ImageText";
-import { MetricIndicatorInline } from "../MetricIndicator";
-import { Text } from "../Text";
+import { actionPropSchema } from "../Action/schema.js";
+import { IconText } from "../IconText/index.js";
+import { ImageText } from "../ImageText/index.js";
+import { MetricIndicatorInline } from "../MetricIndicator/index.js";
+import { Text } from "../Text/index.js";
 
 export const OverviewCardItemSchema = z.object({
   id: z.string().optional(),

@@ -1,5 +1,12 @@
 import type { ActionPlan } from "openui-solid";
-import { ACTION_STEPS, BuiltinActionType } from "openui-solid";
+import {
+  ACTION_STEPS,
+  BuiltinActionType,
+  useFormName,
+  useIsStreaming,
+  useTriggerAction,
+} from "openui-solid";
+import type { Accessor } from "solid-js";
 
 export type LegacyCardAction = { type: string; params: Record<string, unknown> };
 
@@ -84,4 +91,37 @@ export function getStringProp(node: unknown, key: string): string | undefined {
       : undefined;
   const value = props?.[key];
   return typeof value === "string" ? value : undefined;
+}
+
+/** A card heading's text: `title` (else `value`) and `subtitle` (else `subtext`). */
+export function getHeadingText(node: unknown) {
+  return {
+    title: getStringProp(node, "title") ?? getStringProp(node, "value"),
+    subtitle: getStringProp(node, "subtitle") ?? getStringProp(node, "subtext"),
+  };
+}
+
+/**
+ * The shared click behaviour of a card block's items. Cards are clickable once the block has an
+ * `action` and the answer has finished streaming; a click sends the item's label and its context,
+ * merged into the action, with the enclosing form's name.
+ */
+export function useCardItemAction<T>(
+  items: Accessor<T[] | undefined>,
+  action: Accessor<unknown>,
+  describe: (item: T, index: number) => { label: string; context: Record<string, unknown> },
+) {
+  const triggerAction = useTriggerAction();
+  const formName = useFormName();
+  const isStreaming = useIsStreaming();
+  const clickable = () => Boolean(action()) && !isStreaming();
+
+  const onItemClick = (index: number) => {
+    const item = items()?.[index];
+    if (!item || !clickable()) return;
+    const { label, context } = describe(item, index);
+    triggerAction(label, formName(), withItemContext(action(), context));
+  };
+
+  return { clickable, onItemClick };
 }

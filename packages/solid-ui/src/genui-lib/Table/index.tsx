@@ -1,10 +1,10 @@
 import { defineComponent, RenderNode } from "openui-solid";
 import { createMemo, createSignal, For, Show } from "solid-js";
 import { z } from "zod/v4";
-import { asArray } from "../helpers";
-import { ColSchema } from "./schema";
+import { asArray } from "../helpers.js";
+import { ColSchema } from "./schema.js";
 
-export { ColSchema } from "./schema";
+export { ColSchema } from "./schema.js";
 
 const PAGE_SIZE = 10;
 const PAGER_BUTTON_CLASS =

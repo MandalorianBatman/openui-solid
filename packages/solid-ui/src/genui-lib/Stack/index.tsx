@@ -1,8 +1,8 @@
 import { defineComponent, RenderNode } from "openui-solid";
-import { flexStyle } from "../../components/_shared/flex";
-import { StackSchema } from "./schema";
+import { flexStyle } from "../../components/_shared/flex.js";
+import { StackSchema } from "./schema.js";
 
-export { StackSchema } from "./schema";
+export { StackSchema } from "./schema.js";
 
 export const Stack = defineComponent({
   name: "Stack",

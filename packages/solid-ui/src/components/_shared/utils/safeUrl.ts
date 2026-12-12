@@ -1,7 +1,10 @@
 /** A URL from the model, or undefined when its scheme could run script. */
 export function safeUrl(url: string | null | undefined): string | undefined {
   const trimmed = url?.trim();
-  if (!trimmed || /^(?:javascript|data|vbscript|file)\s*:/i.test(trimmed)) return undefined;
+  if (!trimmed) return undefined;
+  // URL parsers drop tabs, newlines and other control characters, so "java\tscript:" is javascript:.
+  const probe = trimmed.replace(/[\u0000- ]/g, "");
+  if (/^(?:javascript|data|vbscript|file):/i.test(probe)) return undefined;
   return trimmed;
 }
 

@@ -1,13 +1,10 @@
 // Chart geometry regressions: stacked areas, gaps in radar charts and small-value tick labels.
-import { flush } from "solid-js";
+// formatTick and formatValue are unit-tested in components/Charts/utils/__tests__/chartUtils.test.ts.
 import { describe, expect, it } from "vitest";
-import { formatValue } from "../../../components/Charts/utils/chartUtils";
-import { renderAnswer } from "../../__tests__/fixtures/render";
+import { renderAnswerNow } from "../../__tests__/fixtures/render.js";
 
 function show(program: string) {
-  const { container } = renderAnswer(program);
-  flush();
-  return container;
+  return renderAnswerNow(program).container;
 }
 
 /** The [x, y] vertices of a path made of M/L commands. */
@@ -54,8 +51,10 @@ describe("RadarChart", () => {
     // Axes C, D and A (wrapping round); B is left out.
     expect(pts).toHaveLength(3);
     expect(line).not.toContain("Z");
-    const centre = 190;
-    for (const [x, y] of pts) expect(Math.hypot(x! - centre, y! - centre)).toBeGreaterThan(1);
+    // The centre of the drawing, read from the SVG so a resized chart keeps this check honest.
+    const [, , w, h] = c.querySelector("svg")!.getAttribute("viewBox")!.split(" ").map(Number);
+    const [cx, cy] = [w! / 2, h! / 2];
+    for (const [x, y] of pts) expect(Math.hypot(x! - cx, y! - cy)).toBeGreaterThan(1);
   });
 
   it("draws a closed polygon when every value is present", () => {
@@ -81,11 +80,4 @@ describe("tick labels", () => {
       values.forEach((v, i) => expect(v).toBeCloseTo(values[0]! + i * step, 10));
     });
   }
-
-  it("keeps small values in tooltips", () => {
-    expect(formatValue(0.0042)).toBe("0.0042");
-    expect(formatValue(0.025)).toBe("0.025");
-    expect(formatValue(12.345)).toBe("12.35");
-    expect(formatValue(25000)).toBe("25K");
-  });
 });

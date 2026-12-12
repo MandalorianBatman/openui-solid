@@ -32,7 +32,7 @@ async function runInteractions(
   // Tool steps before the first user step apply before the program mounts.
   let i = 0;
   for (; i < steps.length && "tool" in steps[i]!; i++)
-    setTool(steps[i]!.tool as string, steps[i]!.result);
+    setTool(steps[i]!["tool"] as string, steps[i]!["result"]);
 
   const container = document.createElement("div");
   const diffs: string[] = [];
@@ -53,10 +53,10 @@ async function runInteractions(
     for (; i < steps.length; i++) {
       const s = steps[i]!;
       if ("tool" in s) {
-        setTool(s.tool as string, s.result);
+        setTool(s["tool"] as string, s["result"]);
         continue;
       }
-      const [id, text] = "type" in s ? (s.type as [string, string]) : [s.click as string, ""];
+      const [id, text] = "type" in s ? (s["type"] as [string, string]) : [s["click"] as string, ""];
       const handler = "type" in s ? handlers.inputs.get(id) : handlers.clicks.get(id);
       if (!handler) {
         diffs.push(`step ${i}: nothing rendered for ${id}`);
@@ -67,19 +67,19 @@ async function runInteractions(
     }
 
     // Each expected event is compared on the keys it lists; null means absent or null.
-    const want = (expected.events as Dict[]) ?? [];
+    const want = (expected["events"] as Dict[]) ?? [];
     const eventsOk =
       want.length === events.length &&
       want.every((w, k) => Object.entries(w).every(([key, v]) => same(v, events[k]![key])));
     if (!eventsOk) diffs.push(`events: expected ${str(want)}, got ${str(json(events))}`);
-    for (const [key, v] of Object.entries((expected.state as Dict) ?? {})) {
+    for (const [key, v] of Object.entries((expected["state"] as Dict) ?? {})) {
       const got = handlers.store?.get(key);
       if (!same(v, got)) diffs.push(`state ${key}: expected ${str(v)}, got ${str(got)}`);
     }
     // Consecutive identical calls count once.
     const calls = toolCalls.filter((c, k) => k === 0 || !same(c, toolCalls[k - 1]));
-    if (expected.toolCalls && !same(expected.toolCalls, calls))
-      diffs.push(`toolCalls: expected ${str(expected.toolCalls)}, got ${str(calls)}`);
+    if (expected["toolCalls"] && !same(expected["toolCalls"], calls))
+      diffs.push(`toolCalls: expected ${str(expected["toolCalls"])}, got ${str(calls)}`);
   } finally {
     dispose();
   }

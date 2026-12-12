@@ -6,10 +6,11 @@ import {
   useStateField,
 } from "openui-solid";
 import { createEffect, createMemo, For } from "solid-js";
-import { useFieldRules } from "../useFieldRules";
-import { createSelectSchema, SelectItemSchema } from "./schema";
+import { useFieldAria } from "../fieldContext.js";
+import { useFieldRules } from "../useFieldRules.js";
+import { createSelectSchema, SelectItemSchema } from "./schema.js";
 
-export { SelectItemSchema } from "./schema";
+export { SelectItemSchema } from "./schema.js";
 
 type SelectItemNode = { props: { value?: string; label?: string } };
 
@@ -48,6 +49,8 @@ export const Select = defineComponent({
       },
     );
 
+    const aria = useFieldAria(() => field.name, rules);
+
     useFieldRules(
       () => field.name,
       rules,
@@ -58,6 +61,9 @@ export const Select = defineComponent({
       <select
         ref={(el) => (select = el)}
         id={field.name}
+        aria-required={aria.required()}
+        aria-invalid={aria.invalid()}
+        aria-describedby={aria.describedBy()}
         name={field.name}
         class={["oui-input", "oui-select", `oui-select--${p.props.size ?? "medium"}`]}
         disabled={isStreaming()}

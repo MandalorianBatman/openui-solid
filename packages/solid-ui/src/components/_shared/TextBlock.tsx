@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { Markdown } from "./Markdown";
+import { Markdown } from "./Markdown.js";
 
 export type TextBlockVariant =
   "text-subtext" | "highlight-text-number-subtext" | "text" | "highlight-text" | "highlight-number";

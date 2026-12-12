@@ -1,7 +1,7 @@
 import { defineComponent } from "openui-solid";
 import { z } from "zod/v4";
-import { actionPropSchema } from "../Action/schema";
-import { Tag } from "../Tag";
+import { actionPropSchema } from "../Action/schema.js";
+import { Tag } from "../Tag/index.js";
 
 const contextCardBgColorSchema = z.enum(["gray"]);
 

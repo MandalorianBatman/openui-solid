@@ -1,9 +1,9 @@
 import { defineComponent } from "openui-solid";
-import { IconWrapper } from "../../components/_shared/icons/IconWrapper";
-import { IconSchema } from "./schema";
+import { IconWrapper } from "../../components/_shared/icons/IconWrapper.js";
+import { IconSchema } from "./schema.js";
 
-export { IconWrapper, type IconWrapperProps } from "../../components/_shared/icons/IconWrapper";
-export * from "./schema";
+export { IconWrapper, type IconWrapperProps } from "../../components/_shared/icons/IconWrapper.js";
+export * from "./schema.js";
 
 export const Icon = defineComponent({
   name: "Icon",

@@ -1,12 +1,10 @@
 import { Portal } from "@solidjs/web";
 import { defineComponent, RenderNode, useStateField } from "openui-solid";
-import { createEffect, createMemo, createSignal, createUniqueId, Show } from "solid-js";
-import { ModalSchema } from "./schema";
+import { createMemo, createUniqueId, Show } from "solid-js";
+import { trapTab, useRendererHost, useRestoreFocus } from "../../components/_shared/dialog.js";
+import { ModalSchema } from "./schema.js";
 
-export { ModalSchema } from "./schema";
-
-const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+export { ModalSchema } from "./schema.js";
 
 export const Modal = defineComponent({
   name: "Modal",
@@ -22,19 +20,12 @@ export const Modal = defineComponent({
     const close = () => field.setValue(false);
 
     // Mount inside the renderer root so its theme tokens and font apply to the dialog.
-    const [host, setHost] = createSignal<Element>();
+    const [host, hostRef] = useRendererHost();
     let dialog: HTMLDivElement | undefined;
 
     // Focus management: remember what had focus when the dialog opened and give it back on close.
     // The dialog focuses itself from its ref, since it may mount later than this effect runs.
-    createEffect(
-      () => isOpen(),
-      (open) => {
-        if (!open) return;
-        const previous = document.activeElement as HTMLElement | null;
-        return () => previous?.focus?.();
-      },
-    );
+    useRestoreFocus(isOpen);
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -42,33 +33,12 @@ export const Modal = defineComponent({
         close();
         return;
       }
-      if (e.key !== "Tab" || !dialog) return;
-      // Keep Tab inside the dialog.
-      const focusable = Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE));
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (!first || !last) {
-        e.preventDefault();
-      } else if (
-        e.shiftKey &&
-        (document.activeElement === first || document.activeElement === dialog)
-      ) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
+      if (e.key === "Tab" && dialog) trapTab(e, dialog);
     };
 
     return (
       <>
-        <span
-          hidden
-          ref={(el) =>
-            queueMicrotask(() => setHost(el.closest(".openui-renderer") ?? document.body))
-          }
-        />
+        <span hidden ref={hostRef} />
         <Show when={isOpen() && host()}>
           {(mount) => (
             <Portal mount={mount()}>

@@ -1,8 +1,8 @@
 import { defineComponent } from "openui-solid";
 import { z } from "zod/v4";
-import { Icon } from "../Icon";
-import { Image } from "../Image";
-import { rulesSchema } from "../rules";
+import { Icon } from "../Icon/index.js";
+import { Image } from "../Image/index.js";
+import { rulesSchema } from "../rules.js";
 
 export const OptionCardSchema = z.object({
   value: z.string(),

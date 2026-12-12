@@ -1,9 +1,9 @@
 import { defineComponent } from "openui-solid";
 import { createEffect, createMemo, createSignal, Show } from "solid-js";
-import { retryImage } from "../../components/_shared/retryImage";
-import { ImageBlockSchema } from "./schema";
+import { retryImage } from "../../components/_shared/retryImage.js";
+import { ImageBlockSchema } from "./schema.js";
 
-export { ImageBlockSchema } from "./schema";
+export { ImageBlockSchema } from "./schema.js";
 
 export const ImageBlock = defineComponent({
   name: "ImageBlock",

@@ -1,17 +1,17 @@
 import type { SubComponentOf } from "openui-solid";
-import { defineComponent, useFormName, useIsStreaming, useTriggerAction } from "openui-solid";
+import { defineComponent } from "openui-solid";
 import {
   CardBlockLayout,
   clickableCardProps,
-} from "../../components/_shared/cards/CardBlockLayout";
-import { CardIcon } from "../../components/_shared/cards/CardIcon";
-import { Markdown } from "../../components/_shared/Markdown";
-import { toCssUrl } from "../../components/_shared/utils/safeUrl";
-import { withItemContext } from "../cardActionUtils";
-import { CardTag } from "../cardTagUtils";
-import { ContextCardBlockSchema, type ContextCardItemProps } from "./schema";
+} from "../../components/_shared/cards/CardBlockLayout.js";
+import { CardIcon } from "../../components/_shared/cards/CardIcon.js";
+import { Markdown } from "../../components/_shared/Markdown.js";
+import { toCssUrl } from "../../components/_shared/utils/safeUrl.js";
+import { useCardItemAction } from "../cardActionUtils.js";
+import { CardTag } from "../cardTagUtils.js";
+import { ContextCardBlockSchema, type ContextCardItemProps } from "./schema.js";
 
-export * from "./schema";
+export * from "./schema.js";
 
 type ContextCardItemElement = SubComponentOf<ContextCardItemProps>;
 
@@ -27,34 +27,32 @@ export const ContextCardBlock = defineComponent({
   description:
     "A grid or carousel of compact tinted context cards (title or tag plus a short bold body); an optional action makes every card clickable.",
   component: (p) => {
-    const triggerAction = useTriggerAction();
-    const formName = useFormName();
-    const isStreaming = useIsStreaming();
-    const clickable = () => Boolean(p.props.action) && !isStreaming();
-
-    const onItemClick = (index: number) => {
-      const item = (p.props.items as ContextCardItemElement[] | undefined)?.[index];
-      if (!item || !p.props.action || isStreaming()) return;
-      const { id, body, bgColor, bgImageSrc, bgImageAlt } = item.props;
-      triggerAction(
-        getContextTitleText(item) || id || `Context card ${index + 1}`,
-        formName(),
-        withItemContext(p.props.action, {
-          itemIndex: index,
-          itemId: id,
-          itemTitle: getContextTitleText(item),
-          itemBody: body,
-          itemBgColor: bgColor,
-          itemBgImageSrc: bgImageSrc,
-          itemBgImageAlt: bgImageAlt,
-        }),
-      );
-    };
+    const items = () => p.props.items as ContextCardItemElement[] | undefined;
+    const { clickable, onItemClick } = useCardItemAction(
+      items,
+      () => p.props.action,
+      (item, index) => {
+        const { id, body, bgColor, bgImageSrc, bgImageAlt } = item.props;
+        const titleText = getContextTitleText(item);
+        return {
+          label: titleText || id || `Context card ${index + 1}`,
+          context: {
+            itemIndex: index,
+            itemId: id,
+            itemTitle: titleText,
+            itemBody: body,
+            itemBgColor: bgColor,
+            itemBgImageSrc: bgImageSrc,
+            itemBgImageAlt: bgImageAlt,
+          },
+        };
+      },
+    );
 
     return (
       <CardBlockLayout
         cardType="context"
-        items={p.props.items as ContextCardItemElement[] | undefined}
+        items={items()}
         layout={p.props.layout}
         responsive={p.props.responsive}
         maxPerRow={3}
@@ -63,7 +61,14 @@ export const ContextCardBlock = defineComponent({
         {(item, index) => {
           const image = () => toCssUrl(item().props.bgImageSrc);
           const tint = () => (image() ? "image" : item().props.bgColor);
-          const title = () => item().props.title;
+          const titleText = () => {
+            const title = item().props.title;
+            return typeof title === "string" ? title : undefined;
+          };
+          const titleTag = () => {
+            const title = item().props.title;
+            return typeof title === "string" ? undefined : title;
+          };
           return (
             <div
               class={[
@@ -76,13 +81,8 @@ export const ContextCardBlock = defineComponent({
               {...clickableCardProps(clickable, () => onItemClick(index))}
             >
               <div class="oui-context-card__top">
-                {typeof title() === "string" ? (
-                  title() ? (
-                    <span class="oui-context-card__title">{title() as string}</span>
-                  ) : null
-                ) : (
-                  <CardTag tag={title() as never} />
-                )}
+                {titleText() ? <span class="oui-context-card__title">{titleText()}</span> : null}
+                <CardTag tag={titleTag()} />
                 {clickable() ? <CardIcon name="chevron-right" size={16} /> : null}
               </div>
               {item().props.body ? (

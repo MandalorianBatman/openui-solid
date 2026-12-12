@@ -2,24 +2,32 @@
 // Areas always stack, as OpenUI's React AreaChart does (stacked by default, one running total per
 // row): a missing value adds nothing and leaves a gap in its own band. Everything is derived in
 // memos from `props.data`, so streamed rows update the chart in place.
-import { createMemo, createSignal, For, Show } from "solid-js";
-import { ChartFrame } from "./ChartFrame";
+import { createMemo, For, Show } from "solid-js";
+import { AxisLabels } from "./AxisLabels.js";
+import { ChartFrame } from "./ChartFrame.js";
 import {
   bandPath,
+  categoryOf,
   chartColor,
+  createStacker,
   formatTick,
-  formatValue,
   linePath,
   niceTicks,
+  rowValue,
   seriesKeys,
+  seriesLegend,
   thinStep,
+  TICK_CHAR_WIDTH,
+  tooltipRows,
   truncate,
+  valueExtent,
+  type ChartRow,
   type CurveType,
   type Pt,
-} from "./utils/chartUtils";
-import { toChartNumber } from "./utils/chartValue";
+} from "./utils/chartUtils.js";
 
-export type ChartRow = Record<string, string | number | null>;
+/** Category labels on the x axis are cut to this many characters. */
+const X_LABEL_CHARS = 14;
 
 export type XYChartProps = {
   kind: "bar" | "line" | "area";
@@ -32,11 +40,10 @@ export type XYChartProps = {
 
 export function XYChart(props: XYChartProps) {
   const keys = createMemo(() => seriesKeys(props.data));
-  const cats = createMemo(() => props.data.map((r) => String(r["category"] ?? "")));
+  const cats = createMemo(() => props.data.map(categoryOf));
   const stacked = () => props.kind === "bar" && props.variant === "stacked";
   const curve = (): CurveType =>
     props.variant === "linear" || props.variant === "step" ? props.variant : "natural";
-  const value = (row: ChartRow, key: string) => toChartNumber(row[key]);
 
   // Stacked areas: per series and row, the running total below the series and including it,
   // or null where the series has no value there.
@@ -47,7 +54,7 @@ export function XYChart(props: XYChartProps) {
     for (const row of props.data) {
       let total = 0;
       ks.forEach((k, si) => {
-        const v = value(row, k);
+        const v = rowValue(row, k);
         if (v === null) {
           out[si]!.push(null);
         } else {
@@ -59,14 +66,12 @@ export function XYChart(props: XYChartProps) {
     return out;
   });
 
-  const legend = createMemo(() =>
-    keys().length > 1 ? keys().map((k, i) => ({ label: k, color: chartColor(i) })) : [],
-  );
+  const legend = createMemo(() => seriesLegend(keys()));
 
   return (
     <ChartFrame legend={legend()}>
       {(ctx) => {
-        const [hover, setHover] = createSignal(-1);
+        const hover = ctx.hover;
         const n = () => cats().length;
 
         const axis = createMemo(() => {
@@ -82,26 +87,7 @@ export function XYChart(props: XYChartProps) {
               }
             return niceTicks(lo, hi, 5);
           }
-          for (const row of props.data) {
-            let pos = 0;
-            let neg = 0;
-            for (const k of keys()) {
-              const v = value(row, k);
-              if (v === null) continue;
-              if (stacked()) {
-                if (v >= 0) pos += v;
-                else neg += v;
-              } else {
-                if (v > hi) hi = v;
-                if (v < lo) lo = v;
-              }
-            }
-            if (stacked()) {
-              hi = Math.max(hi, pos);
-              lo = Math.min(lo, neg);
-            }
-          }
-          return niceTicks(lo, hi, 5);
+          return niceTicks(...valueExtent(props.data, keys(), stacked()), 5);
         });
 
         const box = createMemo(() => {
@@ -109,7 +95,7 @@ export function XYChart(props: XYChartProps) {
           const H = props.height && props.height > 80 ? props.height : 300;
           const a = axis();
           const labelChars = Math.max(...a.ticks.map((t) => formatTick(t, a.step).length));
-          const left = 14 + labelChars * 6.4 + (props.yLabel ? 18 : 0);
+          const left = 14 + labelChars * TICK_CHAR_WIDTH + (props.yLabel ? 18 : 0);
           const right = 14;
           const top = 12;
           const bottom = 26 + (props.xLabel ? 20 : 0);
@@ -126,6 +112,9 @@ export function XYChart(props: XYChartProps) {
         const spread = () => props.kind === "area" && n() > 1;
         const step = () => (spread() ? box().iw / (n() - 1) : box().iw / Math.max(n(), 1));
         const xOf = (i: number) => box().left + (spread() ? i * step() : (i + 0.5) * step());
+        // Hover zone of category i, kept inside the plot (an area's edge zones would overhang it).
+        const hitX0 = (i: number) => Math.max(xOf(i) - step() / 2, box().left);
+        const hitX1 = (i: number) => Math.min(xOf(i) + step() / 2, box().left + box().iw);
 
         const bars = createMemo(() => {
           if (props.kind !== "bar") return [];
@@ -135,17 +124,11 @@ export function XYChart(props: XYChartProps) {
           const group = band * 0.72;
           const barW = Math.min(stacked() ? group : group / Math.max(k, 1), 56);
           props.data.forEach((row, i) => {
-            let pos = 0;
-            let neg = 0;
+            const stackFrom = createStacker();
             keys().forEach((key, si) => {
-              const v = value(row, key);
+              const v = rowValue(row, key);
               if (v === null) return;
-              let from = 0;
-              if (stacked()) {
-                from = v >= 0 ? pos : neg;
-                if (v >= 0) pos += v;
-                else neg += v;
-              }
+              const from = stacked() ? stackFrom(v) : 0;
               const y0 = yOf(from);
               const y1 = yOf(from + v);
               const x = stacked() ? xOf(i) - barW / 2 : xOf(i) - (barW * k) / 2 + si * barW;
@@ -180,7 +163,7 @@ export function XYChart(props: XYChartProps) {
               };
             }
             const pts: (Pt | null)[] = props.data.map((row, i) => {
-              const v = value(row, key);
+              const v = rowValue(row, key);
               return v === null ? null : { x: xOf(i), y: yOf(v) };
             });
             return { color: chartColor(si), line: linePath(pts, curve()), area: "", pts };
@@ -200,29 +183,21 @@ export function XYChart(props: XYChartProps) {
         });
 
         const xLabels = createMemo(() => {
-          const maxLen = Math.max(1, ...cats().map((c) => Math.min(c.length, 14)));
-          const k = thinStep(n(), box().iw, maxLen * 6.4 + 10);
-          return cats().map((c, i) => ({ text: truncate(c, 14), x: xOf(i), show: i % k === 0, i }));
+          const maxLen = Math.max(1, ...cats().map((c) => Math.min(c.length, X_LABEL_CHARS)));
+          const k = thinStep(n(), box().iw, maxLen * TICK_CHAR_WIDTH + 10);
+          return cats().map((c, i) => ({
+            text: truncate(c, X_LABEL_CHARS),
+            x: xOf(i),
+            show: i % k === 0,
+            i,
+          }));
         });
 
         const anchor = (i: number) =>
           !spread() ? "middle" : i === 0 ? "start" : i === n() - 1 ? "end" : "middle";
 
-        const tooltip = (e: MouseEvent, i: number) => {
-          setHover(i);
-          ctx.show(
-            e,
-            cats()[i],
-            keys().flatMap((k, si) => {
-              const v = value(props.data[i]!, k);
-              return v === null ? [] : [{ color: chartColor(si), label: k, value: formatValue(v) }];
-            }),
-          );
-        };
-        const leave = () => {
-          setHover(-1);
-          ctx.hide();
-        };
+        const tooltip = (e: MouseEvent, i: number) =>
+          ctx.show(e, cats()[i], tooltipRows(props.data[i]!, keys()), i);
 
         return (
           <svg
@@ -333,36 +308,18 @@ export function XYChart(props: XYChartProps) {
               )}
             </For>
 
-            <Show when={props.xLabel}>
-              <text
-                class="oui-chart__axis-label"
-                x={box().left + box().iw / 2}
-                y={box().H - 6}
-                text-anchor="middle"
-              >
-                {props.xLabel}
-              </text>
-            </Show>
-            <Show when={props.yLabel}>
-              <text
-                class="oui-chart__axis-label"
-                transform={`translate(12 ${box().top + box().ih / 2}) rotate(-90)`}
-                text-anchor="middle"
-              >
-                {props.yLabel}
-              </text>
-            </Show>
+            <AxisLabels box={box()} xLabel={props.xLabel} yLabel={props.yLabel} />
 
             <For each={cats()} keyed={false}>
               {(_, i) => (
                 <rect
                   class="oui-chart__hit"
-                  x={xOf(i) - step() / 2}
+                  x={hitX0(i)}
                   y={box().top}
-                  width={step()}
+                  width={hitX1(i) - hitX0(i)}
                   height={box().ih}
                   onPointerMove={(e) => tooltip(e, i)}
-                  onPointerLeave={leave}
+                  onPointerLeave={ctx.hide}
                 />
               )}
             </For>

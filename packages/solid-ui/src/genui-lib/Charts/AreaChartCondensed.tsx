@@ -1,9 +1,9 @@
 import { defineComponent } from "openui-solid";
 import { createMemo, Show } from "solid-js";
 import { z } from "zod/v4";
-import { XYChart } from "../../components/Charts/XYChart";
-import { buildChartData, hasAllProps } from "../helpers";
-import { SeriesSchema } from "./Series";
+import { XYChart } from "../../components/Charts/XYChart.js";
+import { seriesChartData } from "../helpers.js";
+import { SeriesSchema } from "./Series.js";
 
 export const AreaChartCondensedSchema = z.object({
   labels: z.array(z.string()),
@@ -19,11 +19,7 @@ export const AreaChartCondensed = defineComponent({
   props: AreaChartCondensedSchema,
   description: "Filled area under lines; use for cumulative totals or volume trends over time",
   component: (p) => {
-    const data = createMemo(() =>
-      hasAllProps(p.props as Record<string, unknown>, "labels", "series")
-        ? buildChartData(p.props.labels, p.props.series)
-        : [],
-    );
+    const data = createMemo(() => seriesChartData(p.props));
     return (
       <Show when={data().length > 0}>
         <XYChart
@@ -32,7 +28,7 @@ export const AreaChartCondensed = defineComponent({
           variant={p.props.variant}
           xLabel={p.props.xLabel}
           yLabel={p.props.yLabel}
-          height={p.props.height as number | undefined}
+          height={p.props.height}
         />
       </Show>
     );

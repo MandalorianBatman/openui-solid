@@ -1,6 +1,6 @@
 import { defineComponent } from "openui-solid";
 import { z } from "zod/v4";
-import { PointSchema } from "./Point";
+import { PointSchema } from "./Point.js";
 
 export const ScatterSeriesSchema = z.object({
   name: z.string(),

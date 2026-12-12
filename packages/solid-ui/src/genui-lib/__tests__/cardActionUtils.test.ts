@@ -1,6 +1,6 @@
 import { ACTION_STEPS, BuiltinActionType, type ActionPlan } from "openui-solid";
 import { describe, expect, it } from "vitest";
-import { getStringProp, withItemContext } from "../cardActionUtils";
+import { getStringProp, withItemContext } from "../cardActionUtils.js";
 
 const itemContext = { itemIndex: 1, itemId: "b", itemTitle: "Beta", itemValue: undefined };
 

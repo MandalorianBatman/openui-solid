@@ -1,8 +1,8 @@
 import { defineComponent } from "openui-solid";
-import { Markdown } from "../../components/_shared/Markdown";
-import { TextContentSchema } from "./schema";
+import { Markdown } from "../../components/_shared/Markdown.js";
+import { TextContentSchema } from "./schema.js";
 
-export { TextContentSchema } from "./schema";
+export { TextContentSchema } from "./schema.js";
 
 export const TextContent = defineComponent({
   name: "TextContent",

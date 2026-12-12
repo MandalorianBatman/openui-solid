@@ -10,11 +10,12 @@ import {
 } from "openui-solid";
 import { createMemo, createUniqueId, For, Show } from "solid-js";
 import { z } from "zod/v4";
-import { rulesSchema } from "../rules";
-import { useFieldRules } from "../useFieldRules";
-import { RadioItemSchema } from "./schema";
+import { useFieldAria } from "../fieldContext.js";
+import { rulesSchema } from "../rules.js";
+import { useFieldRules } from "../useFieldRules.js";
+import { RadioItemSchema } from "./schema.js";
 
-export { RadioItemSchema } from "./schema";
+export { RadioItemSchema } from "./schema.js";
 
 type RadioItemNode = { props: { value?: string; label?: string; description?: string } };
 
@@ -55,6 +56,8 @@ export const RadioGroup = defineComponent({
       defaultValue: () => p.props.defaultValue,
     });
 
+    const aria = useFieldAria(() => field.name, rules);
+
     useFieldRules(
       () => field.name,
       rules,
@@ -65,7 +68,15 @@ export const RadioGroup = defineComponent({
 
     return (
       <Show when={items().length > 0}>
-        <div class="oui-choice-group" role="radiogroup" aria-label={field.name}>
+        <div
+          class="oui-choice-group"
+          role="radiogroup"
+          aria-labelledby={aria.labelledBy}
+          aria-label={aria.groupLabel()}
+          aria-describedby={aria.describedBy()}
+          aria-required={aria.required()}
+          aria-invalid={aria.invalid()}
+        >
           <For each={items()} keyed={false}>
             {(item) => (
               <label class="oui-choice">
