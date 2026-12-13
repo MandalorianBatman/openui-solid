@@ -1,13 +1,5 @@
-import {
-  defineComponent,
-  parseStructuredRules,
-  useFormValidation,
-  useIsStreaming,
-  useStateField,
-} from "openui-solid";
-import { createMemo } from "solid-js";
-import { useFieldAria } from "../fieldContext.js";
-import { useFieldRules } from "../useFieldRules.js";
+import { defineComponent } from "openui-solid";
+import { useFormField } from "../useFormField.js";
 import { InputSchema } from "./schema.js";
 
 export { InputSchema } from "./schema.js";
@@ -17,25 +9,11 @@ export const Input = defineComponent({
   props: InputSchema,
   description: "",
   component: (p) => {
-    const isStreaming = useIsStreaming();
-    const validation = useFormValidation();
-    const field = useStateField(
-      () => p.props.name,
-      () => p.props.value,
-    );
-    const rules = createMemo(() => parseStructuredRules(p.props.rules));
-
-    const aria = useFieldAria(() => field.name, rules);
-
-    useFieldRules(
-      () => field.name,
-      rules,
-      () => field.value,
-    );
+    const { field, aria, isStreaming, validate, clearError } = useFormField(p);
 
     return (
       <input
-        id={field.name}
+        id={aria.id}
         aria-required={aria.required()}
         aria-invalid={aria.invalid()}
         aria-describedby={aria.describedBy()}
@@ -45,14 +23,12 @@ export const Input = defineComponent({
         placeholder={p.props.placeholder ?? ""}
         value={(field.value as string | undefined) ?? ""}
         disabled={isStreaming()}
-        onFocus={() => validation?.clearFieldError(field.name)}
+        onFocus={clearError}
         onInput={(e) => {
           field.setValue(e.currentTarget.value);
-          if (rules().length) validation?.clearFieldError(field.name);
+          clearError();
         }}
-        onBlur={(e) => {
-          if (rules().length) validation?.validateField(field.name, e.currentTarget.value, rules());
-        }}
+        onBlur={(e) => validate(e.currentTarget.value)}
       />
     );
   },

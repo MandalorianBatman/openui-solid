@@ -86,8 +86,17 @@
   cursor: pointer;
 }
 
-.oui-chart__point:hover {
+.oui-chart__point:hover,
+.oui-chart__point--active {
   fill-opacity: 0.85;
+}
+
+.oui-chart__point--active {
+  stroke-width: 3;
+}
+
+.oui-chart__dot--active {
+  stroke-width: 3;
 }
 
 .oui-chart__guide {
@@ -172,6 +181,20 @@
   transform: translate(calc(-100% - 12px), -110%);
 }
 
+/* A tooltip opened from the keyboard has no pointer to follow: it sits in the chart's top right
+   corner, clear of the y axis labels on the left. */
+.oui-chart__tip--pinned {
+  top: var(--openui-space-s);
+  right: var(--openui-space-s);
+  transform: none;
+}
+
+.oui-chart__svg:focus-visible,
+.oui-stackbar:focus-visible {
+  outline: 2px solid var(--openui-accent);
+  outline-offset: 2px;
+}
+
 .oui-chart__tip-title {
   margin-bottom: 4px;
   font-weight: 600;
@@ -208,7 +231,9 @@
   flex-basis: 0;
   flex-shrink: 0;
   min-width: 0;
-  transition: flex-grow 0.3s ease;
+  transition:
+    flex-grow 0.3s ease,
+    opacity 0.15s;
 }
 
 .oui-stackbar__seg:hover {

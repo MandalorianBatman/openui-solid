@@ -53,6 +53,14 @@ describe("buildChartData / buildSliceData: Series and Slice elements", () => {
     expect(data.map((row) => row["a"])).toEqual([1, null, 3]);
   });
 
+  it("normalises Series values like tabular cells: numeric strings become numbers, junk a gap", () => {
+    const data = buildChartData(
+      ["Jan", "Feb", "Mar"],
+      [el({ category: "a", values: ["12", {}, true] })],
+    );
+    expect(data.map((row) => row["a"])).toEqual([12, null, 1]);
+  });
+
   it("keeps a Slice without a value as null, not 0", () => {
     const data = buildSliceData([
       el({ category: "x", value: 5 }),

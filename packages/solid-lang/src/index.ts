@@ -29,7 +29,13 @@ export {
   RendererRoot,
   useRendererQuery,
 } from "./Renderer.js";
-export type { RendererProps, RendererQueryState } from "./Renderer.js";
+export type {
+  RendererContentProps,
+  RendererDefaultContentProps,
+  RendererProps,
+  RendererQueryState,
+  RendererRetryProps,
+} from "./Renderer.js";
 export { ElementRenderer, RenderNode, renderNode } from "./RenderNode.js";
 
 // ─── Context (for use inside component renderers) ───

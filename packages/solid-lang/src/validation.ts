@@ -3,17 +3,17 @@ import {
   type FieldErrors,
   type FieldValidator,
 } from "@openuidev/lang-core/runtime";
-import { createContext, createSignal, useContext } from "solid-js";
+import { createContext, createSignal, createStore, useContext } from "solid-js";
 
 // ─── Form validation context ───
 
 export interface FormValidationContextValue extends FieldValidator {
-  /** The current field errors by name. Reading a key in JSX tracks it. */
+  /** The current field errors by name. Reading a key in JSX tracks that key alone. */
   readonly errors: FieldErrors;
 }
 
 /**
- * lang-core's field validator with its errors in a Solid signal. Create one in a Form component
+ * lang-core's field validator with its errors in a Solid store. Create one in a Form component
  * and provide it to the fields:
  *
  * ```tsx
@@ -38,17 +38,10 @@ export function createFormValidation(): FormValidationContextValue {
     },
   });
 
-  const errors = new Proxy({} as FieldErrors, {
-    get: (_target, key) => (typeof key === "string" ? record()[key] : undefined),
-    has: (_target, key) => typeof key === "string" && key in record(),
-    ownKeys: () => Reflect.ownKeys(record()),
-    getOwnPropertyDescriptor: (_target, key) =>
-      typeof key === "string" && key in record()
-        ? { enumerable: true, configurable: true, value: record()[key] }
-        : undefined,
-  });
+  // Reconciled from each record: one field's error changing re-runs only that field's readers.
+  const [errors] = createStore(() => record());
 
-  return { ...validator, getFieldError: (name) => record()[name], errors };
+  return { ...validator, getFieldError: (name) => errors[name], errors };
 }
 
 /** Provided by a Form component; `null` outside one. */

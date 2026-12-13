@@ -7,7 +7,7 @@ import {
   type LibraryExtension as CoreLibraryExtension,
   type DefinedAction,
 } from "@openuidev/lang-core";
-import type { Component, Element } from "solid-js";
+import type { Accessor, Component, Element } from "solid-js";
 import type { z } from "zod/v4";
 import type { $ZodObject, $ZodType } from "zod/v4/core";
 
@@ -24,18 +24,38 @@ export type {
 /**
  * Props every component renderer receives.
  *
- * `props` is the element's evaluated props: reading `props.props.title` inside JSX tracks it, so
- * the text updates in place as the answer streams. Prefer `<RenderNode value={props.props.children} />`
- * for child slots: it keeps child components mounted while new chunks arrive. `renderNode(value)`
- * does the same for a value that does not change.
+ * Draw child slots with `<RenderNode value={p.props.children} />`: it keeps child components
+ * mounted while new chunks arrive. `p.renderNode(() => p.props.children)` does the same where a
+ * function call suits better.
  */
 export type ComponentRenderProps<P = Record<string, unknown>> = RenderProps<
   P extends $ZodType ? z.infer<P> : P
 >;
 
 interface RenderProps<P> {
+  /**
+   * The element's evaluated props. Reading `p.props.title` inside JSX tracks it, so the text
+   * updates in place as the answer streams.
+   *
+   * While the answer streams (the Renderer's `isStreaming`, read with `useIsStreaming()`) the
+   * props are partial whatever their type says: any prop may still be `undefined`, a string
+   * may be half-written and an array may be missing its last items. Components must draw what
+   * is there and not throw on what is not:
+   *
+   * ```tsx
+   * // Mid-stream `title` may be undefined or "Quarterly re", and `rows` undefined or short.
+   * component: (p) => <Table title={p.props.title ?? ""} rows={p.props.rows ?? []} />
+   * ```
+   */
   props: P;
-  renderNode: (value: unknown) => Element;
+  /**
+   * Draws a parsed value (element, text or array). Prefer
+   * `<RenderNode value={p.props.children} />` in JSX; as a function, pass an accessor,
+   * `p.renderNode(() => p.props.children)`: both follow streaming updates in place. A plain
+   * value, `p.renderNode(p.props.children)`, also works but re-creates its children whenever
+   * the value changes, which while streaming is every chunk.
+   */
+  renderNode: (value: Accessor<unknown> | unknown) => Element;
   /** The statement ID from the parsed program (e.g. "header"). Undefined for inline components. */
   statementId?: string;
 }
@@ -49,15 +69,21 @@ export type DefinedComponent<T extends $ZodObject = $ZodObject> = CoreDefinedCom
 
 type AnyAction = DefinedAction<any, string>;
 
-export type Library<A extends AnyAction = AnyAction> = CoreLibrary<ComponentRenderer<any>, A>;
+/**
+ * A component of any props type, as a library holds it. `never` rather than `any`: every
+ * `ComponentRenderer<P>` is assignable to it, and nothing can call it with unchecked props.
+ */
+type AnyComponentRenderer = ComponentRenderer<never>;
+
+export type Library<A extends AnyAction = AnyAction> = CoreLibrary<AnyComponentRenderer, A>;
 
 export type LibraryDefinition<A extends AnyAction = AnyAction> = CoreLibraryDefinition<
-  ComponentRenderer<any>,
+  AnyComponentRenderer,
   A
 >;
 
 export type LibraryExtension<A extends AnyAction = AnyAction> = CoreLibraryExtension<
-  ComponentRenderer<any>,
+  AnyComponentRenderer,
   A
 >;
 
@@ -100,5 +126,5 @@ export function defineComponent<T extends $ZodObject>(config: {
 export function createLibrary<A extends AnyAction = never>(
   input: LibraryDefinition<A>,
 ): Required<Library<A>> {
-  return coreCreateLibrary<ComponentRenderer<any>, A>(input);
+  return coreCreateLibrary<AnyComponentRenderer, A>(input);
 }

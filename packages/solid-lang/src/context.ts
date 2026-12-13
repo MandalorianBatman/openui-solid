@@ -26,8 +26,11 @@ export interface OpenUIContextValue {
   /** The active component library (schemas and renderers). */
   readonly library: Library;
 
-  /** Render any parsed value (element, array, string) into Solid elements. */
-  renderNode: (value: unknown) => Element;
+  /**
+   * Render a parsed value (element, array, string) into Solid elements. Pass an accessor to
+   * follow a value that changes; see `ComponentRenderProps.renderNode`.
+   */
+  renderNode: (value: Accessor<unknown> | unknown) => Element;
 
   /**
    * Run an action: an ActionPlan (`Action([...])` steps such as @Set, @Run, @ToAssistant,
@@ -45,10 +48,15 @@ export interface OpenUIContextValue {
   /** Reactive binding store for `$variables` and form data. */
   readonly store: Store;
 
-  /** Bumped on every store or query notification. Read it to follow both. */
+  /**
+   * Bumped on every store or query notification.
+   *
+   * @deprecated A reader of it re-runs on any change anywhere. Read `getFieldValue` (one field),
+   * `storeSnapshot` (any state) or `querySnapshot` (query results) instead.
+   */
   epoch: Accessor<number>;
 
-  /** The store's current snapshot (tracked). */
+  /** The store's current snapshot (tracked): changes whenever any state changes. */
   storeSnapshot: Accessor<Record<string, unknown>>;
 
   /** The query manager's current snapshot: results, loading and errors (tracked). */
@@ -57,8 +65,16 @@ export interface OpenUIContextValue {
   /** The evaluation context runtime expressions use. */
   readonly evaluationContext: EvaluationContext;
 
-  /** A field's value (tracked): top level for `$bindings`, under `formName` for form fields. */
-  getFieldValue: (formName: string | undefined, name: string) => any;
+  /**
+   * A field's value: top level for `$bindings`, under `formName` for form fields. Tracked per
+   * field: a reader re-runs when this field's value changes, nested values included, and when its
+   * stored `componentType` changes. A reader of a field in a form that has no entry yet also
+   * re-runs once when any field of that form is first written, which creates the form's entry.
+   *
+   * A tracked read walks the whole value to follow its nested changes, so its cost grows with the
+   * value's size (thousands of rows); an untracked read, such as an event handler's, walks nothing.
+   */
+  getFieldValue: (formName: string | undefined, name: string) => unknown;
 
   /** Set a form field's value; `shouldTriggerSaveCallback` persists it through onStateUpdate. */
   setFieldValue: (
@@ -114,7 +130,10 @@ export function useIsQueryLoading(): Accessor<boolean> {
   return useOpenUI().isQueryLoading;
 }
 
-/** The tracked field getter. */
+/**
+ * The tracked field getter (see `OpenUIContextValue.getFieldValue`). A tracked read walks the
+ * whole value, so its cost grows with the value's size; an untracked read walks nothing.
+ */
 export function useGetFieldValue(): OpenUIContextValue["getFieldValue"] {
   return useOpenUI().getFieldValue;
 }
@@ -159,7 +178,7 @@ export function useSetDefaultValue(options: {
   shouldTriggerSaveCallback?: boolean;
 }): void {
   const ctx = useOpenUI();
-  // The field value sits behind a memo so unrelated store or query writes do not re-run the effect.
+  // The field value sits behind a memo so the effect re-runs only when the value itself changes.
   const existingValue = createMemo(() =>
     ctx.getFieldValue(read(options.formName), read(options.name)),
   );

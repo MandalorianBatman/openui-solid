@@ -1,7 +1,7 @@
 // Layout components (Modal, ImageBlock, ImageGallery): focus and loading state survive the
 // store writes and prop updates that happen while a user interacts or an answer streams.
 import { flush } from "solid-js";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { onCleanup, renderAnswerNow, settle } from "./fixtures/render.js";
 
 const mount = (initial: string, isStreaming = false) => renderAnswerNow(initial, { isStreaming });
@@ -50,13 +50,20 @@ describe("Modal", () => {
 });
 
 describe("ImageBlock", () => {
+  afterEach(() => vi.useRealTimers());
+
   it("keeps showing a loaded image when its alt changes", async () => {
     const answer = 'root = ImageBlock("https://example.com/a.png", "A cat on a mat")';
     const cut = answer.indexOf(', "');
+    // While streaming, the image gets its src once the URL has been stable for 300 ms.
+    vi.useFakeTimers();
     const s = mount(answer.slice(0, cut), true);
+    await vi.advanceTimersByTimeAsync(300);
+    flush();
+    vi.useRealTimers();
     await settle();
     const img = s.container.querySelector<HTMLImageElement>(".oui-image-block__image");
-    expect(img).not.toBeNull();
+    expect(img?.getAttribute("src")).toBe("https://example.com/a.png");
     img!.dispatchEvent(new Event("load"));
     flush();
     expect(img!.classList.contains("oui-image-block__image--loaded")).toBe(true);

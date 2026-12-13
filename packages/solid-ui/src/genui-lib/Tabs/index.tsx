@@ -29,39 +29,29 @@ export const TabsRenderer = (p: TabsRenderProps) => {
     (p.props.items ?? []).filter((item) => item?.props?.value != null),
   );
 
-  // The tab the user picked, or the one the model is writing into while it streams.
-  const [picked, setPicked] = createSignal<string>();
-  const active = createMemo(() => picked() ?? items()[0]?.props.value);
-  let userHasInteracted = false;
-  let prevSizes: Record<string, number> | null = null;
+  // The tab the user picked wins over everything, as long as it still exists. Otherwise the tab
+  // shown is `following`: the one the model is writing while the answer streams, and the first tab
+  // once it is done, so a streamed answer ends up the same as the same answer rendered in one shot.
+  // The pick is an index, as a streamed `value` may still grow after the user clicks its tab.
+  const [picked, setPicked] = createSignal<number>();
+  const [following, setFollowing] = createSignal(0);
+  const active = createMemo(() => {
+    const index = picked();
+    return index !== undefined && index < items().length ? index : following();
+  });
 
-  // Follow the tab that grew since the last chunk, only while streaming. The first pass has no
-  // baseline (every tab "grew" from nothing), and after the stream a Query resolving inside
-  // another tab must not steal focus.
+  // Tabs are written in order, so the tab being written is the last one; it changes when a tab is
+  // added.
+  const count = createMemo(() => items().length);
+  let mounted = false;
   createEffect(
-    () => {
-      const sizes: Record<string, number> = {};
-      for (const item of items()) {
-        sizes[item.props.value] = JSON.stringify(item.props.content ?? []).length;
-      }
-      return { sizes, streaming: isStreaming() };
-    },
-    ({ sizes, streaming }) => {
-      const baseline = prevSizes;
-      prevSizes = sizes;
-      if (userHasInteracted || !baseline || !streaming) return;
-      let candidate: string | null = null;
-      for (const [value, size] of Object.entries(sizes)) {
-        if (size > (baseline[value] ?? 0)) candidate = value;
-      }
-      if (candidate) setPicked(candidate);
+    () => [count(), isStreaming()] as const,
+    ([tabs, streaming]) => {
+      // The first pass has no earlier chunk to compare with, so it stays on the first tab.
+      setFollowing(streaming && mounted ? Math.max(tabs - 1, 0) : 0);
+      mounted = true;
     },
   );
-
-  const select = (value: string) => {
-    userHasInteracted = true;
-    setPicked(value);
-  };
 
   const onKeyDown = (e: KeyboardEvent) => {
     const tabs = Array.from(
@@ -90,14 +80,11 @@ export const TabsRenderer = (p: TabsRenderProps) => {
                 type="button"
                 role="tab"
                 id={`${uid}-tab-${i}`}
-                aria-selected={active() === item().props.value ? "true" : "false"}
-                aria-controls={active() === item().props.value ? `${uid}-panel-${i}` : undefined}
-                tabindex={active() === item().props.value ? "0" : "-1"}
-                class={[
-                  "oui-tabs__trigger",
-                  { "oui-tabs__trigger--active": active() === item().props.value },
-                ]}
-                onClick={() => select(item().props.value)}
+                aria-selected={active() === i ? "true" : "false"}
+                aria-controls={active() === i ? `${uid}-panel-${i}` : undefined}
+                tabindex={active() === i ? "0" : "-1"}
+                class={["oui-tabs__trigger", { "oui-tabs__trigger--active": active() === i }]}
+                onClick={() => setPicked(i)}
               >
                 {item().props.trigger}
               </button>
@@ -106,7 +93,7 @@ export const TabsRenderer = (p: TabsRenderProps) => {
         </div>
         <For each={items()} keyed={false}>
           {(item, i) => (
-            <Show when={active() === item().props.value}>
+            <Show when={active() === i}>
               <div
                 class="oui-tabs__panel"
                 role="tabpanel"

@@ -1,18 +1,20 @@
 // Radar (spider) chart: one polygon per series, one spoke per category. A missing value (null,
 // or not streamed yet) leaves a gap at its spoke, as in OpenUI's React RadarChart: each run of
 // present axes gets an open line plus a fill wedge from the centre, and a lone axis gets a dot.
-import { createMemo, For } from "solid-js";
+import { createMemo, For, Show } from "solid-js";
 import { ChartFrame } from "./ChartFrame.js";
 import {
   categoryOf,
   chartColor,
+  chartLabel,
   circularRuns,
   niceTicks,
   polar,
   rowValue,
   seriesKeys,
   seriesLegend,
-  tooltipRows,
+  seriesTable,
+  seriesTips,
   truncate,
   type ChartRow,
   type Pt,
@@ -61,7 +63,7 @@ export function RadarSvg(props: { data: ChartRow[] }) {
       const runs = circularRuns(pts.map((p) => p !== null));
       if (!runs) {
         const d = path(pts as Pt[]) + "Z";
-        return { color, fill: d, line: d, dots: [] as Pt[] };
+        return { color, fill: d, line: d, dots: [] as Pt[], pts };
       }
       const pieces = runs.map((run) => run.map((i) => pts[i]!));
       const open = pieces.filter((r) => r.length > 1);
@@ -70,16 +72,26 @@ export function RadarSvg(props: { data: ChartRow[] }) {
         fill: open.map((r) => path([{ x: C, y: C }, ...r]) + "Z").join(""),
         line: open.map(path).join(""),
         dots: pieces.filter((r) => r.length === 1).map((r) => r[0]!),
+        pts,
       };
     }),
   );
 
   const legend = createMemo(() => seriesLegend(keys()));
+  const label = createMemo(() => chartLabel("radar chart", { series: keys() }));
+  const table = createMemo(() => seriesTable(props.data, keys()));
+  const tips = createMemo(() => seriesTips(props.data, keys()));
 
   return (
-    <ChartFrame class="oui-chart--radar" legend={legend()}>
+    <ChartFrame
+      class="oui-chart--radar"
+      label={label()}
+      table={table()}
+      tips={tips()}
+      legend={legend()}
+    >
       {(ctx) => (
-        <svg class="oui-chart__svg" viewBox={`0 0 ${S} ${S}`} role="img" aria-label="radar chart">
+        <svg class="oui-chart__svg" viewBox={`0 0 ${S} ${S}`} {...ctx.a11y}>
           <For each={axis().ticks.slice(1)} keyed={false}>
             {(t) => <path class="oui-chart__grid" d={ring(t())} fill="none" />}
           </For>
@@ -116,6 +128,30 @@ export function RadarSvg(props: { data: ChartRow[] }) {
               </>
             )}
           </For>
+          <Show when={ctx.hover() >= 0}>
+            <line
+              class="oui-chart__guide"
+              x1={C}
+              y1={C}
+              x2={tip(ctx.hover()).x}
+              y2={tip(ctx.hover()).y}
+            />
+            <For each={shapes()} keyed={false}>
+              {(s) => (
+                <Show when={s().pts[ctx.hover()]}>
+                  {(p) => (
+                    <circle
+                      class="oui-chart__dot oui-chart__dot--active"
+                      cx={p().x}
+                      cy={p().y}
+                      r="5"
+                      stroke={s().color}
+                    />
+                  )}
+                </Show>
+              )}
+            </For>
+          </Show>
           <For each={cats()} keyed={false}>
             {(c, i) => (
               <circle
@@ -123,8 +159,9 @@ export function RadarSvg(props: { data: ChartRow[] }) {
                 cx={tip(i).x}
                 cy={tip(i).y}
                 r="22"
-                onPointerMove={(e) => ctx.show(e, c(), tooltipRows(props.data[i]!, keys()))}
-                onPointerLeave={ctx.hide}
+                onPointerMove={(e) => ctx.point(e, i)}
+                onPointerDown={(e) => ctx.point(e, i)}
+                onPointerLeave={ctx.leave}
               />
             )}
           </For>

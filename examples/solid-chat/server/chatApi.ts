@@ -1,5 +1,5 @@
 // POST /api/chat streams the model's answer (OpenUI Lang) to the browser as plain text.
-// GET /api/info says which provider and model Live mode uses.
+// GET /api/info says which provider and model Live mode uses (none when there are no credentials).
 // POST /api/tools/<name> runs a search tool for the page's Query(...) calls (server/searchTools.ts).
 // Runs inside the Vite dev server, so credentials stay on the server.
 //
@@ -7,22 +7,50 @@
 //   MINIMAX_API_KEY set  -> MiniMax through its Anthropic-compatible API (default model MiniMax-M3:
 //                           first text in about 1s; MiniMax-M4 thinks first, about 50s)
 //   otherwise            -> Claude: ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN or an `ant auth login` profile
-// OPENUI_MODEL overrides the model for either.
+// OPENUI_MODEL overrides the model for either, and OPENUI_MAX_TOKENS its answer length.
+// OPENUI_MODELS (comma-separated, e.g. "MiniMax-M4,MiniMax-M3") lets the page pick one per request;
+// the first is the default.
 import Anthropic from "@anthropic-ai/sdk";
+import { loadConfig } from "@anthropic-ai/sdk/core/credentials";
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { fileURLToPath } from "node:url";
 import type { Connect, Plugin, ViteDevServer } from "vite";
 import { availableTools } from "./searchTools.ts";
+
+/** One piece of an answer: text for the page, or a progress note shown until the text starts. */
+export type AnswerPiece = { text: string } | { status: string };
+
+/** Everything needed to ask the model for one answer. */
+export interface AnswerRequest {
+  client: Anthropic;
+  model: string;
+  /** The answer-length cap: OPENUI_MAX_TOKENS, else the provider's default. */
+  maxTokens: number;
+  system: string;
+  messages: Anthropic.MessageParam[];
+  signal: AbortSignal;
+}
+
+/** What another edition of the demo changes on the server. Without options it is the plain chat. */
+export interface ChatOptions {
+  /** Appended to the system prompt that the component library generates. */
+  instructions?: string;
+  /**
+   * Replaces the one streamed model call, for answers that take several (a tool loop, for
+   * example). Such an answer can take minutes, so the response starts at once, its `{ status }`
+   * pieces show on the page until the text starts, and heartbeats keep the connection open.
+   */
+  answer?: (request: AnswerRequest) => AsyncIterable<AnswerPiece>;
+  /** Extra fields for GET /api/info. */
+  info?: Record<string, unknown>;
+}
 
 interface Provider {
   name: "Claude" | "MiniMax";
   model: string;
-  /** Streams the answer's text for the given conversation. */
-  stream(
-    client: Anthropic,
-    system: string,
-    messages: Anthropic.MessageParam[],
-    signal: AbortSignal,
-  ): AsyncIterable<string>;
+  maxTokens: number;
+  /** Streams the answer for one request. */
+  stream: (request: AnswerRequest) => AsyncIterable<AnswerPiece>;
   createClient(): Anthropic;
   missingCredentials: string;
 }
@@ -30,26 +58,42 @@ interface Provider {
 /** Yields the text deltas of a Messages stream (thinking and other blocks are skipped). */
 async function* textOf(
   events: AsyncIterable<Anthropic.MessageStreamEvent | Anthropic.Beta.BetaRawMessageStreamEvent>,
-): AsyncIterable<string> {
+): AsyncIterable<AnswerPiece> {
+  let stopReason: string | null = null;
   for await (const event of events) {
     if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
-      yield event.delta.text;
-    }
+      yield { text: event.delta.text };
+    } else if (event.type === "message_delta") stopReason = event.delta.stop_reason;
   }
+  assertComplete(stopReason);
 }
+
+/**
+ * Throws when a stream ended without finishing its answer: cut off by the answer-length cap, or
+ * ended before the model said why it stopped (a dropped connection). The page then marks the
+ * answer incomplete instead of showing it as done.
+ */
+export function assertComplete(stopReason: string | null) {
+  if (stopReason === "max_tokens") throw new Error("The answer reached its length limit.");
+  if (!stopReason) throw new Error("The model's stream ended before the answer was finished.");
+}
+
+/** The answer-length cap: OPENUI_MAX_TOKENS when set, else the provider's default. */
+const tokenLimit = (fallback: number) => Number(process.env.OPENUI_MAX_TOKENS) || fallback;
 
 const claude = (model: string): Provider => ({
   name: "Claude",
   model,
+  maxTokens: tokenLimit(64000),
   createClient: () => new Anthropic(),
   missingCredentials:
     "No model credentials: set MINIMAX_API_KEY or ANTHROPIC_API_KEY in examples/solid-chat/.env (or run `ant auth login`), then restart the dev server. Replay mode works without them.",
-  stream: (client, system, messages, signal) =>
+  stream: ({ client, maxTokens, system, messages, signal }) =>
     textOf(
       client.beta.messages.stream(
         {
           model,
-          max_tokens: 64000,
+          max_tokens: maxTokens,
           // The prompt is the same on every request: cache it.
           system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
           // Answers are UI programs, not hard reasoning: keep the first chunk fast.
@@ -67,6 +111,7 @@ const claude = (model: string): Provider => ({
 const minimax = (model: string, apiKey: string): Provider => ({
   name: "MiniMax",
   model,
+  maxTokens: tokenLimit(32000),
   // MiniMax speaks the Anthropic Messages protocol; its keys (including coding-plan sk-cp- keys)
   // authenticate as a Bearer token.
   createClient: () =>
@@ -77,12 +122,12 @@ const minimax = (model: string, apiKey: string): Provider => ({
     }),
   missingCredentials:
     "MiniMax rejected the key in MINIMAX_API_KEY: check examples/solid-chat/.env.",
-  stream: (client, system, messages, signal) =>
+  stream: ({ client, maxTokens, system, messages, signal }) =>
     textOf(
       client.messages.stream(
         {
           model,
-          max_tokens: 32000,
+          max_tokens: maxTokens,
           system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
           messages,
         },
@@ -91,14 +136,42 @@ const minimax = (model: string, apiKey: string): Provider => ({
     ),
 });
 
+/** The models the page may pick from: OPENUI_MODELS, else just the configured one. */
+function allowedModels(): string[] {
+  const listed = (process.env.OPENUI_MODELS ?? "")
+    .split(",")
+    .map((m) => m.trim())
+    .filter(Boolean);
+  return listed.length ? listed : [currentProvider().model];
+}
+
 /** Read at request time: Vite loads .env after this module is imported. */
-function currentProvider(): Provider {
-  const model = process.env.OPENUI_MODEL?.trim();
+function currentProvider(requested?: string): Provider {
+  const model =
+    requested ||
+    process.env.OPENUI_MODEL?.trim() ||
+    process.env.OPENUI_MODELS?.split(",")[0]?.trim();
   const minimaxKey = process.env.MINIMAX_API_KEY?.trim();
   return minimaxKey
     ? minimax(model || "MiniMax-M3", minimaxKey)
     : claude(model || "claude-opus-5-5");
 }
+
+/** Whether Claude can authenticate: a key or token in the environment, or an `ant auth login` profile. */
+async function hasClaudeCredentials(): Promise<boolean> {
+  if (process.env.ANTHROPIC_API_KEY?.trim() || process.env.ANTHROPIC_AUTH_TOKEN?.trim())
+    return true;
+  return loadConfig().then(
+    (config) => config !== null,
+    () => false,
+  );
+}
+
+/**
+ * Emitted on the response when a request ends without an answer after its headers were sent (so
+ * its status is 200): a server that counts uses (rate limits) can give this one back.
+ */
+export const UNANSWERED = "openui:unanswered";
 
 class BodyTooLarge extends Error {}
 
@@ -153,14 +226,26 @@ const fail = (res: ServerResponse, status: number, message: string) =>
   sendJson(res, status, { error: message });
 
 /** The chat handler, given the system prompt (generated from the component library). */
-function chatHandler(getSystemPrompt: () => Promise<string>): Connect.NextHandleFunction {
+export function chatHandler(
+  getSystemPrompt: () => Promise<string>,
+  options: ChatOptions = {},
+): Connect.NextHandleFunction {
   // One client per provider configuration, created on first use.
   const clients = new Map<string, Anthropic>();
 
   return async (req, res, next) => {
     if (req.url === "/api/info") {
       const { name, model } = currentProvider();
-      return sendJson(res, 200, { provider: name, model });
+      // Without credentials no provider can answer: name none, so the page keeps Live mode off.
+      if (name === "Claude" && !(await hasClaudeCredentials())) {
+        return sendJson(res, 200, { ...options.info, provider: null });
+      }
+      return sendJson(res, 200, {
+        ...options.info,
+        provider: name,
+        model,
+        models: allowedModels(),
+      });
     }
     const tool = req.url?.match(/^\/api\/tools\/([a-z_]+)$/)?.[1];
     if (tool) {
@@ -194,8 +279,15 @@ function chatHandler(getSystemPrompt: () => Promise<string>): Connect.NextHandle
     if (!isSameOriginJson(req)) return fail(res, 403, "Send JSON from this page.");
 
     let messages: Anthropic.MessageParam[];
+    let requestedModel: string | undefined;
     try {
-      const body = (await readJson(req, 1024 * 1024)) as { messages?: unknown };
+      const body = (await readJson(req, 1024 * 1024)) as { messages?: unknown; model?: unknown };
+      if (body.model !== undefined) {
+        if (typeof body.model !== "string" || !allowedModels().includes(body.model)) {
+          return fail(res, 400, `Pick one of these models: ${allowedModels().join(", ")}.`);
+        }
+        requestedModel = body.model;
+      }
       if (!isMessages(body.messages) || body.messages.at(-1)?.role !== "user") {
         return fail(
           res,
@@ -210,39 +302,66 @@ function chatHandler(getSystemPrompt: () => Promise<string>): Connect.NextHandle
         : fail(res, 400, "Invalid JSON.");
     }
 
-    const provider = currentProvider();
+    const provider = currentProvider(requestedModel);
     const abort = new AbortController();
     res.on("close", () => abort.abort());
+
+    // Once the headers are sent, progress and errors travel in-band as control lines: a record
+    // separator (U+001E), JSON, newline. src/stream.ts reads them.
+    const start = () => {
+      if (res.headersSent) return;
+      res.statusCode = 200;
+      res.setHeader("content-type", "text/plain; charset=utf-8");
+      res.setHeader("cache-control", "no-cache");
+      res.setHeader("x-model", `${provider.name} ${provider.model}`);
+      res.flushHeaders();
+    };
+    const send = (value: object) => res.write(`\u001e${JSON.stringify(value)}\n`);
+    let wroteText = false;
+    let heartbeat: ReturnType<typeof setInterval> | undefined;
+    // A replacement answer can take minutes: start now and keep the connection busy, so no proxy
+    // gives up.
+    if (options.answer) {
+      start();
+      send({ status: `${provider.model} is thinking` });
+      heartbeat = setInterval(() => send({}), 15_000);
+    }
 
     try {
       const key = `${provider.name}:${process.env.MINIMAX_BASE_URL ?? ""}`;
       let client = clients.get(key);
       if (!client) clients.set(key, (client = provider.createClient()));
 
-      let started = false;
-      for await (const text of provider.stream(
+      const system = (await getSystemPrompt()) + (options.instructions ?? "");
+      const answer = options.answer ?? provider.stream;
+      const pieces = answer({
         client,
-        await getSystemPrompt(),
+        model: provider.model,
+        maxTokens: provider.maxTokens,
+        system,
         messages,
-        abort.signal,
-      )) {
-        if (!started) {
-          started = true;
-          res.statusCode = 200;
-          res.setHeader("content-type", "text/plain; charset=utf-8");
-          res.setHeader("cache-control", "no-cache");
-          res.setHeader("x-model", `${provider.name} ${provider.model}`);
+        signal: abort.signal,
+      });
+      for await (const piece of pieces) {
+        if ("status" in piece) {
+          if (!wroteText) send({ status: piece.status });
+          continue;
         }
-        res.write(text);
+        start();
+        if (!wroteText) clearInterval(heartbeat);
+        wroteText = true;
+        res.write(piece.text.replaceAll("\u001e", ""));
       }
-      if (!started)
-        return fail(
-          res,
-          502,
-          `${provider.name} returned no text (it may have declined the request).`,
-        );
+      clearInterval(heartbeat);
+      if (!wroteText) {
+        const message = `${provider.name} returned no text (it may have declined the request).`;
+        if (!res.headersSent) return fail(res, 502, message);
+        res.emit(UNANSWERED);
+        send({ error: message });
+      }
       res.end();
     } catch (error) {
+      clearInterval(heartbeat);
       if (abort.signal.aborted) return;
       // Rejected credentials come back from the API. Missing Claude credentials fail in the client
       // before any request is sent (an SDK error that is not an API error); MiniMax always has its key.
@@ -260,27 +379,35 @@ function chatHandler(getSystemPrompt: () => Promise<string>): Connect.NextHandle
             : error instanceof Error
               ? error.message
               : String(error);
-      if (res.headersSent) res.end("\n");
-      else fail(res, noCredentials ? 401 : 502, message);
+      if (res.headersSent) {
+        // The status is already 200: the error travels as a control line, so the page shows the
+        // answer as failed or incomplete, and a server that counts uses learns when nothing was
+        // answered.
+        if (!wroteText) res.emit(UNANSWERED);
+        send({ error: message });
+        res.end();
+      } else fail(res, noCredentials ? 401 : 502, message);
     }
   };
 }
 
 /** Vite plugin: serves /api/chat, /api/info and /api/tools/* from the dev server. */
-export function chatApi(): Plugin {
+export function chatApi(options: ChatOptions = {}): Plugin {
   let server: ViteDevServer | undefined;
   let prompt: Promise<string> | undefined;
-  // The prompt comes from the same library the page renders with, loaded through Vite.
+  // The prompt comes from the same library the page renders with, loaded through Vite. Found from
+  // this file, so the plugin also works in another project's dev server.
+  const promptModule = fileURLToPath(new URL("../src/prompt.ts", import.meta.url));
   const systemPrompt = () =>
     (prompt ??= server!
-      .ssrLoadModule("/src/prompt.ts")
+      .ssrLoadModule(promptModule)
       .then((m) => (m as { systemPrompt: string }).systemPrompt));
 
   return {
     name: "openui-chat-api",
     configureServer(s) {
       server = s;
-      s.middlewares.use(chatHandler(systemPrompt));
+      s.middlewares.use(chatHandler(systemPrompt, options));
     },
   };
 }

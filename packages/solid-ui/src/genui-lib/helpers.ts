@@ -55,7 +55,7 @@ export function buildChartData(
       const cat = s.props["category"];
       const vals = s.props["values"];
       if (typeof cat === "string" && Array.isArray(vals) && i < vals.length) {
-        point[cat] = vals[i]!;
+        point[cat] = toChartNumber(vals[i]);
       }
     });
     return point;

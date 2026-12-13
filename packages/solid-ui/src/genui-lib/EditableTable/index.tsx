@@ -41,11 +41,11 @@ export const EditableTable = defineComponent({
     const tableName = () => p.props.name ?? "";
 
     // The saved field value, else the streamed data. Streamed rows can be half-built ({ id } with no
-    // values yet), so they are normalised here. getFieldValue re-runs on every store change anywhere
-    // in the answer, so the memo compares by content: only a real change of the source resets rows.
+    // values yet), so they are normalised here. Each streamed chunk (and each save) yields a fresh
+    // array, so the memo compares by content: only a real change of the source resets rows.
     const source = createMemo(
       () => normalizeRows(getFieldValue(tableName(), tableName()) ?? p.props.data),
-      { equals: (a, b) => JSON.stringify(a) === JSON.stringify(b) },
+      { equals: sameRows },
     );
     // Rows follow the source and reset whenever it changes; edits overwrite them locally until saved.
     const [rows, setRows] = createSignal<EditableTableData>(() => source());
@@ -64,10 +64,14 @@ export const EditableTable = defineComponent({
       const base = baseline();
       if (!base) return 0;
       const byId = new Map(rows().map((r) => [r.id, r]));
-      let count = 0;
+      // A row that was added or removed since the baseline counts as one change.
+      let count = rows().filter((r) => !base.some((b) => b.id === r.id)).length;
       for (const b of base) {
         const row = byId.get(b.id);
-        if (!row) continue;
+        if (!row) {
+          count++;
+          continue;
+        }
         // Number cells hold the typed text until saved, so "5" and 5 are the same cell.
         for (let i = 0; i < columns().length; i++) {
           if (String(row.values[i] ?? "") !== String(b.values[i] ?? "")) count++;
@@ -113,7 +117,10 @@ export const EditableTable = defineComponent({
               <tr>
                 <For each={columns()} keyed={false}>
                   {(col) => (
-                    <th style={col().width ? { "min-width": `${col().width}px` } : undefined}>
+                    <th
+                      scope="col"
+                      style={col().width ? { "min-width": `${col().width}px` } : undefined}
+                    >
                       {col().header}
                     </th>
                   )}
@@ -215,6 +222,21 @@ export const EditableTable = defineComponent({
     );
   },
 });
+
+/** Content equality for normalised rows; cheaper than serialising them on every chunk. */
+function sameRows(a: EditableTableData, b: EditableTableData): boolean {
+  return (
+    a.length === b.length &&
+    a.every((row, i) => {
+      const other = b[i]!;
+      return (
+        row.id === other.id &&
+        row.values.length === other.values.length &&
+        row.values.every((v, j) => v === other.values[j])
+      );
+    })
+  );
+}
 
 /** Rows as the component can draw them: streamed rows may still lack an id or their values. */
 function normalizeRows(data: unknown): EditableTableData {

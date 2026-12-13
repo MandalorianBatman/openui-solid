@@ -1,8 +1,9 @@
 import { defineComponent } from "openui-solid";
-import { createMemo, Show } from "solid-js";
+import { createMemo } from "solid-js";
 import { z } from "zod/v4";
 import { RadialSvg } from "../../components/Charts/RadialSvg.js";
 import { sliceChartData } from "../helpers.js";
+import { ChartGate } from "./ChartGate.js";
 
 export const RadialChartSchema = z.object({
   labels: z.array(z.string()),
@@ -16,9 +17,9 @@ export const RadialChart = defineComponent({
   component: (p) => {
     const data = createMemo(() => sliceChartData(p.props.labels, p.props.values));
     return (
-      <Show when={data().length > 0}>
+      <ChartGate ready={data().length > 0}>
         <RadialSvg data={data()} />
-      </Show>
+      </ChartGate>
     );
   },
 });

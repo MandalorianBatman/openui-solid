@@ -85,6 +85,71 @@ export function tooltipRows(
   });
 }
 
+/** One tooltip per row of a series chart: the category as title, each series' value as a row. */
+export function seriesTips(rows: readonly ChartRow[], keys: string[]) {
+  return rows.map((row) => ({ title: categoryOf(row), rows: tooltipRows(row, keys) }));
+}
+
+/** A chart's data as a table: column headings and the formatted cells of each row. */
+export type ChartTable = { columns: string[]; rows: string[][] };
+
+/** The table of a series chart: one row per category, one column per series (blank where missing). */
+export function seriesTable(
+  rows: readonly ChartRow[],
+  keys: readonly string[],
+  categoryHeading = "Category",
+): ChartTable {
+  return {
+    columns: [categoryHeading, ...keys],
+    rows: rows.map((row) => [
+      categoryOf(row),
+      ...keys.map((k) => {
+        const v = rowValue(row, k);
+        return v === null ? "" : formatValue(v);
+      }),
+    ]),
+  };
+}
+
+/** The table of a slice chart: a label and a value per slice. */
+export function sliceTable(rows: readonly { label: string; value: number }[]): ChartTable {
+  return {
+    columns: ["Category", "Value"],
+    rows: rows.map((r) => [r.label, formatValue(r.value)]),
+  };
+}
+
+/** Names listed in a chart's accessible name are cut to this many. */
+const LABEL_NAMES = 6;
+
+/**
+ * A chart's accessible name: its kind plus whichever of the axis titles and the series (or slice)
+ * names it has, e.g. "bar chart. x axis: Month. y axis: Sales. series: A, B".
+ */
+export function chartLabel(
+  kind: string,
+  details: {
+    xLabel?: string;
+    yLabel?: string;
+    series?: readonly string[];
+    slices?: readonly string[];
+  } = {},
+): string {
+  const names = (list: readonly string[] | undefined, noun: string) => {
+    if (!list?.length) return [];
+    const more = list.length - LABEL_NAMES;
+    const shown = list.slice(0, LABEL_NAMES).join(", ");
+    return [`${noun}: ${more > 0 ? `${shown} and ${more} more` : shown}`];
+  };
+  return [
+    kind,
+    ...(details.xLabel ? [`x axis: ${details.xLabel}`] : []),
+    ...(details.yLabel ? [`y axis: ${details.yLabel}`] : []),
+    ...names(details.series, "series"),
+    ...names(details.slices, "slices"),
+  ].join(". ");
+}
+
 /**
  * The value range a bar chart's axis must cover, always including 0. Stacked, each row counts
  * as the sum of its positive values and the sum of its negative ones.

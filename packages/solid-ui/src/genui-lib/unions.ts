@@ -32,6 +32,10 @@ import { Form } from "./Form/index.js";
 
 import { Steps } from "./Steps/index.js";
 
+import { FollowUpBlock } from "./FollowUpBlock/index.js";
+import { ListBlock } from "./ListBlock/index.js";
+import { SectionBlock } from "./SectionBlock/index.js";
+
 import { CompositeCardBlock } from "./CompositeCardBlock/index.js";
 import { ContextCardBlock } from "./ContextCardBlock/index.js";
 import { EditableTable } from "./EditableTable/index.js";
@@ -75,4 +79,17 @@ export const ContentChildUnion = z.union([
   ContextCardBlock.ref,
   CompositeCardBlock.ref,
   VisualCardBlock.ref,
+]);
+
+// Chat-specific content union — no Stack, adds ListBlock / FollowUpBlock / SectionBlock
+// (conversational features with no place in the base library). Everything else
+// (InlineHeader, EntityList, EditableTable, card blocks) lives in the base
+// ContentChildUnion above and is inherited here via the spread.
+// Note: Tabs and Carousel are NOT included here to avoid circular deps (Tabs/schema.ts imports ContentChildUnion).
+// ChatCardChildUnion (which adds Tabs + Carousel) is defined in openuiChatLibrary.tsx.
+export const ChatContentChildUnion = z.union([
+  ...ContentChildUnion.options,
+  ListBlock.ref,
+  FollowUpBlock.ref,
+  SectionBlock.ref,
 ]);

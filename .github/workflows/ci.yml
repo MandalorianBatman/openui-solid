@@ -9,12 +9,16 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # The two LTS lines that root `engines` allows (jsdom 31 sets the floor: 22.22.2, 24.15.0).
+        node-version: [22, 24]
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: ${{ matrix.node-version }}
           cache: pnpm
           cache-dependency-path: "pnpm-lock.yaml"
 
@@ -27,5 +31,13 @@ jobs:
       - name: Run Packages CI
         run: pnpm --filter "./packages/**" --workspace-concurrency=1 run ci
 
+      - name: Conformance report is up to date
+        run: |
+          pnpm conformance
+          git diff --exit-code spec/conformance-report.json
+
       - name: Run Example CI and Build
-        run: pnpm --filter solid-chat-example run ci && pnpm --filter solid-chat-example build
+        run: |
+          pnpm --filter solid-chat-example run ci && pnpm --filter solid-chat-example build
+          pnpm --filter solid-tutor-example run ci
+          pnpm --filter solid-tutor-example build && pnpm --filter solid-tutor-example build:server

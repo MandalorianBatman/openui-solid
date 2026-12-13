@@ -18,3 +18,8 @@ Thumbs.db
 
 # The demo video lives on YouTube (linked from README.md), not in git.
 /openui-solid-demo.mp4
+
+# The public demo: its server bundle (pnpm build:server) and the host's secrets
+dist-server/
+examples/solid-tutor/deploy/*.env
+examples/solid-tutor/deploy/cloudflared/

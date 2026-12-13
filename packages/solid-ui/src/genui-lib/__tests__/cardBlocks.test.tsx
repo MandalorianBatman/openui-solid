@@ -244,3 +244,50 @@ describe("clickable card blocks", () => {
     expect(actions).toHaveLength(1);
   });
 });
+
+describe("cards with a background picture", () => {
+  const IMAGE_CARDS = {
+    ContextCardBlock: {
+      card: ".oui-context-card",
+      block: 'ContextCardBlock([c1], "grid", true',
+      item: 'ContextCardItem("art", "Art", "Museums", "gray", "https://example.org/art.jpg", "The Louvre at dusk")',
+    },
+    VisualCardBlock: {
+      card: ".oui-visual-card",
+      block: 'VisualCardBlock([c1], "grid", true',
+      item: 'VisualCardItem(BoldText("text", "Louvre"), "louvre", "https://example.org/louvre.jpg", Tag("Museum", null, "sm", "info"), "The Louvre at dusk")',
+    },
+  } as const;
+  const NAMES = Object.keys(IMAGE_CARDS) as (keyof typeof IMAGE_CARDS)[];
+
+  const program = (name: (typeof NAMES)[number], action = "") =>
+    `root = Stack([${IMAGE_CARDS[name].block}${action})])\nc1 = ${IMAGE_CARDS[name].item}`;
+
+  it.each(NAMES)(
+    "%s: a static card keeps its text readable and exposes the picture description",
+    async (name) => {
+      const { container } = await mount(program(name));
+      const el = container.querySelector(IMAGE_CARDS[name].card)!;
+      // role="img" on the card itself would hide everything inside it from assistive tech.
+      expect(el.getAttribute("role")).toBeNull();
+      expect(el.hasAttribute("aria-label")).toBe(false);
+      expect(el.textContent).toContain(name === "ContextCardBlock" ? "Museums" : "Louvre");
+      const picture = el.querySelector('[role="img"]')!;
+      expect(picture.getAttribute("aria-label")).toBe("The Louvre at dusk");
+      expect(picture.textContent).toBe("");
+    },
+  );
+
+  it.each(NAMES)("%s: a card without a picture description has no image node", async (name) => {
+    const { container } = await mount(program(name).replace(', "The Louvre at dusk"', ""));
+    expect(container.querySelector(`${IMAGE_CARDS[name].card} [role="img"]`)).toBeNull();
+  });
+
+  it.each(NAMES)("%s: a clickable card stays a button and keeps the description", async (name) => {
+    const { container } = await mount(program(name, `, ${ACTION}`));
+    const el = container.querySelector(IMAGE_CARDS[name].card)!;
+    expect(el.getAttribute("role")).toBe("button");
+    expect(el.hasAttribute("aria-label")).toBe(false);
+    expect(el.querySelector('[role="img"]')!.getAttribute("aria-label")).toBe("The Louvre at dusk");
+  });
+});

@@ -1,0 +1,227 @@
+/* ─── Chat: card, follow-ups, sections, sources ─── */
+
+.oui-chat-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--openui-space-m);
+}
+
+/* Follow-ups */
+
+.oui-follow-up {
+  display: flex;
+  flex-direction: column;
+}
+
+.oui-follow-up__header {
+  margin-bottom: var(--openui-space-m);
+  padding: var(--openui-space-s) 0;
+  border-bottom: 1px solid var(--openui-border);
+  color: var(--openui-text-muted);
+}
+
+.oui-follow-up__item {
+  display: block;
+  width: 100%;
+  padding: var(--openui-space-s) 0;
+  border: 0;
+  border-bottom: 1px solid var(--openui-border);
+  background: none;
+  color: var(--openui-text);
+  font: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.oui-follow-up__item:last-child {
+  border-bottom: 0;
+}
+
+.oui-follow-up__item:hover:not(:disabled) {
+  background: var(--openui-surface-hover);
+}
+
+.oui-follow-up__item:focus-visible {
+  outline: none;
+  box-shadow: var(--openui-focus);
+}
+
+.oui-follow-up__item:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* Sections */
+
+.oui-section-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--openui-space-m);
+  width: 100%;
+}
+
+.oui-section {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--openui-border);
+}
+
+.oui-section__heading,
+.oui-section__title {
+  margin: 0;
+  font: inherit;
+  font-weight: 600;
+}
+
+.oui-section__title {
+  padding: var(--openui-space-m) 0 var(--openui-space-xs);
+}
+
+.oui-section__trigger {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: var(--openui-space-s);
+  padding: var(--openui-space-m) 0 var(--openui-space-xs);
+  border: 0;
+  background: none;
+  color: var(--openui-text);
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+
+.oui-section__trigger:focus-visible {
+  outline: none;
+  box-shadow: var(--openui-focus);
+  border-radius: var(--openui-radius-s);
+}
+
+.oui-section__chevron {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-inline: 3px;
+  border-right: 2px solid var(--openui-text-muted);
+  border-bottom: 2px solid var(--openui-text-muted);
+  transform: rotate(-45deg);
+  transition: transform 0.2s;
+}
+
+.oui-section--open .oui-section__chevron {
+  transform: rotate(45deg);
+}
+
+.oui-section__content-wrapper {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.2s ease;
+}
+
+.oui-section--open .oui-section__content-wrapper {
+  grid-template-rows: 1fr;
+}
+
+.oui-section__content-wrapper > .oui-section__content {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.oui-section__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--openui-space-m);
+}
+
+/* An open section clips only at a margin, so the focus rings of controls at its edge stay visible. */
+.oui-section--open .oui-section__content-wrapper > .oui-section__content {
+  overflow: clip;
+  overflow-clip-margin: var(--openui-space-xs);
+  padding: var(--openui-space-s) 0 var(--openui-space-xs) var(--openui-space-xl);
+}
+
+/* Sources */
+
+.oui-sources {
+  display: flex;
+  flex-direction: column;
+  gap: var(--openui-space-s);
+}
+
+.oui-sources__header {
+  color: var(--openui-text-muted);
+  font-size: 0.875em;
+  font-weight: 600;
+}
+
+.oui-sources__list {
+  display: flex;
+  gap: var(--openui-space-s);
+  margin: 0;
+  padding: 0 0 var(--openui-space-xs);
+  list-style: none;
+  overflow-x: auto;
+}
+
+.oui-sources__item {
+  flex: none;
+  width: 180px;
+}
+
+.oui-sources__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--openui-space-xs);
+  height: 100%;
+  box-sizing: border-box;
+  padding: var(--openui-space-s);
+  border: 1px solid var(--openui-border);
+  border-radius: var(--openui-radius-l);
+  color: inherit;
+  font-size: 0.875em;
+  text-decoration: none;
+}
+
+.oui-sources__card--link:hover {
+  border-color: var(--openui-border-strong);
+  background: var(--openui-surface-hover);
+}
+
+.oui-sources__card--link:focus-visible {
+  outline: none;
+  box-shadow: var(--openui-focus);
+}
+
+.oui-sources__number {
+  align-self: flex-start;
+  min-width: 1.5em;
+  padding-inline: var(--openui-space-xs);
+  border-radius: var(--openui-radius-s);
+  background: var(--openui-accent-soft);
+  color: var(--openui-accent);
+  font-weight: 600;
+  text-align: center;
+}
+
+.oui-sources__name {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.oui-sources__title {
+  overflow: hidden;
+  color: var(--openui-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oui-section__content-wrapper,
+  .oui-section__chevron {
+    transition: none;
+  }
+}

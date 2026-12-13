@@ -1,0 +1,37 @@
+# The public demo behind a Cloudflare Tunnel: nothing listens on a public port.
+#   app.env     MINIMAX_API_KEY, OPENUI_MODELS, the tutor settings and limits (see README.md)
+#   austere-axi/  the clone the tutor reads (git clone https://github.com/MandalorianBatman/austere-axi)
+#   tunnel.env  TUNNEL_TOKEN, written by tunnel-setup.sh
+# The tunnel sends every request for its hostname to http://localhost:8787.
+services:
+  app:
+    build: .
+    image: openui-solid-demo
+    restart: unless-stopped
+    env_file: app.env
+    environment:
+      OPENUI_TUTOR_REPO: /repo
+    volumes:
+      - ./austere-axi:/repo:ro
+    ports:
+      - "127.0.0.1:8787:8787"
+    mem_limit: 256m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      options: { max-size: "5m", max-file: "3" }
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate --url http://localhost:8787 run
+    env_file: tunnel.env
+    network_mode: host
+    mem_limit: 128m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on: [app]
+    logging:
+      options: { max-size: "5m", max-file: "3" }

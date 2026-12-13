@@ -1,0 +1,586 @@
+{
+  "langCore": "1.3.0",
+  "fixtures": "spec/fixtures/1.0",
+  "totals": {
+    "programCases": {
+      "passed": 59,
+      "total": 59
+    },
+    "interactionChecks": {
+      "passed": 12,
+      "total": 12
+    }
+  },
+  "specTests": {
+    "total": 71,
+    "passed": 71,
+    "knownDeviations": 5
+  },
+  "areas": {
+    "actions": {
+      "programCases": {
+        "passed": 10,
+        "total": 10
+      },
+      "interactionChecks": {
+        "passed": 9,
+        "total": 9
+      }
+    },
+    "editing": {
+      "programCases": {
+        "passed": 5,
+        "total": 5
+      },
+      "interactionChecks": {
+        "passed": 0,
+        "total": 0
+      }
+    },
+    "entry": {
+      "programCases": {
+        "passed": 7,
+        "total": 7
+      },
+      "interactionChecks": {
+        "passed": 0,
+        "total": 0
+      }
+    },
+    "errors": {
+      "programCases": {
+        "passed": 12,
+        "total": 12
+      },
+      "interactionChecks": {
+        "passed": 0,
+        "total": 0
+      }
+    },
+    "evaluation": {
+      "programCases": {
+        "passed": 9,
+        "total": 9
+      },
+      "interactionChecks": {
+        "passed": 0,
+        "total": 0
+      }
+    },
+    "grammar": {
+      "programCases": {
+        "passed": 7,
+        "total": 7
+      },
+      "interactionChecks": {
+        "passed": 0,
+        "total": 0
+      }
+    },
+    "state": {
+      "programCases": {
+        "passed": 5,
+        "total": 5
+      },
+      "interactionChecks": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    "streaming": {
+      "programCases": {
+        "passed": 4,
+        "total": 4
+      },
+      "interactionChecks": {
+        "passed": 0,
+        "total": 0
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "actions/001-several-actions",
+      "area": "actions",
+      "modes": {
+        "interactions": "passed",
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "actions/002-one-action",
+      "area": "actions",
+      "modes": {
+        "interactions": "passed",
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "actions/003-event-context-any-value",
+      "area": "actions",
+      "modes": {
+        "interactions": "passed",
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "actions/004-event-form-state-per-action",
+      "area": "actions",
+      "modes": {
+        "interactions": "passed",
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "actions/006-query-rerun-on-state",
+      "area": "actions",
+      "modes": {
+        "interactions": "passed",
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "actions/007-mutation-run",
+      "area": "actions",
+      "modes": {
+        "interactions": "passed",
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "actions/008-tool-not-found-stops-plan",
+      "area": "actions",
+      "modes": {
+        "interactions": "passed",
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "actions/009-custom-action",
+      "area": "actions",
+      "modes": {
+        "interactions": "passed",
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "actions/010-one-action-by-reference",
+      "area": "actions",
+      "modes": {
+        "interactions": "passed",
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "actions/011-action-list-is-data",
+      "area": "actions",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "editing/001-replace-and-add",
+      "area": "editing",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "editing/002-delete-and-gc",
+      "area": "editing",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "editing/003-state-delete",
+      "area": "editing",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "editing/005-fenced-patch",
+      "area": "editing",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "editing/006-no-root-statement-no-gc",
+      "area": "editing",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "entry/001-root-statement",
+      "area": "entry",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "entry/002-first-calls-root-component",
+      "area": "entry",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "entry/003-root-component-later",
+      "area": "entry",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "entry/004-root-not-a-component",
+      "area": "entry",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "entry/005-first-is-state-declaration",
+      "area": "entry",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "entry/006-ternary-root-multiline",
+      "area": "entry",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "entry/007-no-root-component-call",
+      "area": "entry",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "errors/001-unknown-component-dropped",
+      "area": "errors",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "errors/002-unknown-function-null",
+      "area": "errors",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "errors/003-no-root-unresolved-root",
+      "area": "errors",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "errors/005-shape-missing-required-metric",
+      "area": "errors",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "errors/006-null-required-dropped",
+      "area": "errors",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "errors/007-type-mismatch-enum",
+      "area": "errors",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "errors/008-type-mismatch-bare-list",
+      "area": "errors",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "errors/009-excess-args-dropped",
+      "area": "errors",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "errors/010-inline-reserved-array",
+      "area": "errors",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "errors/012-validate-array-elements",
+      "area": "errors",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "errors/013-validate-component-slot-data",
+      "area": "errors",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "errors/014-function-literal-args",
+      "area": "errors",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "evaluation/001-kind-classify",
+      "area": "evaluation",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "evaluation/003-ref-cycle",
+      "area": "evaluation",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "evaluation/004-duplicate-later-wins",
+      "area": "evaluation",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "evaluation/005-op-coerce-values",
+      "area": "evaluation",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "evaluation/006-member-pluck-and-null",
+      "area": "evaluation",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "evaluation/008-builtin-sort-locale",
+      "area": "evaluation",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "evaluation/010-function-registered",
+      "area": "evaluation",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "evaluation/011-function-null-required-arg",
+      "area": "evaluation",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "evaluation/012-kind-query-dollar-name",
+      "area": "evaluation",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "grammar/003-fence-multiple-joined",
+      "area": "grammar",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "grammar/004-comment-strip",
+      "area": "grammar",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "grammar/005-lex-escapes",
+      "area": "grammar",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "grammar/006-lex-minus-and-skip",
+      "area": "grammar",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "grammar/008-expr-precedence-and-keys",
+      "area": "grammar",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "grammar/009-member-digits-field",
+      "area": "grammar",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "grammar/010-roundtrip-tree",
+      "area": "grammar",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "state/001-store-auto-declare",
+      "area": "state",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "state/002-binding-two-way",
+      "area": "state",
+      "modes": {
+        "interactions": "passed",
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "state/003-form-scope",
+      "area": "state",
+      "modes": {
+        "interactions": "passed",
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "state/004-form-page-level",
+      "area": "state",
+      "modes": {
+        "interactions": "passed",
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "state/005-validation-rules",
+      "area": "state",
+      "modes": {
+        "one-shot": "passed"
+      }
+    },
+    {
+      "id": "streaming/001-worked-example",
+      "area": "streaming",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "streaming/003-multiline-ternary-across-chunks",
+      "area": "streaming",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "streaming/005-fence-arrives-late",
+      "area": "streaming",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    },
+    {
+      "id": "streaming/006-truncated-string-escape",
+      "area": "streaming",
+      "modes": {
+        "one-shot": "passed",
+        "streamed": "passed"
+      }
+    }
+  ]
+}

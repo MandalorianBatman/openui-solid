@@ -1,8 +1,9 @@
 import { defineComponent } from "openui-solid";
-import { createMemo, Show } from "solid-js";
+import { createMemo } from "solid-js";
 import { z } from "zod/v4";
 import { RadarSvg } from "../../components/Charts/RadarSvg.js";
 import { seriesChartData } from "../helpers.js";
+import { ChartGate } from "./ChartGate.js";
 import { SeriesSchema } from "./Series.js";
 
 export const RadarChartSchema = z.object({
@@ -17,9 +18,9 @@ export const RadarChart = defineComponent({
   component: (p) => {
     const data = createMemo(() => seriesChartData(p.props));
     return (
-      <Show when={data().length > 0}>
+      <ChartGate ready={data().length > 0}>
         <RadarSvg data={data()} />
-      </Show>
+      </ChartGate>
     );
   },
 });

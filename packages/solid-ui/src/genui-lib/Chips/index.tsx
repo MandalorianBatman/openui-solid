@@ -19,6 +19,7 @@ export const Chips = defineComponent({
 
     return (
       <div
+        id={aria.id}
         class="oui-chips"
         role="group"
         aria-labelledby={aria.labelledBy}

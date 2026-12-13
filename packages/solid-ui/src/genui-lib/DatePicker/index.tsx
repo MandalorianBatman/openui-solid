@@ -1,14 +1,7 @@
-import {
-  defineComponent,
-  parseStructuredRules,
-  useFormValidation,
-  useIsStreaming,
-  useStateField,
-} from "openui-solid";
-import { createMemo, Show } from "solid-js";
+import { defineComponent } from "openui-solid";
+import { Show } from "solid-js";
 import { toInputDate } from "../../components/_shared/utils/date.js";
-import { useFieldAria } from "../fieldContext.js";
-import { useFieldRules } from "../useFieldRules.js";
+import { useFormField } from "../useFormField.js";
 import { DatePickerSchema } from "./schema.js";
 
 export { DatePickerSchema } from "./schema.js";
@@ -18,29 +11,15 @@ export const DatePicker = defineComponent({
   props: DatePickerSchema,
   description: "",
   component: (p) => {
-    const isStreaming = useIsStreaming();
-    const validation = useFormValidation();
-    const field = useStateField(
-      () => p.props.name,
-      () => p.props.value,
-    );
-    const rules = createMemo(() => parseStructuredRules(p.props.rules));
+    const { field, aria, isStreaming, validate, clearError } = useFormField(p);
     const range = () => {
       const v = field.value as { from?: unknown; to?: unknown } | undefined;
       return { from: toInputDate(v?.from), to: toInputDate(v?.to) };
     };
 
-    const aria = useFieldAria(() => field.name, rules);
-
-    useFieldRules(
-      () => field.name,
-      rules,
-      () => field.value,
-    );
-
     const commit = (next: unknown) => {
       field.setValue(next);
-      if (rules().length) validation?.validateField(field.name, next, rules());
+      validate(next);
     };
     const setEdge = (edge: "from" | "to", date: string) => {
       const next = { ...range(), [edge]: date || undefined };
@@ -52,7 +31,7 @@ export const DatePicker = defineComponent({
         when={p.props.mode === "range"}
         fallback={
           <input
-            id={field.name}
+            id={aria.id}
             name={field.name}
             type="date"
             class="oui-input oui-date"
@@ -61,7 +40,7 @@ export const DatePicker = defineComponent({
             aria-describedby={aria.describedBy()}
             value={toInputDate(field.value)}
             disabled={isStreaming()}
-            onFocus={() => validation?.clearFieldError(field.name)}
+            onFocus={clearError}
             onChange={(e) => commit(e.currentTarget.value || undefined)}
           />
         }
@@ -73,7 +52,7 @@ export const DatePicker = defineComponent({
           aria-label={aria.groupLabel()}
         >
           <input
-            id={field.name}
+            id={aria.id}
             name={`${field.name}-from`}
             type="date"
             class="oui-input oui-date"
@@ -84,7 +63,7 @@ export const DatePicker = defineComponent({
             value={range().from}
             max={range().to || undefined}
             disabled={isStreaming()}
-            onFocus={() => validation?.clearFieldError(field.name)}
+            onFocus={clearError}
             onChange={(e) => setEdge("from", e.currentTarget.value)}
           />
           <span class="oui-date-range__sep" aria-hidden="true">
@@ -101,7 +80,7 @@ export const DatePicker = defineComponent({
             value={range().to}
             min={range().from || undefined}
             disabled={isStreaming()}
-            onFocus={() => validation?.clearFieldError(field.name)}
+            onFocus={clearError}
             onChange={(e) => setEdge("to", e.currentTarget.value)}
           />
         </div>

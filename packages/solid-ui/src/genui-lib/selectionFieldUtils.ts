@@ -93,3 +93,11 @@ export function checkedByName(
   }
   return result;
 }
+
+/** The items of a streamed list whose `required` prop has arrived: later items may be partial. */
+export function itemsWith<Item extends { props: object }>(
+  items: unknown,
+  required: (props: Item["props"]) => unknown,
+): Item[] {
+  return ((items ?? []) as Item[]).filter((item) => item?.props && required(item.props));
+}

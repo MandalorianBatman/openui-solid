@@ -1,18 +1,9 @@
-import {
-  defineComponent,
-  parseStructuredRules,
-  reactive,
-  useFormName,
-  useFormValidation,
-  useIsStreaming,
-  useSetDefaultValue,
-  useStateField,
-} from "openui-solid";
+import { defineComponent, reactive, useFormName, useSetDefaultValue } from "openui-solid";
 import { createMemo, createUniqueId, For, Show } from "solid-js";
 import { z } from "zod/v4";
-import { useFieldAria } from "../fieldContext.js";
 import { rulesSchema } from "../rules.js";
-import { useFieldRules } from "../useFieldRules.js";
+import { itemsWith } from "../selectionFieldUtils.js";
+import { useFormField } from "../useFormField.js";
 import { RadioItemSchema } from "./schema.js";
 
 export { RadioItemSchema } from "./schema.js";
@@ -37,16 +28,8 @@ export const RadioGroup = defineComponent({
   }),
   description: "",
   component: (p) => {
-    const isStreaming = useIsStreaming();
-    const validation = useFormValidation();
-    const field = useStateField(
-      () => p.props.name,
-      () => p.props.value,
-    );
-    const rules = createMemo(() => parseStructuredRules(p.props.rules));
-    const items = createMemo(() =>
-      ((p.props.items ?? []) as RadioItemNode[]).filter((item) => item?.props?.value),
-    );
+    const { field, aria, isStreaming, validate } = useFormField(p, () => p.props.defaultValue);
+    const items = createMemo(() => itemsWith<RadioItemNode>(p.props.items, (props) => props.value));
     const selected = () => (field.value as string | undefined) ?? p.props.defaultValue ?? "";
 
     useSetDefaultValue({
@@ -56,19 +39,13 @@ export const RadioGroup = defineComponent({
       defaultValue: () => p.props.defaultValue,
     });
 
-    const aria = useFieldAria(() => field.name, rules);
-
-    useFieldRules(
-      () => field.name,
-      rules,
-      () => field.value ?? p.props.defaultValue,
-    );
-
-    const group = createUniqueId();
+    // Radios sharing a `name` form one native group; the field name is already taken by the state.
+    const radioName = createUniqueId();
 
     return (
       <Show when={items().length > 0}>
         <div
+          id={aria.id}
           class="oui-choice-group"
           role="radiogroup"
           aria-labelledby={aria.labelledBy}
@@ -83,14 +60,14 @@ export const RadioGroup = defineComponent({
                 <input
                   type="radio"
                   class="oui-choice__radio"
-                  name={group}
+                  name={radioName}
                   value={item().props.value}
                   checked={selected() === item().props.value}
                   disabled={isStreaming()}
                   onChange={() => {
                     const next = item().props.value as string;
                     field.setValue(next);
-                    if (rules().length) validation?.validateField(field.name, next, rules());
+                    validate(next);
                   }}
                 />
                 <span class="oui-choice__text">

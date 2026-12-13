@@ -3,12 +3,16 @@ import type { OpenUIError, ToolProviderInput } from "openui-solid";
 import { Renderer } from "openui-solid";
 import { createSignal, flush } from "solid-js";
 import { afterEach } from "vitest";
+import { loadIcons } from "../../../components/_shared/icons/IconWrapper.js";
 import { openuiLibrary } from "../../../index.js";
 
 export interface RenderAnswerOptions {
   isStreaming?: boolean;
   toolProvider?: ToolProviderInput;
 }
+
+// Start the icon import while the file is collected, so no test's timeout pays for it.
+void loadIcons();
 
 const cleanups: (() => void)[] = [];
 afterEach(() => {
@@ -24,8 +28,12 @@ export function onCleanup(fn: () => void) {
 export const runtimeErrors = (errors: OpenUIError[]) =>
   errors.filter((e) => e.source === "runtime").map((e) => e.message);
 
-/** Lets queued Solid updates, effects, timers, tool promises and query refetches run. */
+/**
+ * Lets queued Solid updates, effects, timers, tool promises and query refetches run, and waits
+ * for the icon set, which loads asynchronously, so icons are drawn when it returns.
+ */
 export async function settle(rounds = 3) {
+  await loadIcons();
   for (let i = 0; i < rounds; i++) {
     flush();
     await new Promise((r) => setTimeout(r, 0));

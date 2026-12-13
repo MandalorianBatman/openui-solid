@@ -1,6 +1,7 @@
-import { defineComponent, useTriggerAction, type ActionPlan } from "openui-solid";
+import { defineComponent, useFormName, useTriggerAction, type ActionPlan } from "openui-solid";
 import { createMemo, For, Show } from "solid-js";
 import { z } from "zod/v4";
+import { useImageSrc } from "../../components/_shared/imageSrc.js";
 import { ListItem } from "../ListItem/index.js";
 
 type Item = {
@@ -24,15 +25,17 @@ export const ListBlock = defineComponent({
     "A list of items with number or image indicators. Each item can optionally have an action. size small renders a compact list.",
   component: (p) => {
     const triggerAction = useTriggerAction();
+    const formName = useFormName();
     const items = createMemo(() => ((p.props.items ?? []) as Item[]).filter((i) => i != null));
     const variant = () => p.props.variant ?? "number";
     const hasSubtitle = createMemo(() => items().some((i) => !!i.props?.subtitle));
 
     return (
-      <div class={["oui-list-block", `oui-list-block--${p.props.size ?? "default"}`]}>
+      <div class={["oui-list-block", `oui-list-block--${p.props.size ?? "default"}`]} role="list">
         <For each={items()} keyed={false}>
           {(item, index) => {
             const title = () => String(item().props?.title ?? "");
+            const imageSrc = useImageSrc(() => item().props?.image?.src);
             const action = () => item().props?.action as ActionPlan | undefined;
             const body = (
               <>
@@ -46,12 +49,13 @@ export const ListBlock = defineComponent({
                     when={variant() === "image"}
                     fallback={<span class="oui-list-item__number">{index + 1}</span>}
                   >
-                    <Show when={item().props?.image}>
-                      {(img) => (
+                    <Show when={imageSrc()}>
+                      {(src) => (
                         <img
                           class="oui-list-item__image"
-                          src={img().src}
-                          alt={img().alt}
+                          src={src()}
+                          alt={item().props?.image?.alt ?? ""}
+                          referrerpolicy="no-referrer"
                           width={40}
                           height={40}
                         />
@@ -76,15 +80,17 @@ export const ListBlock = defineComponent({
               </>
             );
             return (
-              <Show when={action()} fallback={<div class="oui-list-item">{body}</div>}>
-                <button
-                  type="button"
-                  class="oui-list-item oui-list-item--action"
-                  onClick={() => triggerAction(title(), undefined, action())}
-                >
-                  {body}
-                </button>
-              </Show>
+              <div class="oui-list-block__item" role="listitem">
+                <Show when={action()} fallback={<div class="oui-list-item">{body}</div>}>
+                  <button
+                    type="button"
+                    class="oui-list-item oui-list-item--action"
+                    onClick={() => triggerAction(title(), formName(), action())}
+                  >
+                    {body}
+                  </button>
+                </Show>
+              </div>
             );
           }}
         </For>

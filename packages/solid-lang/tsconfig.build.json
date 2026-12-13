@@ -4,7 +4,9 @@
     "noEmit": false,
     "declaration": true,
     "emitDeclarationOnly": true,
-    "declarationMap": false
+    "declarationMap": false,
+    // Workspace packages resolve to their built declarations, never to their `solid` source.
+    "customConditions": []
   },
   "exclude": ["src/**/__tests__"]
 }
