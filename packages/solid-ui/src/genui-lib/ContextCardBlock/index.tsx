@@ -1,10 +1,12 @@
 import type { SubComponentOf } from "openui-solid";
 import { defineComponent } from "openui-solid";
+import { Show } from "solid-js";
 import {
   CardBlockLayout,
   clickableCardProps,
 } from "../../components/_shared/cards/CardBlockLayout.js";
 import { CardIcon } from "../../components/_shared/cards/CardIcon.js";
+import { useImageSrc } from "../../components/_shared/imageSrc.js";
 import { Markdown } from "../../components/_shared/Markdown.js";
 import { toCssUrl } from "../../components/_shared/utils/safeUrl.js";
 import { useCardItemAction } from "../cardActionUtils.js";
@@ -59,7 +61,9 @@ export const ContextCardBlock = defineComponent({
         gap={p.props.gap}
       >
         {(item, index) => {
-          const image = () => toCssUrl(item().props.bgImageSrc);
+          const settled = useImageSrc(() => item().props.bgImageSrc);
+          const image = () => toCssUrl(settled());
+          const card = clickableCardProps(clickable, () => onItemClick(index));
           const tint = () => (image() ? "image" : item().props.bgColor);
           const titleText = () => {
             const title = item().props.title;
@@ -77,17 +81,24 @@ export const ContextCardBlock = defineComponent({
                 { [`oui-context-card--${tint()}`]: !!tint() },
               ]}
               style={{ "background-image": image() }}
-              aria-label={image() ? item().props.bgImageAlt : undefined}
-              {...clickableCardProps(clickable, () => onItemClick(index))}
+              {...card}
             >
+              {/* The picture is a background, so its description gets a node of its own. */}
+              <Show when={image() && item().props.bgImageAlt}>
+                {(alt) => <span class="oui-visually-hidden" role="img" aria-label={alt()} />}
+              </Show>
               <div class="oui-context-card__top">
-                {titleText() ? <span class="oui-context-card__title">{titleText()}</span> : null}
+                <Show when={titleText()}>
+                  <span class="oui-context-card__title">{titleText()}</span>
+                </Show>
                 <CardTag tag={titleTag()} />
-                {clickable() ? <CardIcon name="chevron-right" size={16} /> : null}
+                <Show when={clickable()}>
+                  <CardIcon name="chevron-right" size={16} />
+                </Show>
               </div>
-              {item().props.body ? (
+              <Show when={item().props.body}>
                 <Markdown inline class="oui-context-card__body" text={item().props.body} />
-              ) : null}
+              </Show>
             </div>
           );
         }}

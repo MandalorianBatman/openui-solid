@@ -3,11 +3,13 @@ import { AxisLabels } from "./AxisLabels.js";
 import { ChartFrame } from "./ChartFrame.js";
 import {
   chartColor,
+  chartLabel,
   formatTick,
   formatValue,
   niceTicks,
   seriesLegend,
   TICK_CHAR_WIDTH,
+  type ChartTable,
 } from "./utils/chartUtils.js";
 
 export type ScatterDataset = { name: string; data: { x: number; y: number; z?: number }[] };
@@ -36,10 +38,46 @@ export function ScatterSvg(props: { data: ScatterDataset[]; xLabel?: string; yLa
     return { x: niceTicks(x0, x1, 6), y: niceTicks(y0, y1, 5), z0, z1 };
   });
 
-  const legend = createMemo(() => seriesLegend(props.data.map((d) => d.name)));
+  const names = createMemo(() => props.data.map((d) => d.name));
+  const legend = createMemo(() => seriesLegend(names()));
+  const label = createMemo(() =>
+    chartLabel("scatter chart", {
+      xLabel: props.xLabel,
+      yLabel: props.yLabel,
+      series: names().filter(Boolean),
+    }),
+  );
+  // One entry per point, in dataset order: the order of the circles drawn below.
+  const entries = createMemo(() =>
+    props.data.flatMap((ds, si) =>
+      ds.data.map((raw) => ({ name: ds.name, color: chartColor(si), raw })),
+    ),
+  );
+  const table = createMemo((): ChartTable => {
+    const withSize = entries().some((e) => e.raw.z !== undefined);
+    return {
+      columns: ["Series", props.xLabel || "x", props.yLabel || "y", ...(withSize ? ["size"] : [])],
+      rows: entries().map(({ name, raw }) => [
+        name,
+        formatValue(raw.x),
+        formatValue(raw.y),
+        ...(withSize ? [raw.z === undefined ? "" : formatValue(raw.z)] : []),
+      ]),
+    };
+  });
+  const tips = createMemo(() =>
+    entries().map(({ name, color, raw }) => ({
+      title: name || undefined,
+      rows: [
+        { label: props.xLabel || "x", value: formatValue(raw.x), color },
+        { label: props.yLabel || "y", value: formatValue(raw.y) },
+        ...(raw.z !== undefined ? [{ label: "size", value: formatValue(raw.z) }] : []),
+      ],
+    })),
+  );
 
   return (
-    <ChartFrame legend={legend()}>
+    <ChartFrame label={label()} table={table()} tips={tips()} legend={legend()}>
       {(ctx) => {
         const box = createMemo(() => {
           const W = Math.max(ctx.width(), 220);
@@ -67,16 +105,12 @@ export function ScatterSvg(props: { data: ScatterDataset[]; xLabel?: string; yLa
         };
 
         const points = createMemo(() =>
-          props.data.flatMap((ds, si) =>
-            ds.data.map((p) => ({
-              name: ds.name,
-              color: chartColor(si),
-              x: xOf(p.x),
-              y: yOf(p.y),
-              r: radius(p.z),
-              raw: p,
-            })),
-          ),
+          entries().map(({ color, raw }) => ({
+            color,
+            x: xOf(raw.x),
+            y: yOf(raw.y),
+            r: radius(raw.z),
+          })),
         );
 
         return (
@@ -85,8 +119,7 @@ export function ScatterSvg(props: { data: ScatterDataset[]; xLabel?: string; yLa
             viewBox={`0 0 ${box().W} ${box().H}`}
             width="100%"
             height={box().H}
-            role="img"
-            aria-label="scatter chart"
+            {...ctx.a11y}
           >
             <For each={bounds().y.ticks} keyed={false}>
               {(t) => (
@@ -133,28 +166,17 @@ export function ScatterSvg(props: { data: ScatterDataset[]; xLabel?: string; yLa
             </For>
 
             <For each={points()} keyed={false}>
-              {(p) => (
+              {(p, i) => (
                 <circle
-                  class="oui-chart__point"
+                  class={["oui-chart__point", { "oui-chart__point--active": ctx.hover() === i }]}
                   cx={p().x}
                   cy={p().y}
-                  r={p().r}
+                  r={ctx.hover() === i ? p().r + 2 : p().r}
                   fill={p().color}
                   stroke={p().color}
-                  onPointerMove={(e) =>
-                    ctx.show(e, p().name || undefined, [
-                      {
-                        label: props.xLabel || "x",
-                        value: formatValue(p().raw.x),
-                        color: p().color,
-                      },
-                      { label: props.yLabel || "y", value: formatValue(p().raw.y) },
-                      ...(p().raw.z !== undefined
-                        ? [{ label: "size", value: formatValue(p().raw.z!) }]
-                        : []),
-                    ])
-                  }
-                  onPointerLeave={ctx.hide}
+                  onPointerMove={(e) => ctx.point(e, i)}
+                  onPointerDown={(e) => ctx.point(e, i)}
+                  onPointerLeave={ctx.leave}
                 />
               )}
             </For>

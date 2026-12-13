@@ -1,6 +1,6 @@
 /* openui-solid-ui: design tokens and the base components. Light by default; dark with
    [data-theme="dark"] on any ancestor, or automatically under prefers-color-scheme: dark
-   unless [data-theme="light"] is set. Every class starts with .oui- */
+   unless [data-theme="light"] is set on the root element. Every class starts with .oui- */
 
 :root,
 [data-theme="light"] {
@@ -52,6 +52,13 @@
   --openui-chart-7: #65a30d;
   --openui-chart-8: #db2777;
 
+  /* Syntax colors of CodeBlock, on --openui-surface-sunk. */
+  --openui-code-comment: var(--openui-text-muted);
+  --openui-code-string: var(--openui-success);
+  --openui-code-number: var(--openui-warning);
+  --openui-code-keyword: var(--openui-accent);
+  --openui-code-punct: var(--openui-text-muted);
+
   color-scheme: light;
 }
 
@@ -87,7 +94,61 @@
   --openui-chart-6: #a78bfa;
   --openui-chart-7: #a3e635;
   --openui-chart-8: #f472b6;
+
+  /* Syntax colors of CodeBlock, on --openui-surface-sunk. */
+  --openui-code-comment: var(--openui-text-muted);
+  --openui-code-string: var(--openui-success);
+  --openui-code-number: var(--openui-warning);
+  --openui-code-keyword: var(--openui-accent);
+  --openui-code-punct: var(--openui-text-muted);
   color-scheme: dark;
+}
+
+/* The same dark tokens as [data-theme="dark"] above, for a system in dark mode: keep the two
+   blocks identical (theme.test.ts checks it). CSS cannot share one declaration list between a
+   selector and an @media rule. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --openui-bg: #0f1115;
+    --openui-surface: #171a21;
+    --openui-surface-sunk: #12141a;
+    --openui-surface-hover: #1f232c;
+    --openui-border: #2a2f3a;
+    --openui-border-strong: #3a404d;
+    --openui-text: #eceef2;
+    --openui-text-muted: #a3a9b6;
+    --openui-text-subtle: #737a88;
+    --openui-accent: #818cf8;
+    --openui-accent-hover: #a5b4fc;
+    --openui-accent-soft: #23264a;
+    --openui-accent-text: #0f1115;
+    --openui-success: #4ade80;
+    --openui-success-soft: #13291c;
+    --openui-warning: #fbbf24;
+    --openui-warning-soft: #2e2410;
+    --openui-danger: #f87171;
+    --openui-danger-soft: #331717;
+    --openui-info: #38bdf8;
+    --openui-info-soft: #0f2633;
+    --openui-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+    --openui-focus: 0 0 0 3px rgb(129 140 248 / 0.35);
+    --openui-chart-1: #818cf8;
+    --openui-chart-2: #2dd4bf;
+    --openui-chart-3: #fbbf24;
+    --openui-chart-4: #fb7185;
+    --openui-chart-5: #38bdf8;
+    --openui-chart-6: #a78bfa;
+    --openui-chart-7: #a3e635;
+    --openui-chart-8: #f472b6;
+
+    /* Syntax colors of CodeBlock, on --openui-surface-sunk. */
+    --openui-code-comment: var(--openui-text-muted);
+    --openui-code-string: var(--openui-success);
+    --openui-code-number: var(--openui-warning);
+    --openui-code-keyword: var(--openui-accent);
+    --openui-code-punct: var(--openui-text-muted);
+    color-scheme: dark;
+  }
 }
 
 .openui-renderer {
@@ -101,6 +162,37 @@
 .openui-renderer *::before,
 .openui-renderer *::after {
   box-sizing: border-box;
+}
+
+/* Content for assistive technology only: out of sight, still in the accessibility tree. */
+.oui-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Syntax highlighting of CodeBlock (colors: --openui-code-*). */
+.oui-code__tok--comment {
+  color: var(--openui-code-comment);
+  font-style: italic;
+}
+.oui-code__tok--string {
+  color: var(--openui-code-string);
+}
+.oui-code__tok--number {
+  color: var(--openui-code-number);
+}
+.oui-code__tok--keyword {
+  color: var(--openui-code-keyword);
+}
+.oui-code__tok--punct {
+  color: var(--openui-code-punct);
 }
 
 /* ─── Layout ─── */
@@ -396,6 +488,14 @@
   box-shadow: var(--openui-focus);
 }
 
+/* Forced colors drop box-shadows, so focus needs a real outline there. */
+@media (forced-colors: active) {
+  .oui-button:focus-visible,
+  .oui-input:focus {
+    outline: 2px solid CanvasText;
+  }
+}
+
 .oui-input:disabled {
   opacity: 0.6;
   cursor: not-allowed;
@@ -403,4 +503,51 @@
 
 .oui-field:has(.oui-field__hint--error) .oui-input {
   border-color: var(--openui-danger);
+}
+
+/*
+ * The notice <Renderer> shows when a Query fails. Its inline styles lay it out as a flex row
+ * in the danger colour; these rules add the surface, and the retry button matches the small
+ * secondary .oui-button.
+ */
+.openui-renderer__error {
+  padding: var(--openui-space-s) 12px;
+  background: var(--openui-danger-soft);
+  border-radius: var(--openui-radius-m);
+  font-size: 13px;
+}
+
+.openui-renderer__error-message {
+  flex: 1;
+}
+
+.openui-renderer__retry {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--openui-border-strong);
+  border-radius: var(--openui-radius-s);
+  background: var(--openui-surface);
+  color: var(--openui-text);
+  font: inherit;
+  font-weight: 550;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.openui-renderer__retry:hover {
+  background: var(--openui-surface-hover);
+}
+
+.openui-renderer__retry:focus-visible {
+  outline: none;
+  box-shadow: var(--openui-focus);
+}
+
+@media (forced-colors: active) {
+  .openui-renderer__retry:focus-visible {
+    outline: 2px solid CanvasText;
+  }
 }

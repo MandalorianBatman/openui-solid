@@ -5,7 +5,7 @@
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
-  "types": "./src/index.ts",
+  "types": "./dist/index.d.ts",
   "sideEffects": [
     "*.css"
   ],
@@ -13,18 +13,24 @@
     "dist",
     "src",
     "!src/**/__tests__/**",
-    "README.md"
+    "README.md",
+    "CHANGELOG.md"
   ],
   "exports": {
     ".": {
       "solid": "./src/index.ts",
-      "types": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "worker": "./dist/server.js",
+      "browser": "./dist/index.js",
+      "deno": "./dist/server.js",
+      "node": "./dist/server.js",
       "default": "./dist/index.js"
     },
-    "./styles.css": "./src/styles.css"
+    "./styles.css": "./src/styles.css",
+    "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "vite build && tsc -p tsconfig.build.json",
+    "build": "vite build && vite build --ssr && tsc -p tsconfig.build.json",
     "prepack": "pnpm run build",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
@@ -42,7 +48,7 @@
     "generative-ui",
     "components"
   ],
-  "homepage": "https://github.com/MandalorianBatman/openui-solid#readme",
+  "homepage": "https://github.com/MandalorianBatman/openui-solid/tree/main/packages/solid-ui#readme",
   "repository": {
     "type": "git",
     "url": "https://github.com/MandalorianBatman/openui-solid.git",

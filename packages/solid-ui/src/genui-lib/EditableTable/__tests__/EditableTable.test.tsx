@@ -72,4 +72,38 @@ chips = Chips("tools", "multiple", [ChipItem("figma", "Figma"), ChipItem("slack"
     );
     expect(s.container.textContent).toContain("1 changes made");
   });
+
+  it("marks its header cells as column headers", () => {
+    const s = mount();
+    s.setResponse(answer);
+    flush();
+    const scopes = [...s.container.querySelectorAll("th")].map((th) => th.getAttribute("scope"));
+    expect(scopes).toEqual(["col", "col"]);
+  });
+
+  it("counts a row added or removed after the answer completed as a change", () => {
+    const s = mount();
+    s.setResponse(answer);
+    flush();
+    s.setStreaming(false);
+    flush();
+    expect(s.container.textContent).not.toContain("changes made");
+
+    s.setResponse(
+      answer
+        .replace(
+          "root = EditableTable",
+          'r4 = { id: "4", values: ["Lee", 1] }\nroot = EditableTable',
+        )
+        .replace("[r1, r2, r3]", "[r1, r2, r3, r4]"),
+    );
+    flush();
+    expect(s.container.querySelectorAll("tbody tr")).toHaveLength(4);
+    expect(s.container.textContent).toContain("1 changes made");
+
+    s.setResponse(answer.replace("[r1, r2, r3]", "[r1, r2]"));
+    flush();
+    expect(s.container.querySelectorAll("tbody tr")).toHaveLength(2);
+    expect(s.container.textContent).toContain("1 changes made");
+  });
 });

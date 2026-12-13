@@ -1,7 +1,8 @@
 import { Portal } from "@solidjs/web";
 import { defineComponent } from "openui-solid";
-import { createMemo, createSignal, For, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
 import { trapTab, useRendererHost, useRestoreFocus } from "../../components/_shared/dialog.js";
+import { useImageSrc } from "../../components/_shared/imageSrc.js";
 import { Markdown } from "../../components/_shared/Markdown.js";
 import { retryImage } from "../../components/_shared/retryImage.js";
 import { ImageGallerySchema } from "./schema.js";
@@ -25,6 +26,7 @@ export const ImageGallery = defineComponent({
       const i = selected();
       return i == null ? undefined : images()[i];
     };
+    const fullSrc = useImageSrc(() => current()?.src);
     const step = (delta: number) => {
       const count = images().length;
       const i = selected();
@@ -40,16 +42,36 @@ export const ImageGallery = defineComponent({
       <Show when={images().length > 0}>
         <div class="oui-image-gallery" ref={hostRef}>
           <For each={images()} keyed={false}>
-            {(image, i) => (
-              <button
-                type="button"
-                class="oui-image-gallery__thumb"
-                aria-label={image().alt ? `Enlarge: ${image().alt}` : "Enlarge image"}
-                onClick={() => setSelected(i)}
-              >
-                <img src={image().src} alt={image().alt ?? ""} loading="lazy" ref={retryImage()} />
-              </button>
-            )}
+            {(image, i) => {
+              const src = useImageSrc(() => image().src);
+              const [failed, setFailed] = createSignal(false);
+              // A different src gets its own chance to load.
+              createEffect(
+                src,
+                () => {
+                  setFailed(false);
+                },
+                { defer: true },
+              );
+              return (
+                <button
+                  type="button"
+                  class="oui-image-gallery__thumb"
+                  aria-label={image().alt ? `Enlarge: ${image().alt}` : "Enlarge image"}
+                  onClick={() => setSelected(i)}
+                >
+                  <Show when={src() && !failed()}>
+                    <img
+                      src={src()}
+                      alt={image().alt ?? ""}
+                      referrerpolicy="no-referrer"
+                      loading="lazy"
+                      ref={retryImage(() => setFailed(true))}
+                    />
+                  </Show>
+                </button>
+              );
+            }}
           </For>
         </div>
         <Show when={current() && host()}>
@@ -86,12 +108,15 @@ export const ImageGallery = defineComponent({
                   >
                     ×
                   </button>
-                  <img
-                    class="oui-image-gallery__full"
-                    src={current()?.src}
-                    alt={current()?.alt ?? ""}
-                    ref={retryImage()}
-                  />
+                  <Show when={fullSrc()}>
+                    <img
+                      class="oui-image-gallery__full"
+                      src={fullSrc()}
+                      alt={current()?.alt ?? ""}
+                      referrerpolicy="no-referrer"
+                      ref={retryImage()}
+                    />
+                  </Show>
                   <Show when={current()?.details}>
                     <Markdown class="oui-image-gallery__details" text={current()?.details} />
                   </Show>

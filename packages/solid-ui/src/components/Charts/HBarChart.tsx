@@ -4,14 +4,16 @@ import { ChartFrame } from "./ChartFrame.js";
 import {
   categoryOf,
   chartColor,
+  chartLabel,
   createStacker,
   formatTick,
   niceTicks,
   rowValue,
   seriesKeys,
   seriesLegend,
+  seriesTable,
+  seriesTips,
   TICK_CHAR_WIDTH,
-  tooltipRows,
   truncate,
   valueExtent,
   type ChartRow,
@@ -31,9 +33,18 @@ export function HBarChart(props: {
   const stacked = () => props.variant === "stacked";
 
   const legend = createMemo(() => seriesLegend(keys()));
+  const label = createMemo(() =>
+    chartLabel(`${stacked() ? "stacked " : ""}horizontal bar chart`, {
+      xLabel: props.xLabel,
+      yLabel: props.yLabel,
+      series: keys(),
+    }),
+  );
+  const table = createMemo(() => seriesTable(props.data, keys(), props.yLabel));
+  const tips = createMemo(() => seriesTips(props.data, keys()));
 
   return (
-    <ChartFrame legend={legend()}>
+    <ChartFrame label={label()} table={table()} tips={tips()} legend={legend()}>
       {(ctx) => {
         const hover = ctx.hover;
 
@@ -95,17 +106,13 @@ export function HBarChart(props: {
           return out;
         });
 
-        const tooltip = (e: MouseEvent, i: number) =>
-          ctx.show(e, cats()[i], tooltipRows(props.data[i]!, keys()), i);
-
         return (
           <svg
             class="oui-chart__svg"
             viewBox={`0 0 ${box().W} ${box().H}`}
             width="100%"
             height={box().H}
-            role="img"
-            aria-label="horizontal bar chart"
+            {...ctx.a11y}
           >
             <For each={axis().ticks} keyed={false}>
               {(t) => (
@@ -171,8 +178,9 @@ export function HBarChart(props: {
                     y={box().top + i * box().rowH}
                     width={box().W}
                     height={box().rowH}
-                    onPointerMove={(e) => tooltip(e, i)}
-                    onPointerLeave={ctx.hide}
+                    onPointerMove={(e) => ctx.point(e, i)}
+                    onPointerDown={(e) => ctx.point(e, i)}
+                    onPointerLeave={ctx.leave}
                   />
                 </>
               )}

@@ -2,9 +2,11 @@ import { createMemo, For } from "solid-js";
 import { ChartFrame } from "./ChartFrame.js";
 import {
   chartColor,
+  chartLabel,
   formatPercent,
   formatValue,
   sliceRows,
+  sliceTable,
   type SliceRow,
 } from "./utils/chartUtils.js";
 
@@ -23,29 +25,40 @@ export function StackedBarSvg(props: { data: SliceRow[] }) {
     parts().map((p) => ({ label: p.label, color: p.color, value: formatPercent(p.pct) })),
   );
 
+  const label = createMemo(() =>
+    chartLabel("stacked bar", { slices: parts().map((p) => p.label) }),
+  );
+  const table = createMemo(() => sliceTable(parts()));
+  const tips = createMemo(() =>
+    parts().map((p) => ({
+      title: p.label,
+      rows: [{ color: p.color, label: formatPercent(p.pct), value: formatValue(p.value) }],
+    })),
+  );
+
   return (
     <ChartFrame
       class="oui-chart--stacked"
+      label={label()}
+      table={table()}
+      tips={tips()}
       legend={legend()}
       legendClass="oui-chart__legend--values"
     >
       {(ctx) => (
-        <div class="oui-stackbar" role="img" aria-label="stacked bar">
+        <div class="oui-stackbar" {...ctx.a11y}>
           <For each={parts()} keyed={false}>
-            {(p) => (
+            {(p, i) => (
               <div
                 class="oui-stackbar__seg"
-                style={{ "flex-grow": p().value, background: p().color }}
-                onPointerMove={(e) =>
-                  ctx.show(e, p().label, [
-                    {
-                      color: p().color,
-                      label: formatPercent(p().pct),
-                      value: formatValue(p().value),
-                    },
-                  ])
-                }
-                onPointerLeave={ctx.hide}
+                style={{
+                  "flex-grow": p().value,
+                  background: p().color,
+                  opacity: ctx.hover() >= 0 && ctx.hover() !== i ? 0.55 : 1,
+                }}
+                onPointerMove={(e) => ctx.point(e, i)}
+                onPointerDown={(e) => ctx.point(e, i)}
+                onPointerLeave={ctx.leave}
               />
             )}
           </For>

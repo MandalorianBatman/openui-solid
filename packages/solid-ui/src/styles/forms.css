@@ -68,6 +68,7 @@
 }
 
 .oui-slider__value {
+  margin-left: auto;
   color: var(--openui-text-muted);
   font-size: 13px;
   font-variant-numeric: tabular-nums;

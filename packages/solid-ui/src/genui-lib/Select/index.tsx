@@ -1,13 +1,7 @@
-import {
-  defineComponent,
-  parseStructuredRules,
-  useFormValidation,
-  useIsStreaming,
-  useStateField,
-} from "openui-solid";
+import { defineComponent } from "openui-solid";
 import { createEffect, createMemo, For } from "solid-js";
-import { useFieldAria } from "../fieldContext.js";
-import { useFieldRules } from "../useFieldRules.js";
+import { itemsWith } from "../selectionFieldUtils.js";
+import { useFormField } from "../useFormField.js";
 import { createSelectSchema, SelectItemSchema } from "./schema.js";
 
 export { SelectItemSchema } from "./schema.js";
@@ -26,16 +20,10 @@ export const Select = defineComponent({
   props: createSelectSchema(SelectItem),
   description: "",
   component: (p) => {
-    const isStreaming = useIsStreaming();
-    const validation = useFormValidation();
-    const field = useStateField(
-      () => p.props.name,
-      () => p.props.value,
-    );
-    const rules = createMemo(() => parseStructuredRules(p.props.rules));
+    const { field, aria, isStreaming, validate, clearError } = useFormField(p);
     // Options stream in one by one; skip any whose value has not arrived yet.
     const items = createMemo(() =>
-      ((p.props.items ?? []) as SelectItemNode[]).filter((item) => item?.props?.value),
+      itemsWith<SelectItemNode>(p.props.items, (props) => props.value),
     );
     const value = () => (field.value as string | undefined) ?? "";
     let select: HTMLSelectElement | undefined;
@@ -49,29 +37,21 @@ export const Select = defineComponent({
       },
     );
 
-    const aria = useFieldAria(() => field.name, rules);
-
-    useFieldRules(
-      () => field.name,
-      rules,
-      () => field.value,
-    );
-
     return (
       <select
         ref={(el) => (select = el)}
-        id={field.name}
+        id={aria.id}
         aria-required={aria.required()}
         aria-invalid={aria.invalid()}
         aria-describedby={aria.describedBy()}
         name={field.name}
         class={["oui-input", "oui-select", `oui-select--${p.props.size ?? "medium"}`]}
         disabled={isStreaming()}
-        onFocus={() => validation?.clearFieldError(field.name)}
+        onFocus={clearError}
         onChange={(e) => {
           const next = e.currentTarget.value;
           field.setValue(next);
-          if (rules().length) validation?.validateField(field.name, next, rules());
+          validate(next);
         }}
       >
         <option value="" disabled>

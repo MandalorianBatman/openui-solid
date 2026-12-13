@@ -1,6 +1,6 @@
 import type { SubComponentOf } from "openui-solid";
 import { defineComponent, RenderNode } from "openui-solid";
-import { For } from "solid-js";
+import { For, Show } from "solid-js";
 import {
   CardBlockLayout,
   clickableCardProps,
@@ -115,31 +115,35 @@ export const CompositeCardBlock = defineComponent({
                 ignoreInnerControls: true,
               })}
             >
-              {item().props.header ? (
-                <div class="oui-composite-card__header">
-                  <RenderNode value={item().props.header} />
-                </div>
-              ) : null}
-              {body().length > 0 ? (
+              <Show when={item().props.header}>
+                {(header) => (
+                  <div class="oui-composite-card__header">
+                    <RenderNode value={header()} />
+                  </div>
+                )}
+              </Show>
+              <Show when={body().length > 0}>
                 <div class="oui-composite-card__body">
                   <For each={body()} keyed={false}>
                     {(node) => <RenderNode value={sized(node(), "body")} />}
                   </For>
                 </div>
-              ) : null}
-              {footer()?.price || footer()?.button ? (
+              </Show>
+              <Show when={footer()?.price || footer()?.button}>
                 <div class="oui-composite-card__footer">
-                  {footer()?.price ? <RenderNode value={sized(footer()?.price, "footer")} /> : null}
-                  {footer()?.button ? (
-                    <RenderNode value={sized(footer()?.button, "footer")} />
-                  ) : null}
+                  <Show when={footer()?.price}>
+                    {(price) => <RenderNode value={sized(price(), "footer")} />}
+                  </Show>
+                  <Show when={footer()?.button}>
+                    {(button) => <RenderNode value={sized(button(), "footer")} />}
+                  </Show>
                 </div>
-              ) : null}
-              {clickable() ? (
+              </Show>
+              <Show when={clickable()}>
                 <span class="oui-composite-card__chevron">
                   <CardIcon name="chevron-right" size={16} />
                 </span>
-              ) : null}
+              </Show>
             </div>
           );
         }}

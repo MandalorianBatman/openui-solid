@@ -1,4 +1,5 @@
 import { defineComponent, RenderNode } from "openui-solid";
+import { Show } from "solid-js";
 import {
   CardBlockLayout,
   clickableCardProps,
@@ -53,13 +54,17 @@ export const OverviewCardBlock = defineComponent({
               <div class="oui-overview-card__heading">
                 <RenderNode value={item().props.top} />
               </div>
-              {clickable() ? <CardIcon name="chevron-right" size={14} /> : null}
+              <Show when={clickable()}>
+                <CardIcon name="chevron-right" size={14} />
+              </Show>
             </div>
-            {item().props.bottom ? (
-              <div class="oui-overview-card__metric">
-                <RenderNode value={item().props.bottom} />
-              </div>
-            ) : null}
+            <Show when={item().props.bottom}>
+              {(bottom) => (
+                <div class="oui-overview-card__metric">
+                  <RenderNode value={bottom()} />
+                </div>
+              )}
+            </Show>
           </div>
         )}
       </CardBlockLayout>

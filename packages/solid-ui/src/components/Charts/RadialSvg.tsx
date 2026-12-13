@@ -1,6 +1,14 @@
 import { createMemo, For } from "solid-js";
 import { ChartFrame } from "./ChartFrame.js";
-import { arcPath, chartColor, formatValue, sliceRows, type SliceRow } from "./utils/chartUtils.js";
+import {
+  arcPath,
+  chartColor,
+  chartLabel,
+  formatValue,
+  sliceRows,
+  sliceTable,
+  type SliceRow,
+} from "./utils/chartUtils.js";
 
 const S = 300;
 const C = S / 2;
@@ -31,23 +39,34 @@ export function RadialSvg(props: { data: SliceRow[] }) {
 
   const legend = createMemo(() => tracks().map((t) => ({ label: t.label, color: t.color })));
 
+  const label = createMemo(() =>
+    chartLabel("radial chart", { slices: tracks().map((t) => t.label) }),
+  );
+  const table = createMemo(() => sliceTable(tracks()));
+  const tips = createMemo(() =>
+    tracks().map((t) => ({
+      title: t.label,
+      rows: [{ color: t.color, label: "Value", value: formatValue(t.value) }],
+    })),
+  );
+
   return (
-    <ChartFrame class="oui-chart--radial" legend={legend()}>
+    <ChartFrame
+      class="oui-chart--radial"
+      label={label()}
+      table={table()}
+      tips={tips()}
+      legend={legend()}
+    >
       {(ctx) => (
-        <svg class="oui-chart__svg" viewBox={`0 0 ${S} ${S}`} role="img" aria-label="radial chart">
+        <svg class="oui-chart__svg" viewBox={`0 0 ${S} ${S}`} {...ctx.a11y}>
           <For each={tracks()} keyed={false}>
             {(t, i) => (
               <g
                 style={{ opacity: ctx.hover() >= 0 && ctx.hover() !== i ? 0.55 : 1 }}
-                onPointerMove={(e) =>
-                  ctx.show(
-                    e,
-                    t().label,
-                    [{ color: t().color, label: "Value", value: formatValue(t().value) }],
-                    i,
-                  )
-                }
-                onPointerLeave={ctx.hide}
+                onPointerMove={(e) => ctx.point(e, i)}
+                onPointerDown={(e) => ctx.point(e, i)}
+                onPointerLeave={ctx.leave}
               >
                 <path class="oui-chart__track" d={t().track} />
                 <path class="oui-chart__slice" d={t().bar} fill={t().color} />

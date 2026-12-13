@@ -169,6 +169,35 @@
   font-variant-numeric: tabular-nums;
 }
 
+.oui-table__skeleton-row {
+  display: grid;
+  grid-template-columns: repeat(var(--oui-table-skeleton-columns, 3), minmax(0, 1fr));
+  gap: var(--openui-space-l);
+  padding: 14px var(--openui-space-l);
+  border-bottom: 1px solid var(--openui-border);
+}
+.oui-table__skeleton-row:first-child {
+  background: var(--openui-surface-sunk);
+}
+.oui-table__skeleton-row:last-child {
+  border-bottom: 0;
+}
+.oui-table__skeleton-cell {
+  height: 12px;
+  border-radius: var(--openui-radius-s);
+  background: var(--openui-border);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .oui-table__skeleton-cell {
+    animation: oui-table-skeleton-pulse 1.4s ease-in-out infinite;
+  }
+}
+@keyframes oui-table-skeleton-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
 /* ─── EditableTable ─── */
 .oui-editable-table {
   width: 100%;
@@ -367,4 +396,13 @@
   flex: none;
   font-size: 13px;
   color: var(--openui-text-muted);
+}
+
+/* ListBlock rows sit in role="listitem" wrappers that take no part in layout. Every row is now
+   its wrapper's last child, so the divider the :last-child rule above removes is restored. */
+.oui-list-block__item {
+  display: contents;
+}
+.oui-list-block__item:not(:last-child) > .oui-list-item {
+  border-bottom: 1px solid var(--openui-border);
 }

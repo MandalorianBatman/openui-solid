@@ -1,8 +1,9 @@
 import { defineComponent } from "openui-solid";
-import { createMemo, Show } from "solid-js";
+import { createMemo } from "solid-js";
 import { z } from "zod/v4";
 import { HBarChart } from "../../components/Charts/HBarChart.js";
 import { seriesChartData } from "../helpers.js";
+import { ChartGate } from "./ChartGate.js";
 import { SeriesSchema } from "./Series.js";
 
 export const HorizontalBarChartSchema = z.object({
@@ -20,14 +21,14 @@ export const HorizontalBarChart = defineComponent({
   component: (p) => {
     const data = createMemo(() => seriesChartData(p.props));
     return (
-      <Show when={data().length > 0}>
+      <ChartGate ready={data().length > 0}>
         <HBarChart
           data={data()}
           variant={p.props.variant}
           xLabel={p.props.xLabel}
           yLabel={p.props.yLabel}
         />
-      </Show>
+      </ChartGate>
     );
   },
 });

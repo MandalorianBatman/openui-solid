@@ -1,9 +1,10 @@
 import { defineComponent } from "openui-solid";
-import { createMemo, Show } from "solid-js";
+import { createMemo } from "solid-js";
 import { z } from "zod/v4";
 import { ScatterSvg, type ScatterDataset } from "../../components/Charts/ScatterSvg.js";
 import { toChartNumber } from "../../components/Charts/utils/chartValue.js";
 import { asArray, hasAllProps } from "../helpers.js";
+import { ChartGate } from "./ChartGate.js";
 import { ScatterSeriesSchema } from "./ScatterSeries.js";
 
 export const ScatterChartSchema = z.object({
@@ -45,9 +46,9 @@ export const ScatterChart = defineComponent({
       });
     });
     return (
-      <Show when={data().length > 0}>
+      <ChartGate ready={data().length > 0}>
         <ScatterSvg data={data()} xLabel={p.props.xLabel} yLabel={p.props.yLabel} />
-      </Show>
+      </ChartGate>
     );
   },
 });

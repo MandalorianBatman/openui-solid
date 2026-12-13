@@ -1,8 +1,9 @@
 import { defineComponent } from "openui-solid";
-import { createMemo, Show } from "solid-js";
+import { createMemo } from "solid-js";
 import { z } from "zod/v4";
 import { XYChart } from "../../components/Charts/XYChart.js";
 import { seriesChartData } from "../helpers.js";
+import { ChartGate } from "./ChartGate.js";
 import { SeriesSchema } from "./Series.js";
 
 export const AreaChartCondensedSchema = z.object({
@@ -21,7 +22,7 @@ export const AreaChartCondensed = defineComponent({
   component: (p) => {
     const data = createMemo(() => seriesChartData(p.props));
     return (
-      <Show when={data().length > 0}>
+      <ChartGate ready={data().length > 0}>
         <XYChart
           kind="area"
           data={data()}
@@ -30,7 +31,7 @@ export const AreaChartCondensed = defineComponent({
           yLabel={p.props.yLabel}
           height={p.props.height}
         />
-      </Show>
+      </ChartGate>
     );
   },
 });

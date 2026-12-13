@@ -1,4 +1,5 @@
 import type { JSX } from "@solidjs/web";
+import { Show } from "solid-js";
 import { Markdown } from "./Markdown.js";
 
 export type TextBlockVariant =
@@ -26,7 +27,7 @@ export function TextBlock(props: TextBlockProps): JSX.Element {
       ]}
     >
       <Markdown inline class="oui-text-block__primary" text={props.primary} />
-      {props.secondary ? (
+      <Show when={props.secondary}>
         <Markdown
           inline
           class={
@@ -36,7 +37,7 @@ export function TextBlock(props: TextBlockProps): JSX.Element {
           }
           text={props.secondary}
         />
-      ) : null}
+      </Show>
     </div>
   );
 }

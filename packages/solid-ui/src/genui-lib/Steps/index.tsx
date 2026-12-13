@@ -1,5 +1,5 @@
 import { defineComponent, RenderNode } from "openui-solid";
-import { For } from "solid-js";
+import { For, Show } from "solid-js";
 import { z } from "zod/v4";
 import { Markdown } from "../../components/_shared/Markdown.js";
 import { StepsItemSchema } from "./schema.js";
@@ -30,11 +30,12 @@ export const Steps = defineComponent({
             <div class="oui-steps__body">
               <div class="oui-steps__title">{item().props.title}</div>
               <div class="oui-steps__details">
-                {typeof item().props.details === "string" ? (
+                <Show
+                  when={typeof item().props.details === "string"}
+                  fallback={<RenderNode value={item().props.details} />}
+                >
                   <Markdown text={item().props.details} />
-                ) : (
-                  <RenderNode value={item().props.details} />
-                )}
+                </Show>
               </div>
             </div>
           </li>

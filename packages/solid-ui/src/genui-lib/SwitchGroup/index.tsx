@@ -58,10 +58,12 @@ export const SwitchGroup = defineComponent({
     return (
       <Show when={items().length > 0}>
         <div
+          id={aria.id}
           class={["oui-switch-group", `oui-switch-group--${p.props.variant || "clear"}`]}
           role="group"
           aria-labelledby={aria.labelledBy}
           aria-label={aria.groupLabel()}
+          aria-describedby={aria.describedBy()}
         >
           <For each={items()} keyed={false}>
             {(item) => (

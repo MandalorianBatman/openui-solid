@@ -30,13 +30,14 @@ export const FormControl = defineComponent({
       const name = fieldName();
       return name ? validation?.errors[name] : undefined;
     };
+    const controlId = createUniqueId();
     const labelId = createUniqueId();
     const hintId = createUniqueId();
     const describedBy = () => (error() || p.props.hint ? hintId : undefined);
 
     return (
       <div class="oui-field">
-        <label class="oui-field__label" id={labelId} for={fieldName()}>
+        <label class="oui-field__label" id={labelId} for={controlId}>
           {p.props.label}
           <Show when={required()}>
             <span class="oui-field__required" aria-hidden="true">
@@ -44,7 +45,7 @@ export const FormControl = defineComponent({
             </span>
           </Show>
         </label>
-        <FieldContext value={{ labelId, describedBy }}>
+        <FieldContext value={{ controlId, labelId, describedBy }}>
           <RenderNode value={p.props.input} />
         </FieldContext>
         <Show

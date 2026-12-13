@@ -1,4 +1,5 @@
 import { defineComponent, RenderNode } from "openui-solid";
+import { Show } from "solid-js";
 import {
   CardBlockLayout,
   clickableCardProps,
@@ -76,11 +77,16 @@ export const SnippetCardBlock = defineComponent({
                 getStringProp(item().props.rhs, "subtext"),
               )}
             >
-              {item().props.rhs ? (
-                <RenderNode value={compact(item().props.rhs)} />
-              ) : clickable() ? (
-                <CardIcon name="chevron-right" size={14} />
-              ) : null}
+              <Show
+                when={item().props.rhs}
+                fallback={
+                  <Show when={clickable()}>
+                    <CardIcon name="chevron-right" size={14} />
+                  </Show>
+                }
+              >
+                {(rhs) => <RenderNode value={compact(rhs())} />}
+              </Show>
             </div>
           </div>
         )}

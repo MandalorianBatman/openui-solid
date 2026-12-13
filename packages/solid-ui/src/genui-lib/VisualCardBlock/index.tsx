@@ -1,10 +1,12 @@
 import type { SubComponentOf } from "openui-solid";
 import { defineComponent, RenderNode } from "openui-solid";
+import { Show } from "solid-js";
 import {
   CardBlockLayout,
   clickableCardProps,
 } from "../../components/_shared/cards/CardBlockLayout.js";
 import { CardIcon } from "../../components/_shared/cards/CardIcon.js";
+import { useImageSrc } from "../../components/_shared/imageSrc.js";
 import { toCssUrl } from "../../components/_shared/utils/safeUrl.js";
 import { useCardItemAction } from "../cardActionUtils.js";
 import { CardTag } from "../cardTagUtils.js";
@@ -53,7 +55,9 @@ export const VisualCardBlock = defineComponent({
         gap={p.props.gap}
       >
         {(item, index) => {
-          const image = () => toCssUrl(item().props.bgImageSrc);
+          const settled = useImageSrc(() => item().props.bgImageSrc);
+          const image = () => toCssUrl(settled());
+          const card = clickableCardProps(clickable, () => onItemClick(index));
           return (
             <div
               class={[
@@ -61,20 +65,27 @@ export const VisualCardBlock = defineComponent({
                 clickable() ? "oui-visual-card--clickable" : "oui-visual-card--static",
               ]}
               style={{ "--oui-visual-card-image": image() }}
-              aria-label={image() ? item().props.bgImageAlt : undefined}
-              {...clickableCardProps(clickable, () => onItemClick(index))}
+              {...card}
             >
+              {/* The picture is a background, so its description gets a node of its own. */}
+              <Show when={image() && item().props.bgImageAlt}>
+                {(alt) => <span class="oui-visually-hidden" role="img" aria-label={alt()} />}
+              </Show>
               <div class="oui-visual-card__top">
                 <div class="oui-visual-card__tag">
                   <CardTag tag={item().props.tag} />
                 </div>
-                {clickable() ? <CardIcon name="chevron-right" size={16} /> : null}
+                <Show when={clickable()}>
+                  <CardIcon name="chevron-right" size={16} />
+                </Show>
               </div>
-              {item().props.body ? (
-                <div class="oui-visual-card__bottom">
-                  <RenderNode value={item().props.body} />
-                </div>
-              ) : null}
+              <Show when={item().props.body}>
+                {(body) => (
+                  <div class="oui-visual-card__bottom">
+                    <RenderNode value={body()} />
+                  </div>
+                )}
+              </Show>
             </div>
           );
         }}

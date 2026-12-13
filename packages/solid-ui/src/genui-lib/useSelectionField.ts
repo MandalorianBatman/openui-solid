@@ -11,6 +11,7 @@ import { createMemo } from "solid-js";
 import { useFieldAria } from "./fieldContext.js";
 import {
   getStoredDefaultValue,
+  itemsWith,
   normalizeSelection,
   toggleSelection,
   type SelectionDefaultValue,
@@ -44,7 +45,7 @@ export function useSelectionField<Item extends { value?: string }>(
   const type = () => p.props.type ?? defaultType;
   const rules = createMemo(() => parseStructuredRules(p.props.rules));
   const items = createMemo(() =>
-    ((p.props.items ?? []) as Array<{ props: Partial<Item> }>).filter((item) => item?.props?.value),
+    itemsWith<{ props: Partial<Item> }>(p.props.items, (props) => props.value),
   );
   const storedDefault = createMemo(() => getStoredDefaultValue(type(), p.props.defaultValue));
   const selection = createMemo(() =>
@@ -81,5 +82,5 @@ export function useSelectionField<Item extends { value?: string }>(
     }
   };
 
-  return { items, selection, toggle, aria, isStreaming };
+  return { type, items, selection, toggle, aria, isStreaming };
 }

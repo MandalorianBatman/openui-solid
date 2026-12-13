@@ -1,16 +1,7 @@
-import {
-  defineComponent,
-  parseStructuredRules,
-  useFormName,
-  useFormValidation,
-  useIsStreaming,
-  useSetDefaultValue,
-  useStateField,
-} from "openui-solid";
+import { defineComponent, useFormName, useSetDefaultValue } from "openui-solid";
 import { createMemo, For, Show } from "solid-js";
-import { useFieldAria } from "../fieldContext.js";
-import { checkedByName } from "../selectionFieldUtils.js";
-import { useFieldRules } from "../useFieldRules.js";
+import { checkedByName, itemsWith } from "../selectionFieldUtils.js";
+import { useFormField } from "../useFormField.js";
 import { CheckBoxItemSchema, createCheckBoxGroupSchema } from "./schema.js";
 
 export { CheckBoxItemSchema } from "./schema.js";
@@ -31,15 +22,12 @@ export const CheckBoxGroup = defineComponent({
   props: createCheckBoxGroupSchema(CheckBoxItem),
   description: "",
   component: (p) => {
-    const isStreaming = useIsStreaming();
-    const validation = useFormValidation();
-    const field = useStateField(
-      () => p.props.name,
-      () => p.props.value,
-    );
-    const rules = createMemo(() => parseStructuredRules(p.props.rules));
     const items = createMemo(() =>
-      ((p.props.items ?? []) as CheckBoxItemNode[]).filter((item) => item?.props?.name),
+      itemsWith<CheckBoxItemNode>(p.props.items, (props) => props.name),
+    );
+    // Until a value is stored, the group's value is its items' `defaultChecked` flags.
+    const { field, aria, isStreaming, validate } = useFormField(p, () =>
+      checkedByName(items(), undefined),
     );
 
     const aggregate = createMemo(() =>
@@ -54,23 +42,16 @@ export const CheckBoxGroup = defineComponent({
         items().some((item) => item.props.defaultChecked) ? aggregate() : undefined,
     });
 
-    const aria = useFieldAria(() => field.name, rules);
-
-    useFieldRules(
-      () => field.name,
-      rules,
-      () => field.value ?? aggregate(),
-    );
-
     const toggle = (itemName: string, checked: boolean) => {
       const next = { ...aggregate(), [itemName]: checked };
       field.setValue(next);
-      if (rules().length) validation?.validateField(field.name, next, rules());
+      validate(next);
     };
 
     return (
       <Show when={items().length > 0}>
         <div
+          id={aria.id}
           class="oui-choice-group"
           role="group"
           aria-labelledby={aria.labelledBy}

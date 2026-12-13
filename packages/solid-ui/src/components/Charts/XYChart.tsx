@@ -9,6 +9,7 @@ import {
   bandPath,
   categoryOf,
   chartColor,
+  chartLabel,
   createStacker,
   formatTick,
   linePath,
@@ -16,9 +17,10 @@ import {
   rowValue,
   seriesKeys,
   seriesLegend,
+  seriesTable,
+  seriesTips,
   thinStep,
   TICK_CHAR_WIDTH,
-  tooltipRows,
   truncate,
   valueExtent,
   type ChartRow,
@@ -67,9 +69,18 @@ export function XYChart(props: XYChartProps) {
   });
 
   const legend = createMemo(() => seriesLegend(keys()));
+  const label = createMemo(() =>
+    chartLabel(`${stacked() ? "stacked " : ""}${props.kind} chart`, {
+      xLabel: props.xLabel,
+      yLabel: props.yLabel,
+      series: keys(),
+    }),
+  );
+  const table = createMemo(() => seriesTable(props.data, keys(), props.xLabel));
+  const tips = createMemo(() => seriesTips(props.data, keys()));
 
   return (
-    <ChartFrame legend={legend()}>
+    <ChartFrame label={label()} table={table()} tips={tips()} legend={legend()}>
       {(ctx) => {
         const hover = ctx.hover;
         const n = () => cats().length;
@@ -196,17 +207,13 @@ export function XYChart(props: XYChartProps) {
         const anchor = (i: number) =>
           !spread() ? "middle" : i === 0 ? "start" : i === n() - 1 ? "end" : "middle";
 
-        const tooltip = (e: MouseEvent, i: number) =>
-          ctx.show(e, cats()[i], tooltipRows(props.data[i]!, keys()), i);
-
         return (
           <svg
             class="oui-chart__svg"
             viewBox={`0 0 ${box().W} ${box().H}`}
             width="100%"
             height={box().H}
-            role="img"
-            aria-label={`${props.kind} chart`}
+            {...ctx.a11y}
           >
             <For each={axis().ticks} keyed={false}>
               {(t) => (
@@ -318,8 +325,9 @@ export function XYChart(props: XYChartProps) {
                   y={box().top}
                   width={hitX1(i) - hitX0(i)}
                   height={box().ih}
-                  onPointerMove={(e) => tooltip(e, i)}
-                  onPointerLeave={ctx.hide}
+                  onPointerMove={(e) => ctx.point(e, i)}
+                  onPointerDown={(e) => ctx.point(e, i)}
+                  onPointerLeave={ctx.leave}
                 />
               )}
             </For>

@@ -3,9 +3,11 @@ import { ChartFrame } from "./ChartFrame.js";
 import {
   arcPath,
   chartColor,
+  chartLabel,
   formatPercent,
   formatValue,
   sliceRows,
+  sliceTable,
   type SliceRow,
 } from "./utils/chartUtils.js";
 
@@ -44,16 +46,29 @@ export function PieSvg(props: {
   });
 
   const legend = createMemo(() => slices().items.map((s) => ({ label: s.label, color: s.color })));
+  const label = createMemo(() =>
+    chartLabel(`${props.variant === "donut" ? "donut" : "pie"} chart`, {
+      slices: slices().items.map((s) => s.label),
+    }),
+  );
+  const table = createMemo(() => sliceTable(slices().items));
+  const tips = createMemo(() =>
+    slices().items.map((s) => ({
+      title: s.label,
+      rows: [{ color: s.color, label: formatPercent(s.pct), value: formatValue(s.value) }],
+    })),
+  );
 
   return (
-    <ChartFrame class="oui-chart--pie" legend={legend()}>
+    <ChartFrame
+      class="oui-chart--pie"
+      label={label()}
+      table={table()}
+      tips={tips()}
+      legend={legend()}
+    >
       {(ctx) => (
-        <svg
-          class="oui-chart__svg"
-          viewBox={`0 0 ${S} ${semi() ? C + 8 : S}`}
-          role="img"
-          aria-label={`${props.variant === "donut" ? "donut" : "pie"} chart`}
-        >
+        <svg class="oui-chart__svg" viewBox={`0 0 ${S} ${semi() ? C + 8 : S}`} {...ctx.a11y}>
           <For each={slices().items} keyed={false}>
             {(s, i) => (
               <path
@@ -61,21 +76,9 @@ export function PieSvg(props: {
                 d={s().d}
                 fill={s().color}
                 style={{ opacity: ctx.hover() >= 0 && ctx.hover() !== i ? 0.55 : 1 }}
-                onPointerMove={(e) =>
-                  ctx.show(
-                    e,
-                    s().label,
-                    [
-                      {
-                        color: s().color,
-                        label: formatPercent(s().pct),
-                        value: formatValue(s().value),
-                      },
-                    ],
-                    i,
-                  )
-                }
-                onPointerLeave={ctx.hide}
+                onPointerMove={(e) => ctx.point(e, i)}
+                onPointerDown={(e) => ctx.point(e, i)}
+                onPointerLeave={ctx.leave}
               />
             )}
           </For>

@@ -1,5 +1,6 @@
 import type { JSX } from "@solidjs/web";
 import { defineComponent } from "openui-solid";
+import { Show } from "solid-js";
 import {
   MetricIndicatorInlineSchema,
   MetricIndicatorWithStrikethroughSchema,
@@ -17,29 +18,36 @@ interface MetricProps {
 
 /** One metric block; `inline` keeps the subtext on the value's line. */
 function Metric(props: MetricProps & { inline: boolean }): JSX.Element {
-  const subtext = () =>
-    props.subtext ? <div class="oui-metric__subtext">{props.subtext}</div> : null;
+  // Rendered in one of two places depending on `inline`; `<Show>` keeps the element in place
+  // while the subtext streams in.
+  const subtext = () => (
+    <Show when={props.subtext}>
+      <div class="oui-metric__subtext">{props.subtext}</div>
+    </Show>
+  );
   return (
     <div class={["oui-metric", { "oui-metric--inline": props.inline }]}>
       <div class="oui-metric__row">
         <div class="oui-metric__value">{props.value}</div>
-        {!props.inline && props.previousValue ? (
+        <Show when={!props.inline && props.previousValue}>
           <div class="oui-metric__previous">{props.previousValue}</div>
-        ) : null}
-        {props.trend ? (
-          <div
-            class={[
-              "oui-metric__trend",
-              props.trend.direction === "up" ? "oui-metric__trend--up" : "oui-metric__trend--down",
-            ]}
-          >
-            {props.trend.direction === "up" ? "+" : "-"}
-            {props.trend.value}%
-          </div>
-        ) : null}
-        {props.inline ? subtext() : null}
+        </Show>
+        <Show when={props.trend}>
+          {(trend) => (
+            <div
+              class={[
+                "oui-metric__trend",
+                trend().direction === "up" ? "oui-metric__trend--up" : "oui-metric__trend--down",
+              ]}
+            >
+              {trend().direction === "up" ? "+" : "-"}
+              {trend().value}%
+            </div>
+          )}
+        </Show>
+        <Show when={props.inline}>{subtext()}</Show>
       </div>
-      {props.inline ? null : subtext()}
+      <Show when={!props.inline}>{subtext()}</Show>
     </div>
   );
 }
