@@ -1,86 +1,99 @@
-import { BuiltinActionType, Renderer, type ActionEvent } from "openui-solid";
-import { openuiLibrary } from "openui-solid-ui";
-import { createSignal, For, onSettled, Show, type Accessor } from "solid-js";
-import { acknowledgement, sampleFor, SAMPLES, type Sample } from "./samples";
+// The chat page: owns the conversation state and the send / stop flow. The pieces live beside it.
+import { BuiltinActionType, type ActionEvent } from "openui-solid";
+import { createSignal, createStore, For, onSettled, Show } from "solid-js";
+import { ChatTurn } from "./ChatTurn";
+import { Composer } from "./Composer";
+import { createFollowScroll } from "./followScroll";
+import { frameBatch } from "./frameBatch";
+import { Header } from "./Header";
+import type { LibraryName } from "./libraries";
+import { SampleList } from "./SampleList";
+import { acknowledgement, sampleFor, type Sample } from "./samples";
 import { live, replay, type ChatMessage } from "./stream";
-import { tools } from "./tools";
-
-type Mode = "replay" | "live";
-
-interface Turn {
-  id: number;
-  prompt: string;
-  /** The model's OpenUI Lang so far. */
-  text: Accessor<string>;
-  streaming: Accessor<boolean>;
-  error: Accessor<string | null>;
-  source: Mode;
-  /** The live model that answered, for the source panel. */
-  model: string;
-}
+import { createTheme } from "./theme";
+import type { Mode, Turn } from "./turn";
+import { Welcome } from "./Welcome";
 
 let nextId = 0;
 
 export function App() {
   const [turns, setTurns] = createSignal<Turn[]>([]);
   const [mode, setMode] = createSignal<Mode>("replay");
-  const [speed, setSpeed] = createSignal(220);
+  const [speed, setSpeed] = createSignal(180);
   const [showSource, setShowSource] = createSignal(true);
-  const [theme, setTheme] = createSignal<"light" | "dark">(
-    window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light",
-  );
-  const [draft, setDraft] = createSignal("");
   // Which model Live mode streams from (configured on the server, see server/chatApi.ts).
   const [liveModel, setLiveModel] = createSignal("Claude");
   const [busy, setBusy] = createSignal(false);
+  const { theme, toggle: toggleTheme } = createTheme();
+  const follow = createFollowScroll();
   let controller: AbortController | null = null;
-  let scroller: HTMLElement | undefined;
 
   onSettled(() => {
-    document.documentElement.dataset.theme = theme();
     fetch("/api/info")
       .then((r) => r.json() as Promise<{ provider: string; model: string }>)
       .then((info) => setLiveModel(info.provider === "Claude" ? "Claude" : info.model))
       .catch(() => {});
   });
 
-  const toggleTheme = () => {
-    const next = theme() === "dark" ? "light" : "dark";
-    setTheme(next);
-    document.documentElement.dataset.theme = next;
-  };
-
   const history = (): ChatMessage[] =>
     turns().flatMap((t) => [
       { role: "user" as const, content: t.prompt },
-      ...(t.text() ? [{ role: "assistant" as const, content: t.text() }] : []),
+      ...(t.text ? [{ role: "assistant" as const, content: t.text }] : []),
     ]);
 
   /** Ask: stream an answer (recorded or live) into a new turn. */
-  async function ask(prompt: string, recorded?: string) {
+  async function ask(prompt: string, recorded?: Pick<Sample, "answer" | "library">) {
     if (busy() || !prompt.trim()) return;
-    const [text, setText] = createSignal("");
-    const [streaming, setStreaming] = createSignal(true);
-    const [error, setError] = createSignal<string | null>(null);
     const source = mode();
-    const turn: Turn = { id: ++nextId, prompt, text, streaming, error, source, model: liveModel() };
+    // Live answers follow the standard prompt (src/prompt.ts); recordings name their own library.
+    const recording = source === "replay" ? (recorded ?? sampleFor(prompt)) : undefined;
+    const library: LibraryName = recording?.library ?? "standard";
+    const [turn, setTurn] = createStore<Turn>({
+      id: ++nextId,
+      prompt,
+      source,
+      library,
+      model: liveModel(),
+      startedAt: performance.now(),
+      text: "",
+      streaming: true,
+      error: null,
+      endedAt: null,
+      stoppedAt: null,
+    });
     const messages = [...history(), { role: "user" as const, content: prompt }];
     setTurns((all) => [...all, turn]);
-    setDraft("");
     setBusy(true);
-    controller = new AbortController();
-    queueMicrotask(() => scroller?.scrollTo({ top: scroller.scrollHeight, behavior: "smooth" }));
+    follow.pin();
+    const { signal } = (controller = new AbortController());
+
+    // The text received so far, kept here because signal and store reads lag behind their writes.
+    let received = "";
+    const batch = frameBatch((chunk) => {
+      received += chunk;
+      setTurn((t) => {
+        t.text = received;
+      });
+    });
+    let failure: string | null = null;
 
     try {
-      const chunks =
-        source === "live"
-          ? live(messages, controller.signal)
-          : replay(recorded ?? sampleFor(prompt).answer, controller.signal, speed);
-      for await (const chunk of chunks) setText((t) => t + chunk);
+      const chunks = recording ? replay(recording.answer, signal, speed) : live(messages, signal);
+      for await (const chunk of chunks) batch.push(chunk);
     } catch (e) {
-      if (!controller.signal.aborted) setError(e instanceof Error ? e.message : String(e));
+      if (!signal.aborted) failure = e instanceof Error ? e.message : String(e);
     } finally {
-      setStreaming(false);
+      batch.flush();
+      setTurn((t) => {
+        t.streaming = false;
+        t.endedAt = performance.now();
+        if (signal.aborted) t.stoppedAt = received.length;
+        if (failure) {
+          t.error = received
+            ? `${failure} The answer stops after ${received.length} characters and is incomplete.`
+            : failure;
+        }
+      });
       setBusy(false);
       controller = null;
     }
@@ -97,7 +110,11 @@ export function App() {
     }
     if (event.type !== BuiltinActionType.ContinueConversation) return;
     const message = event.humanFriendlyMessage;
-    if (mode() === "replay") return void ask(message, acknowledgement(message, event.formState));
+    // A follow-up suggestion (FollowUpBlock) arrives here too, with its text as the message.
+    if (mode() === "replay") {
+      const answer = acknowledgement(message, event.formState);
+      return void ask(message, { answer, library: "standard" });
+    }
     const context =
       event.formState && Object.keys(event.formState).length
         ? `\n\n[Current UI state: ${JSON.stringify(event.formState)}]`
@@ -105,179 +122,57 @@ export function App() {
     void ask(message + context);
   }
 
-  const pick = (sample: Sample) => void ask(sample.prompt, sample.answer);
+  const pick = (sample: Sample) => void ask(sample.prompt, sample);
 
   return (
     <div class="app">
-      <header class="app__header">
-        <div class="brand">
-          <span class="brand__mark" aria-hidden="true" />
-          <span class="brand__name">OpenUI</span>
-          <span class="brand__x">×</span>
-          <span class="brand__name">Solid</span>
-        </div>
-        <div class="toolbar">
-          <div class="segmented" role="radiogroup" aria-label="Answer source">
-            <button
-              type="button"
-              role="radio"
-              aria-checked={mode() === "replay" ? "true" : "false"}
-              class={{ active: mode() === "replay" }}
-              onClick={() => setMode("replay")}
-            >
-              Replay
-            </button>
-            <button
-              type="button"
-              role="radio"
-              aria-checked={mode() === "live" ? "true" : "false"}
-              class={{ active: mode() === "live" }}
-              onClick={() => setMode("live")}
-            >
-              Live · {liveModel()}
-            </button>
+      <Header
+        mode={mode()}
+        onMode={setMode}
+        liveModel={liveModel()}
+        speed={speed()}
+        onSpeed={setSpeed}
+        showSource={showSource()}
+        onShowSource={setShowSource}
+        theme={theme()}
+        onToggleTheme={toggleTheme}
+      />
+
+      <div class="app__stage">
+        <main class="app__main" ref={follow.scroller} onScroll={follow.onScroll}>
+          <div class="app__content" ref={follow.content}>
+            <Show when={turns().length === 0}>
+              <Welcome onPick={pick} />
+            </Show>
+            <div class="turns" role="log" aria-live="polite" aria-busy={busy() ? "true" : "false"}>
+              <For each={turns()}>
+                {(turn) => <ChatTurn turn={turn} showSource={showSource()} onAction={onAction} />}
+              </For>
+            </div>
           </div>
-          <Show when={mode() === "replay"}>
-            <label class="speed">
-              <span>Speed</span>
-              <input
-                type="range"
-                min="40"
-                max="1200"
-                step="20"
-                value={speed()}
-                onInput={(e) => setSpeed(Number(e.currentTarget.value))}
-              />
-            </label>
-          </Show>
-          <label class="switch">
-            <input
-              type="checkbox"
-              checked={showSource()}
-              onChange={(e) => setShowSource(e.currentTarget.checked)}
-            />
-            <span>OpenUI Lang</span>
-          </label>
-          <button
-            type="button"
-            class="icon-button"
-            onClick={toggleTheme}
-            aria-label="Toggle dark mode"
-          >
-            {theme() === "dark" ? "☀" : "☾"}
+        </main>
+        <Show when={turns().length > 0 && !follow.following()}>
+          <button type="button" class="jump" onClick={follow.jump}>
+            ↓ Jump to latest
           </button>
-        </div>
-      </header>
-
-      <main class="app__main" ref={(el) => (scroller = el)}>
-        <Show
-          when={turns().length > 0}
-          fallback={
-            <section class="welcome">
-              <h1>Answers that are interfaces.</h1>
-              <p>
-                The model writes OpenUI Lang; <code>openui-solid</code> draws it as native Solid
-                components while it streams. Pick a prompt, or switch to <strong>Live</strong> and
-                ask anything.
-              </p>
-              <div class="samples">
-                <For each={SAMPLES}>
-                  {(sample) => (
-                    <button type="button" class="sample" onClick={() => pick(sample)}>
-                      <span class="sample__prompt">{sample.prompt}</span>
-                      <span class="sample__hint">{sample.hint}</span>
-                    </button>
-                  )}
-                </For>
-              </div>
-            </section>
-          }
-        >
-          <For each={turns()}>
-            {(turn) => (
-              <article class="turn">
-                <div class="bubble">{turn.prompt}</div>
-                <div class={["answer", { "answer--with-source": showSource() }]}>
-                  <div class="answer__ui" data-theme={theme()}>
-                    <Show when={turn.error()}>
-                      {(message) => <div class="error">{message()}</div>}
-                    </Show>
-                    <Renderer
-                      response={turn.text()}
-                      isStreaming={turn.streaming()}
-                      library={openuiLibrary}
-                      toolProvider={tools}
-                      onAction={onAction}
-                    />
-                    <Show when={turn.streaming() && !turn.text()}>
-                      <div class="thinking" aria-label="Waiting for the first chunk">
-                        <span />
-                        <span />
-                        <span />
-                      </div>
-                    </Show>
-                  </div>
-                  <Show when={showSource()}>
-                    <aside class="answer__source" aria-label="Streamed OpenUI Lang">
-                      <div class="answer__source-head">
-                        <span>OpenUI Lang</span>
-                        <span>
-                          {turn.text().length} chars
-                          {turn.streaming() ? " · streaming" : ""}
-                          {turn.source === "live" ? ` · ${turn.model}` : " · replay"}
-                        </span>
-                      </div>
-                      <pre>
-                        {turn.text()}
-                        <Show when={turn.streaming()}>
-                          <span class="caret" />
-                        </Show>
-                      </pre>
-                    </aside>
-                  </Show>
-                </div>
-              </article>
-            )}
-          </For>
         </Show>
-      </main>
+      </div>
 
-      <form
-        class="composer"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void ask(draft());
-        }}
-      >
-        <textarea
-          rows="1"
-          placeholder={
-            mode() === "live"
-              ? `Ask ${liveModel()} for anything: a dashboard, a form, a comparison…`
-              : "Replay mode plays recorded answers; switch to Live for your own prompts"
-          }
-          value={draft()}
-          onInput={(e) => setDraft(e.currentTarget.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
-              e.preventDefault();
-              void ask(draft());
-            }
-          }}
+      <footer class="app__footer">
+        <Show when={turns().length > 0}>
+          <div class="try-another">
+            <span>Try another</span>
+            <SampleList compact disabled={busy()} onPick={pick} />
+          </div>
+        </Show>
+        <Composer
+          mode={mode()}
+          liveModel={liveModel()}
+          busy={busy()}
+          onSend={(prompt) => void ask(prompt)}
+          onStop={stop}
         />
-        <Show
-          when={busy()}
-          fallback={
-            <button type="submit" class="send" disabled={!draft().trim()}>
-              Send
-            </button>
-          }
-        >
-          <button type="button" class="send send--stop" onClick={stop}>
-            Stop
-          </button>
-        </Show>
-      </form>
+      </footer>
     </div>
   );
 }

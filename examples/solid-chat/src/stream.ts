@@ -1,9 +1,15 @@
 // Two sources of streamed text: a recorded answer replayed at model speed, or the live model.
 
+/** Resolves after `ms`, or as soon as `signal` aborts; either way no timer or listener is left. */
 const sleep = (ms: number, signal: AbortSignal) =>
   new Promise<void>((resolve) => {
-    const id = setTimeout(resolve, ms);
-    signal.addEventListener("abort", () => (clearTimeout(id), resolve()), { once: true });
+    const done = () => {
+      clearTimeout(id);
+      signal.removeEventListener("abort", done);
+      resolve();
+    };
+    const id = setTimeout(done, ms);
+    signal.addEventListener("abort", done, { once: true });
   });
 
 /**

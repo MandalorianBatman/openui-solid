@@ -1,17 +1,27 @@
 // Recorded answers for replay mode: streamed chunk by chunk exactly as a model would, so the
-// renderer can be judged without an API key. The first six are OpenUI's own prompt examples
-// (openuiExamples); the last two exercise state, queries and actions.
-import { openuiExamples } from "openui-solid-ui";
+// renderer can be judged without an API key. Two exercise state, queries and actions; the rest are
+// OpenUI's own prompt examples (openuiExamples, and for the chat library openuiChatExamples).
+// Longer answers come first: they show streaming best.
+import { openuiChatExamples, openuiExamples } from "openui-solid-ui";
+import type { LibraryName } from "./libraries";
 
 export interface Sample {
   id: string;
   prompt: string;
   hint: string;
+  /** Which component library the answer is written for. */
+  library: LibraryName;
   answer: string;
 }
 
-/** An official example without its "Example N — title:" heading. */
-const official = (n: number) => openuiExamples[n]!.replace(/^Example \d+ — [^\n]*\n\n/, "").trim();
+const HEADING = /^Example \d+ — ([^\n]*?):?\n\n/;
+
+/** An official example, found by the start of its heading title and returned without the heading. */
+function official(examples: string[], title: string): string {
+  const example = examples.find((text) => HEADING.exec(text)?.[1]?.startsWith(title));
+  if (!example) throw new Error(`No official example titled "${title}".`);
+  return example.replace(HEADING, "").trim();
+}
 
 const SUPPORT_QUEUE = `$status = "all"
 root = Stack([title, kpis, filter, ticketsCard])
@@ -45,44 +55,71 @@ export const SAMPLES: Sample[] = [
     id: "queue",
     prompt: "Show me the support queue and let me filter it",
     hint: "Query · $state · @Filter · @Each",
+    library: "standard",
     answer: SUPPORT_QUEUE,
   },
   {
     id: "plan",
     prompt: "Help me pick a plan for my team",
     hint: "$state · @Set · expressions",
+    library: "standard",
     answer: PLAN_BUILDER,
   },
   {
-    id: "chart",
-    prompt: "Compare Q4 revenue for our two products",
-    hint: "BarChart · Series",
-    answer: official(1),
+    id: "paris",
+    prompt: "Tell me about Paris",
+    hint: "SectionBlock · sources · cited text",
+    library: "chat",
+    answer: official(openuiChatExamples, "Informational response"),
   },
   {
-    id: "form",
-    prompt: "I want to contact your team",
-    hint: "Form · validation",
-    answer: official(2),
+    id: "languages",
+    prompt: "Top programming languages, and what to ask next",
+    hint: "Table · FollowUpBlock",
+    library: "chat",
+    answer: official(openuiChatExamples, "Table with follow-ups"),
   },
-  { id: "tabs", prompt: "React vs Vue, briefly", hint: "Tabs · Callout", answer: official(3) },
   {
     id: "kpis",
     prompt: "How is the business doing this month?",
     hint: "Card blocks · Icons",
-    answer: official(4),
-  },
-  {
-    id: "table",
-    prompt: "Which programming languages are most popular?",
-    hint: "Table",
-    answer: official(0),
+    library: "standard",
+    answer: official(openuiExamples, "KPI and product cards"),
   },
   {
     id: "roster",
     prompt: "Set up my team roster and preferences",
     hint: "EditableTable · Chips",
-    answer: official(5),
+    library: "standard",
+    answer: official(openuiExamples, "Editable table and a selection form"),
+  },
+  {
+    id: "form",
+    prompt: "I want to contact your team",
+    hint: "Form · validation",
+    library: "standard",
+    answer: official(openuiExamples, "Form with validation"),
+  },
+  {
+    id: "tabs",
+    prompt: "React vs Vue, briefly",
+    hint: "Tabs · Callout",
+    library: "standard",
+    answer: official(openuiExamples, "Tabs with mixed content"),
+  },
+  {
+    id: "table",
+    prompt: "Which programming languages are most popular?",
+    hint: "Table",
+    library: "standard",
+    answer: official(openuiExamples, "Table (column-oriented)"),
+  },
+  {
+    id: "chart",
+    prompt: "Compare Q4 revenue for our two products",
+    hint: "BarChart · Series",
+    library: "standard",
+    answer: official(openuiExamples, "Bar chart"),
   },
 ];
 
