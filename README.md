@@ -1,127 +1,199 @@
 # openui-solid
 
-**OpenUI Lang, rendered natively in Solid 2, while it streams.**
+**OpenUI Lang, rendered by Solid 2 while it streams.**
+
+[OpenUI](https://www.openui.com) lets a model answer with an interface instead of text: it writes a few lines of OpenUI Lang, and a renderer turns them into components. OpenUI has renderers for React, Vue, Svelte, Angular, SwiftUI and Compose; this repository adds Solid 2. `openui-solid` draws the answer with native Solid components on OpenUI's own runtime, and `openui-solid-ui` provides OpenUI's standard and chat component libraries with the same system prompts as the React library.
 
 **Demo:** [watch the video](https://youtu.be/Ajjdoav0KUE)
 
-[OpenUI](https://www.openui.com) lets a model answer with an interface instead of a wall of text: it writes a few lines of OpenUI Lang, and a renderer turns them into real UI. OpenUI renders in React, Vue, Svelte, Angular, SwiftUI and Compose. This repo adds **Solid**.
-
 ```
 root = Card([h, s, b])
-h = CardHeader("All green")
-s = TextContent("188 tests passed", "large-heavy")
-b = Button("Ship it", @ToAssistant("Ship it"))
+h = CardHeader("Release check")
+s = TextContent("All checks passed.", "large-heavy")
+b = Button("Ship it", Action([@ToAssistant("Ship it")]))
 ```
 
-↓ streamed into `<Renderer>` ↓ native Solid components, updated in place chunk by chunk.
+Streamed into `<Renderer>`, each statement appears as it arrives, and elements already drawn stay in place while the rest of the answer comes in.
 
-## Quick Start
+## Run the example
 
-Requires Node 22.12+ (developed and tested on Node 24.14) and pnpm (`npm i -g pnpm`).
+With Node `^22.22.2 || ^24.15.0 || >=26` and pnpm (`npm i -g pnpm`):
 
 ```sh
-git clone https://github.com/MandalorianBatman/openui-solid.git
-cd openui-solid
-pnpm install
-pnpm dev
+git clone https://github.com/MandalorianBatman/openui-solid.git && cd openui-solid
+pnpm install && pnpm dev
 ```
 
-Open http://localhost:5173. **Replay** mode works immediately: pick a prompt and watch the answer stream in, with the OpenUI Lang source beside it. For **Live** mode, give the dev server a model key, then restart it:
+Open http://localhost:5173. **Replay** mode needs no API key: pick a prompt and a recorded answer streams in at model speed, with the OpenUI Lang source beside the rendered UI (two of the recordings use the chat library). **Live** mode needs a model key in `examples/solid-chat/.env`; see the [example's README](examples/solid-chat/README.md).
+
+## Evidence
+
+Every row can be checked with the command or test named.
+
+| Area          | Fact                                                                                                                                    | Check                                                                 |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Spec coverage | 59/59 program cases and 12/12 interaction checks of OpenUI's own 1.0 conformance fixtures, each program run one-shot and streamed       | `pnpm conformance`; [`spec/CONFORMANCE.md`](spec/CONFORMANCE.md)      |
+| Spec coverage | 71 further tests for spec sections without a fixture; 5 of them document deviations inherited from `@openuidev/lang-core` 1.3.0         | `packages/solid-lang/src/__tests__/spec/`                             |
+| Spec coverage | The standard library (82 components) and the chat library generate system prompts byte-equal to `@openuidev/react-ui` 0.20.3            | `openuiLibrary.test.tsx`, `chatPrompt.test.ts` in `packages/solid-ui` |
+| Streaming     | Elements already drawn keep their DOM nodes while later chunks arrive                                                                   | `streaming.test.tsx`, `streamingIdentity.test.tsx`                    |
+| Streaming     | A streamed list of 10 children mounts each child once                                                                                   | `renderNode.test.tsx`                                                 |
+| Streaming     | Typing in one field of a 20-field form re-runs one field reader, not twenty; focus and caret survive later chunks                       | `typingCost.test.tsx`                                                 |
+| Streaming     | Markdown is rendered block by block: finished paragraphs keep their nodes                                                               | `markdown.test.tsx`                                                   |
+| Code          | Over 700 tests in the two packages (browser and server rendering), plus 5 expected failures that pin the lang-core deviations           | `pnpm test`                                                           |
+| Code          | Same architecture and public API as the official Vue, Svelte and Angular bindings: a Solid view layer over lang-core's renderer runtime | `packages/solid-lang/src/index.ts`, `exports.test.ts`                 |
+| Code          | No Solid dev warnings while mounting, streaming, writing state, loading a query and calling host callbacks that read signals            | `devDiagnostics.test.tsx`                                             |
+
+## Use it in your app
+
+The packages are not on npm yet. Use them from this repository in one of two ways:
+
+- **In the workspace.** Copy `examples/solid-chat` to `examples/my-app` (every folder under `examples/` is a workspace package), change `name` in the copy's `package.json` (otherwise two workspace packages share the name `solid-chat-example` and the root `pnpm dev` filter matches both), keep its `"openui-solid": "workspace:*"` and `"openui-solid-ui": "workspace:*"` dependencies, and run `pnpm install`. Vite compiles the packages from source.
+- **As tarballs, in any Solid 2 project.** In this repository, run `pnpm pack` in `packages/solid-lang` and in `packages/solid-ui` (each builds the package first). In your project, install both `.tgz` files with `solid-js@^2 @solidjs/web@^2 zod`, for example `npm install ../openui-solid/packages/solid-lang/openui-solid-0.1.0.tgz ../openui-solid/packages/solid-ui/openui-solid-ui-0.1.0.tgz solid-js@^2 @solidjs/web@^2 zod`. This works with npm and pnpm.
+
+### Once published
 
 ```sh
-cp examples/solid-chat/.env.example examples/solid-chat/.env
-# then set ONE of:
-#   MINIMAX_API_KEY=...    MiniMax via its Anthropic-compatible API (default MiniMax-M3, first text in ~1s)
-#   ANTHROPIC_API_KEY=...  Claude (default claude-opus-5-5); or run `ant auth login` instead of a key
+pnpm add openui-solid openui-solid-ui zod solid-js @solidjs/web
 ```
 
-`OPENUI_MODEL` picks another model for the active provider. Live answers can be interacted with like replayed ones: a form the model writes validates, and submitting it sends the values back to the model, which answers with the next interface.
+### The code
 
-**Real photos and live web results.** The demo gives the model two tools through OpenUI Lang's `Query()`: `search_images` (freely licensed photos from Wikimedia Commons, no key needed) and `web_search` (current pages via MiniMax search, with a MiniMax key). The model writes, for example, `photos = Query("search_images", { query: "red panda" }, { images: [] })` and binds `ImageGallery(photos.images)` or `ImageBlock(photos.images[0].src, "Red panda")`; the page runs the queries when the answer is complete and the photos fill in. The model never types an image URL itself, so there are no broken invented links. See [`examples/solid-chat/server/searchTools.ts`](examples/solid-chat/server/searchTools.ts) and [`src/prompt.ts`](examples/solid-chat/src/prompt.ts).
+On the server, build the system prompt and send it with each request to your model. Plain Node can import the package for this:
 
-## Packages
+```ts
+import { openuiLibrary, openuiPromptOptions } from "openui-solid-ui";
 
-| Package                                      | What it is                                                                                                                                                                                                                                               |
-| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`openui-solid`](packages/solid-lang)        | The renderer: `<Renderer>`, `defineComponent`, `createLibrary`, `useStateField`, form validation, actions, queries. Built on OpenUI's own runtime (`@openuidev/lang-core`), the same way the official Vue and Svelte packages are.                       |
-| [`openui-solid-ui`](packages/solid-ui)       | OpenUI's standard component library (all 82 components: layout, content, forms, tables, charts, card blocks) as Solid components, with **the same schemas and system prompt** as `@openuidev/react-ui`. The same model answer renders here and in React. |
-| [`examples/solid-chat`](examples/solid-chat) | A chat whose answers are live interfaces: MiniMax or Claude streams OpenUI Lang, or recorded answers replay at model speed with no API key.                                                                                                              |
+export const systemPrompt = openuiLibrary.prompt(openuiPromptOptions);
+```
 
-## Usage
-
-The packages are not on npm yet. Today the dependable way to use them is inside this workspace: copy [`examples/solid-chat`](examples/solid-chat) to `examples/my-app` (any folder under `examples/` is a workspace package), keep its `"openui-solid": "workspace:*"` and `"openui-solid-ui": "workspace:*"` dependencies, and run `pnpm install`. Vite compiles the packages from source, so there is no build step.
-
-Once published, this becomes `pnpm add openui-solid openui-solid-ui zod solid-js @solidjs/web` in any Solid 2 app.
+In the app, give `<Renderer>` the text received so far and say whether more is coming:
 
 ```tsx
-import { BuiltinActionType, Renderer } from "openui-solid";
-import { openuiLibrary, openuiPromptOptions } from "openui-solid-ui";
+import { BuiltinActionType, Renderer, type ActionEvent } from "openui-solid";
+import { openuiLibrary } from "openui-solid-ui";
 import "openui-solid-ui/styles.css";
+import { createSignal } from "solid-js";
 
-// Server side: the system prompt that teaches the model these components.
-const systemPrompt = openuiLibrary.prompt(openuiPromptOptions);
+export function Chat() {
+  const [text, setText] = createSignal("");
+  const [streaming, setStreaming] = createSignal(false);
 
-// Client side: draw the answer while it streams.
-<Renderer
-  response={text()} // the model's output so far
-  isStreaming={streaming()} // interactions wait until the answer is complete
-  library={openuiLibrary}
-  onAction={(e) => {
-    if (e.type === BuiltinActionType.OpenUrl)
-      window.open(String(e.params.url), "_blank", "noopener");
-    else if (e.type === BuiltinActionType.ContinueConversation) send(e.humanFriendlyMessage);
-  }}
-  toolProvider={{ list_tickets: async (args) => api.tickets(args) }} // for Query(...)
-/>;
+  // Append each chunk of the model's answer to `text`; the Renderer draws it as it grows.
+  async function ask(question: string) {
+    setText("");
+    setStreaming(true);
+    const response = await fetch("/api/chat", { method: "POST", body: question });
+    const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
+    for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
+      const value = chunk.value;
+      setText((previous) => previous + value);
+    }
+    setStreaming(false);
+  }
+
+  function onAction(event: ActionEvent) {
+    if (event.type === BuiltinActionType.OpenUrl) {
+      window.open(String(event.params.url), "_blank", "noopener");
+    } else if (event.type === BuiltinActionType.ContinueConversation) {
+      void ask(event.humanFriendlyMessage); // a button, form or follow-up asked the assistant
+    }
+  }
+
+  return (
+    <Renderer
+      response={text()}
+      isStreaming={streaming()}
+      library={openuiLibrary}
+      onAction={onAction}
+      toolProvider={tools}
+    />
+  );
+}
+
+// Answers `Query("list_tickets", ...)` calls in the model's program.
+const tools = {
+  list_tickets: (args: Record<string, unknown>) =>
+    fetch("/api/tools/list_tickets", { method: "POST", body: JSON.stringify(args) }).then((r) =>
+      r.json(),
+    ),
+};
 ```
 
-Define your own components with `defineComponent` and `createLibrary`: see the [`openui-solid` README](packages/solid-lang/README.md#quick-start).
+The example app's version of this is [`examples/solid-chat/src/Answer.tsx`](examples/solid-chat/src/Answer.tsx). To define your own components, see [`openui-solid`](packages/solid-lang/README.md); for the component libraries, theming and the security model, see [`openui-solid-ui`](packages/solid-ui/README.md).
+
+## What is specific to Solid
+
+- **Components run once.** A component's body runs when the element mounts; later chunks update its props through Solid's fine-grained reactivity, and elements already drawn keep their DOM nodes (`streaming.test.tsx`, `streamingIdentity.test.tsx`).
+- **Children stay mounted.** `<RenderNode value>` and `renderNode(() => value)` draw child lists by position, so a chunk that appends a child mounts only that child; the plain-value form used in React re-creates the children on every chunk (`renderNode.test.tsx`).
+- **State is read per key.** The runtime's state is reconciled into a Solid store, so a field reader re-runs only when its own field changes (`typingCost.test.tsx`).
+- **Errors stay local.** Each element has an `Errored` boundary: a component that throws keeps its last good render on screen and is retried when its input changes (`errorBoundary.test.tsx`).
+- **Callbacks follow the DOM.** `onError` and `onParseResult` are delivered once the DOM shows the render they describe (`commitTiming.test.tsx`).
 
 ## How it works
 
 ```
-model ──text chunks──▶ lang-core streaming parser ──▶ evaluated element tree ──▶ Solid components
-                         (OpenUI's own runtime:        (state, queries,           (fine-grained:
-                          parse, state, actions)        expressions)               only what changed updates)
+model text ──▶ lang-core runtime ─────────────────▶ openui-solid ─────────────▶ openui-solid-ui
+ (chunks)      parse, evaluate, $state,              <Renderer>: Solid memos,     components drawn
+               queries, actions, errors              store, element boundaries    with Solid
 ```
 
-- **Streaming.** Every chunk re-renders through Solid's fine-grained reactivity. Child arrays are drawn by position (`<For keyed={false}>`), an element a chunk leaves unchanged keeps its node (`rendersSame`), and a changed element of the same type updates its props in place. A title streaming from `"Hel"` to `"Hello"` is the same DOM node, updated; nothing above or beside it re-runs.
-- **The runtime.** `openui-solid` is a thin view layer over `@openuidev/lang-core/runtime`, which owns parsing, `$state`, `Query`/`Mutation`, actions (`@Set`, `@Reset`, `@Run`, `@ToAssistant`, `@OpenUrl`, custom actions), form state and error reporting. It is the same contract the official Vue and Svelte renderers use, so behaviour matches React's.
-- **Solid 2.** Built for Solid 2.0: split effects, `onSettled`, `<Errored>` boundaries per element, contexts as providers, and owned-write rules respected.
+`@openuidev/lang-core` is OpenUI's framework-independent runtime: on every chunk it parses and evaluates the program and returns the element tree, and it owns state, `Query`/`Mutation`, actions and error reporting. `openui-solid` (`packages/solid-lang`) binds it to Solid in about 1,200 lines of TypeScript: `useRendererRuntime.ts` turns the runtime's notifications into Solid signals and memos, `RenderNode.tsx` draws the tree, keeping unchanged elements and updating changed ones in place, and `context.ts` gives components the state and actions. `openui-solid-ui` (`packages/solid-ui`) is the component set the model's prompt describes.
+
+## Conformance
+
+`pnpm conformance` runs OpenUI's 1.0 conformance fixtures through `<Renderer>` and prints:
+
+```
+area       | program cases | interaction checks
+-----------|---------------|-------------------
+actions    | 10/10         | 9/9
+editing    | 5/5           | -
+entry      | 7/7           | -
+errors     | 12/12         | -
+evaluation | 9/9           | -
+grammar    | 7/7           | -
+state      | 5/5           | 3/3
+streaming  | 4/4           | -
+-----------|---------------|-------------------
+total      | 59/59         | 12/12
+
+spec feature tests: 71/71 pass (5 are known lang-core 1.3.0 deviations)
+```
+
+Each program case is rendered once with the whole text and once streamed (3 characters at a time, or the case's own `chunks.json`), and both are compared with the case's `expected.json`; the streamed DOM must equal the one-shot DOM. Interaction checks dispatch real DOM events. The fixtures are copied unchanged from [thesysdev/openui](https://github.com/thesysdev/openui/tree/main/spec/fixtures/1.0). The report is checked in as [`spec/conformance-report.json`](spec/conformance-report.json) and CI fails when it is out of date; a weekly workflow runs the suite against upstream's current fixtures. Method, details and the five inherited deviations: [`spec/CONFORMANCE.md`](spec/CONFORMANCE.md).
+
+## Known limits
+
+- **Hydration is not tested.** `renderToString` works, but the published `dist` builds are not compiled for hydration; an app that server-renders and hydrates should compile the packages from source (the `solid` export condition).
+- **Not included:** the React-only extras of `@openuidev/react-lang` (provenance, `useDataSources`, the preview renderer, observability hooks). The Vue and Svelte bindings omit them too.
+- **Queries wait for the end of the answer.** `Query(...)` tool calls run only once the answer has finished streaming (a lang-core rule); until then, tables and charts bound to them show a skeleton.
+- **A statement redefined mid-stream** is blank for a few chunks until its new definition is complete (lang-core).
+- **Inherited from lang-core 1.3.0:** five deviations from the written spec, and `onStateUpdate` firing twice per user edit ([`spec/CONFORMANCE.md`](spec/CONFORMANCE.md#known-deviations-inherited-from-lang-core-130)).
+- **Cost per chunk grows with the answer.** lang-core re-parses and re-evaluates the whole program on every chunk. Ordinary answers are not affected; very large answers render more slowly.
 
 ## Repository structure
 
 ```
-openui-solid/
-├── packages/
-│   ├── solid-lang/       # openui-solid: the Renderer, defineComponent, createLibrary, state, validation
-│   └── solid-ui/         # openui-solid-ui: the 82-component standard library and its styles
-├── examples/
-│   └── solid-chat/       # Chat app: live MiniMax/Claude answers or recorded replays
-├── spec/
-│   └── fixtures/         # OpenUI's 1.0 conformance fixtures, copied unchanged
-├── CONTRIBUTING.md
-└── LICENSE
+packages/solid-lang/    openui-solid: Renderer, defineComponent, createLibrary, state, validation
+packages/solid-ui/      openui-solid-ui: the standard and chat component libraries, styles
+examples/solid-chat/    the demo chat (Replay and Live modes)
+spec/fixtures/          OpenUI's 1.0 conformance fixtures, copied unchanged
+spec/CONFORMANCE.md     conformance method and results; conformance-report.json is the per-case report
 ```
 
-## Tests
+## Development
 
 ```sh
-pnpm test
+pnpm install
+pnpm build          # build both packages (dist/)
+pnpm test           # every test in both packages
+pnpm typecheck
+pnpm conformance    # conformance table; rewrites spec/conformance-report.json
+pnpm run ci         # lint, format check, tests and type-check in every package
 ```
 
-- **OpenUI's own 1.0 conformance suite**, run through the Solid `<Renderer>`: every interaction case (actions, `$state` bindings, forms, queries, mutations, custom actions) uses the same fixtures and runner design as react-lang. The fixtures live in [`spec/fixtures`](spec/fixtures/README.md), and `OPENUI_FIXTURES` points the runners at another fixture folder.
-- **Every conformance program, streamed** into the renderer in 3-character chunks (and the streaming cases in their own chunks): nothing throws mid-stream, and the final DOM equals a one-shot render.
-- **Streaming identity**: elements already drawn stay the same DOM nodes while later chunks land.
-- **Same prompt as React, byte for byte**: `openuiLibrary.prompt(openuiPromptOptions)` from `openui-solid-ui` is compared against the prompt generated by `@openuidev/react-ui` 0.20.3 (36,143 characters, identical), so a model answer written for OpenUI's React library renders here unchanged.
-- **The standard library**: all 82 components are defined, and all of OpenUI's prompt examples stream into `openui-solid-ui` without render errors.
-
-`pnpm run ci` runs lint, format check, tests and the type-check in every package.
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for adding components and regenerating fixtures.
 
 ## License and credits
 
-OpenUI, OpenUI Lang, the component schemas, prompt examples and conformance fixtures are by [Thesys](https://github.com/thesysdev/openui) (MIT). This project is MIT: see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE). OpenUI, OpenUI Lang, the component schemas, prompt text and examples, and the conformance fixtures are by [Thesys](https://github.com/thesysdev/openui) (MIT); their notice is in [`packages/solid-ui/LICENSE`](packages/solid-ui/LICENSE) and [`spec/fixtures/LICENSE-openui`](spec/fixtures/LICENSE-openui).
