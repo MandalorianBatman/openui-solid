@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { highlight, highlightLines, type TokenType } from "../highlight.js";
+import { highlight, highlightLines, isKnownLanguage, type TokenType } from "../highlight.js";
 
 /** The text of the tokens of `type`, in order. */
 const of = (code: string, language: string | undefined, type: TokenType) =>
@@ -150,5 +150,22 @@ describe("highlightLines", () => {
 
   it("returns one empty line for no code", () => {
     expect(highlightLines("", "js")).toEqual([[]]);
+  });
+});
+
+describe("isKnownLanguage", () => {
+  it("is true for a language with a grammar, whatever its case or padding", () => {
+    expect(isKnownLanguage("ts")).toBe(true);
+    expect(isKnownLanguage(" Python ")).toBe(true);
+  });
+
+  it("is false for any other name, including names an object inherits", () => {
+    for (const name of ["", "cobol", "constructor", "__proto__", "toString"]) {
+      expect(isKnownLanguage(name)).toBe(false);
+    }
+  });
+
+  it("highlights an inherited name with the generic grammar instead of failing", () => {
+    expect(of("if x", "constructor", "keyword")).toEqual(["if"]);
   });
 });

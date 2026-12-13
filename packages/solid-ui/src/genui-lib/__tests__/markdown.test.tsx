@@ -32,6 +32,8 @@ function shape(root: ParentNode): string {
       if (node instanceof Text) return node.data.trim();
       if (!(node instanceof Element)) return "";
       if (node.classList.contains("oui-md__block")) return shape(node);
+      // Highlighted code is token spans; the structure under test is the code element.
+      if (node.tagName === "CODE") return `<code>${node.textContent}</>`;
       const href = node.tagName === "A" ? ` href=${node.getAttribute("href")}` : "";
       return `<${node.tagName.toLowerCase()}${href}>${shape(node)}</>`;
     })

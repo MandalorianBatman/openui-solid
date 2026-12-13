@@ -101,7 +101,7 @@ The full list, with the light and dark values, is in [`src/styles/base.css`](src
 
 **Icons.** Icons are Lucide's, by name (`"circle-check"`, `"CircleCheck"` and `"circle_check"` are the same icon). The model may name any of them, so the set is loaded with one dynamic import on first use and lives in its own chunk (about 487 kB, 108 kB gzipped, in the example app's `vite build`), not in your main bundle. If the import fails, icons draw nothing and one warning is logged.
 
-**Code.** `CodeBlock` highlights with a small built-in tokenizer (`src/components/_shared/highlight.ts`, no dependency): JavaScript, TypeScript, JSON and JSONC, Python, shell (bash, sh, zsh), HTML, XML and SVG markup, CSS, SCSS, SQL, Go, Rust, Java and YAML. Other languages are drawn as plain text. It produces DOM text, never HTML, and code cut off mid-stream highlights as far as it goes. Colours come from the `--openui-code-*` tokens.
+**Code.** `CodeBlock` highlights with a small built-in tokenizer (`src/components/_shared/highlight.ts`, no dependency): JavaScript, TypeScript, JSON and JSONC, Python, shell (bash, sh, zsh), HTML, XML and SVG markup, CSS, SCSS, SQL, Go, Rust, Java and YAML. Other languages are drawn as plain text. Fenced code in markdown text is highlighted the same way (blocks over 20,000 characters stay plain). It produces DOM text, never HTML, and code cut off mid-stream highlights as far as it goes. Colours come from the `--openui-code-*` tokens.
 
 **Callouts.** A finished `Callout` is announced once: as `role="alert"` for errors and warnings, `role="status"` otherwise. While it streams it is not a live region.
 

@@ -8,7 +8,16 @@ import {
   type Token,
   type TokenizerAndRendererExtension,
 } from "marked";
-import { createMemo, For, Show, type Accessor } from "solid-js";
+import {
+  createMemo,
+  createSignal,
+  For,
+  isHydrating,
+  onSettled,
+  Show,
+  type Accessor,
+} from "solid-js";
+import { highlight, isKnownLanguage, type Token as CodeToken } from "./highlight.js";
 import { httpUrl, safeUrl, type UrlKind } from "./utils/safeUrl.js";
 
 /** A source a `[n]` in the text can point at: `n` is its 1-based position. */
@@ -161,6 +170,34 @@ function completeCitations(html: string, citations: readonly Citation[]): string
   });
 }
 
+// A fenced block as the sanitiser writes it: the class is checked by `restrictElement`, and the text
+// holds no `<`, so nothing but the code itself sits between the tags.
+const FENCED_CODE = /<pre><code class="language-([\w+-]+)">([^<]*)<\/code><\/pre>/g;
+const TEXT_ENTITIES: Record<string, string> = {
+  "&amp;": "&",
+  "&lt;": "<",
+  "&gt;": ">",
+  "&nbsp;": "\u00a0",
+};
+// Highlighting a block again on every chunk costs its length, so a longer one is drawn plain.
+const MAX_HIGHLIGHT_LENGTH = 20_000;
+
+const codeTokenHtml = ({ type, text }: CodeToken) =>
+  `<span class="oui-code__tok oui-code__tok--${type}">${escapeHtml(text)}</span>`;
+
+/**
+ * Sanitised HTML with the code of each fenced block of a known language drawn in token spans.
+ * The spans are written here, after sanitising, from the tokenizer's fixed types and escaped text.
+ */
+function highlightFences(html: string): string {
+  return html.replace(FENCED_CODE, (block, language: string, escaped: string) => {
+    if (escaped.length > MAX_HIGHLIGHT_LENGTH || !isKnownLanguage(language)) return block;
+    const code = escaped.replace(/&(?:amp|lt|gt|nbsp);/g, (entity) => TEXT_ENTITIES[entity]!);
+    const tokens = highlight(code, language).map(codeTokenHtml).join("");
+    return `<pre><code class="language-${language}">${tokens}</code></pre>`;
+  });
+}
+
 /** One top-level block to HTML. Reference links resolve against the whole document's table. */
 function renderBlock(raw: string, links: Links, citations: readonly Citation[]): string {
   // The server has no DOM to sanitise with, so it sends no model HTML at all: the text, escaped.
@@ -169,7 +206,8 @@ function renderBlock(raw: string, links: Links, citations: readonly Citation[]):
   const lexer = new Lexer(BLOCK_OPTIONS);
   // The lexer adds the definitions it finds, so it gets a copy of the shared table.
   lexer.tokens.links = { ...links };
-  return completeCitations(sanitize(Parser.parse(lexer.lex(raw), BLOCK_OPTIONS)), citations);
+  const html = highlightFences(sanitize(Parser.parse(lexer.lex(raw), BLOCK_OPTIONS)));
+  return completeCitations(html, citations);
 }
 
 function renderInline(text: string): string {
@@ -254,6 +292,15 @@ function sameLinks(a: Links, b: Links): boolean {
 const sameCitations = (a: Citation[], b: Citation[]) =>
   a.length === b.length && a.every((c, i) => c.label === b[i]?.label && c.href === b[i]?.href);
 
+/** The server sends escaped text and hydration leaves it in place, so the HTML is drawn once the page has settled. */
+function createDrawReady(): Accessor<boolean> {
+  const [ready, setReady] = createSignal(!isHydrating());
+  onSettled(() => {
+    setReady(true);
+  });
+  return ready;
+}
+
 const NO_LINKS: Links = {};
 const NO_CITATIONS: Citation[] = [];
 
@@ -285,7 +332,10 @@ export function Markdown(props: {
       }),
     { equals: sameCitations },
   );
-  const inlineHtml = createMemo(() => (props.inline ? renderInline(props.text ?? "") : ""));
+  const ready = createDrawReady();
+  const inlineHtml = createMemo(() =>
+    props.inline && ready() ? renderInline(props.text ?? "") : "",
+  );
   const lexed = createMemo(() => lexBlocks(props.inline ? "" : (props.text ?? "")));
   const links = createMemo(() => lexed().links, { equals: sameLinks });
   const blocks = createMemo(() => blocksOf(lexed().blocks));
@@ -300,11 +350,13 @@ export function Markdown(props: {
               const mayHaveReference = createMemo(() => raw().includes("["));
               const mayHaveCitation = createMemo(() => MENTIONS_CITATION.test(raw()));
               const html = createMemo(() =>
-                renderBlock(
-                  raw(),
-                  mayHaveReference() ? links() : NO_LINKS,
-                  mayHaveCitation() ? citations() : NO_CITATIONS,
-                ),
+                ready()
+                  ? renderBlock(
+                      raw(),
+                      mayHaveReference() ? links() : NO_LINKS,
+                      mayHaveCitation() ? citations() : NO_CITATIONS,
+                    )
+                  : "",
               );
               return <div class="oui-md__block" innerHTML={html()} />;
             }}

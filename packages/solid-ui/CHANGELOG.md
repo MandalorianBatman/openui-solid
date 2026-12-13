@@ -4,6 +4,7 @@
 
 ### Changes
 
+- Hydration: markdown that the server sent as escaped text is drawn as HTML once the page has settled after `hydrate()`, so a hydrated answer matches a client-only one (headings, lists, tables, highlighted code). Client-only renders are unchanged.
 - The chat library: `openuiChatLibrary` (root `Card`) with `openuiChatPromptOptions`, `openuiChatExamples`, `openuiChatAdditionalRules` and `openuiChatComponentGroups`. It adds `SectionBlock` (sections that open as they arrive and never override the user's choice), `FollowUpBlock` (suggestions that continue the conversation, inert while streaming) and Card `sources`, drawn as a numbered strip, with inline `[n]` citations in the card's text linking to them. `openuiChatLibrary.prompt(openuiChatPromptOptions)` writes the same system prompt as `@openuidev/react-ui` 0.20.3.
 - Every component definition is exported by name, including the chat library's `Chat…` variants, so a library of your own can be composed with `createLibrary`.
 - Markdown is sanitised with an allow-list of tags and attributes on a private DOMPurify instance: no scripts, styles, forms, iframes, media or SVG. Links keep only `http(s)`, `mailto` and `#fragment` targets and always open with `target="_blank" rel="noopener noreferrer"`; images load only from absolute `http(s)` URLs, lazily and without a referrer. A private `marked` instance means an app's `marked.use()` no longer changes what the library renders.
@@ -16,6 +17,7 @@
 - `Tabs` follows the tab being written while streaming and returns to the first tab when the stream ends; a tab the user picked always wins.
 - Lucide icons load through one dynamic import on first use, in their own chunk instead of the app's main bundle. Icon names are matched in kebab, Pascal or snake case.
 - `CodeBlock` highlights code with a built-in, dependency-free tokenizer (JavaScript, TypeScript, JSON, Python, shell, HTML/XML, CSS, SCSS, SQL, Go, Rust, Java, YAML), coloured by the `--openui-code-*` tokens.
+- Fenced code in markdown text, streaming or finished, is highlighted with the same tokenizer when its language is one of those (up to 20,000 characters per block; anything else stays plain). The spans are written after sanitising, from escaped text, so the sanitiser allow-list is unchanged.
 - Dark mode follows `prefers-color-scheme` automatically unless the root element has `data-theme="light"`; `data-theme="dark"` still works on any element.
 - A server build: the `node`, `worker` and `deno` export conditions point at `dist/server.js`, so plain Node can import the package to generate the system prompt and `renderToString` works. On the server, markdown-backed components send escaped text; the client draws the markdown.
 

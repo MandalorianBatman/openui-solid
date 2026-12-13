@@ -285,10 +285,20 @@ function tokenize(code: string, g: Grammar): Token[] {
   return tokens;
 }
 
+// Own keys only, so a language called `constructor` or `__proto__` finds no grammar.
+function grammarOf(language: string | undefined): Grammar | undefined {
+  const name = language?.trim().toLowerCase() ?? "";
+  return Object.hasOwn(grammars, name) ? grammars[name] : undefined;
+}
+
+/** Whether `language` (a Markdown fence name) has a grammar of its own rather than the generic one. */
+export function isKnownLanguage(language: string): boolean {
+  return grammarOf(language) !== undefined;
+}
+
 /** The tokens of `code` in `language` (a Markdown fence name; unknown languages get a generic grammar). */
 export function highlight(code: string, language?: string): Token[] {
-  const grammar = grammars[language?.trim().toLowerCase() ?? ""] ?? generic;
-  return tokenize(code, grammar);
+  return tokenize(code, grammarOf(language) ?? generic);
 }
 
 /** `highlight`, split into one token list per line (the newlines themselves are not tokens). */
