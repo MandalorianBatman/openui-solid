@@ -123,14 +123,14 @@ export const SAMPLES: Sample[] = [
   },
 ];
 
-/** The best recorded answer for a typed prompt (replay mode has no model). */
-export function sampleFor(prompt: string): Sample {
-  const exact = SAMPLES.find((s) => s.prompt === prompt);
+/** The best recorded answer in `samples` for a typed prompt (replay mode has no model). */
+export function sampleFor(samples: Sample[], prompt: string): Sample {
+  const exact = samples.find((s) => s.prompt === prompt);
   if (exact) return exact;
   const words = new Set(prompt.toLowerCase().match(/[a-z]+/g) ?? []);
-  let best = SAMPLES[0]!;
+  let best = samples[0]!;
   let bestScore = -1;
-  for (const s of SAMPLES) {
+  for (const s of samples) {
     const score = (s.prompt.toLowerCase().match(/[a-z]+/g) ?? []).filter((w) =>
       words.has(w),
     ).length;

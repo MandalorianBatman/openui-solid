@@ -1,5 +1,6 @@
-// The top bar: brand, Replay / Live switch, replay speed, source-panel toggle and theme button.
-import { Show } from "solid-js";
+// The top bar: brand, Replay / Live switch, live model picker, replay speed, source-panel toggle
+// and theme button.
+import { For, Show } from "solid-js";
 import type { Theme } from "./theme";
 import type { Mode } from "./turn";
 
@@ -7,6 +8,12 @@ export function Header(props: {
   mode: Mode;
   onMode: (mode: Mode) => void;
   liveModel: string;
+  /** False when the server has no model credentials: Live mode is then off. */
+  liveAvailable: boolean;
+  /** The models the server lets the page pick from (empty when there is no choice). */
+  models: string[];
+  onLiveModel: (model: string) => void;
+  busy: boolean;
   speed: number;
   onSpeed: (charsPerSecond: number) => void;
   showSource: boolean;
@@ -35,12 +42,32 @@ export function Header(props: {
           <button
             type="button"
             aria-pressed={props.mode === "live" ? "true" : "false"}
-            title="A real model answers: needs an API key in .env"
+            title={
+              props.liveAvailable
+                ? "A real model answers: needs an API key in .env"
+                : "Off: this server has no model API key"
+            }
+            disabled={!props.liveAvailable}
             onClick={() => props.onMode("live")}
           >
-            Live<span class="segmented__model"> · {props.liveModel}</span>
+            Live
+            <Show when={props.liveAvailable}>
+              <span class="segmented__model"> · {props.liveModel}</span>
+            </Show>
           </button>
         </div>
+        <Show when={props.mode === "live" && props.models.length > 1}>
+          <label class="model-pick">
+            <span>Model</span>
+            <select
+              value={props.liveModel}
+              disabled={props.busy}
+              onChange={(event) => props.onLiveModel(event.currentTarget.value)}
+            >
+              <For each={props.models}>{(model) => <option value={model}>{model}</option>}</For>
+            </select>
+          </label>
+        </Show>
         <Show when={props.mode === "replay"}>
           <label class="speed">
             <span>Speed</span>

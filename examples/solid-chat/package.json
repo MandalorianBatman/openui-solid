@@ -3,6 +3,11 @@
   "private": true,
   "type": "module",
   "description": "A chat whose answers are live Solid interfaces: OpenUI Lang streamed from MiniMax or Claude (or replayed) and drawn with openui-solid.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./prompt": "./src/prompt.ts",
+    "./server": "./server/index.ts"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",

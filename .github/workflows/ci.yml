@@ -37,4 +37,7 @@ jobs:
           git diff --exit-code spec/conformance-report.json
 
       - name: Run Example CI and Build
-        run: pnpm --filter solid-chat-example run ci && pnpm --filter solid-chat-example build
+        run: |
+          pnpm --filter solid-chat-example run ci && pnpm --filter solid-chat-example build
+          pnpm --filter solid-tutor-example run ci
+          pnpm --filter solid-tutor-example build && pnpm --filter solid-tutor-example build:server

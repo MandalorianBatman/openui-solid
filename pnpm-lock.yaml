@@ -130,6 +130,40 @@ importers:
         specifier: 'catalog:'
         version: 8.4.2(@types/node@24.19.5)
 
+  examples/solid-tutor:
+    dependencies:
+      '@anthropic-ai/sdk':
+        specifier: ^1.20.0
+        version: 1.20.0(zod@4.6.7)
+      '@solidjs/web':
+        specifier: 'catalog:'
+        version: 2.0.5(solid-js@2.0.5)
+      solid-chat-example:
+        specifier: workspace:*
+        version: link:../solid-chat
+      solid-js:
+        specifier: 'catalog:'
+        version: 2.0.5
+    devDependencies:
+      '@babel/core':
+        specifier: 'catalog:'
+        version: 7.29.17
+      '@solidjs/babel-plugin':
+        specifier: 'catalog:'
+        version: 2.0.4(@babel/core@7.29.17)
+      '@solidjs/vite-plugin':
+        specifier: 'catalog:'
+        version: 3.0.1(@babel/core@7.29.17)(@solidjs/babel-plugin@2.0.4(@babel/core@7.29.17))(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)(vite@8.4.2(@types/node@24.19.5))
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.5
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.2(@types/node@24.19.5)
+
   packages/solid-lang:
     dependencies:
       '@openuidev/lang-core':

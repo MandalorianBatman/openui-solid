@@ -1,6 +1,5 @@
 import { render } from "@solidjs/web";
-import "openui-solid-ui/styles.css";
 import { App } from "./App";
-import "./app.css";
+import { showcase } from "./showcase";
 
-render(() => <App />, document.getElementById("root")!);
+render(() => <App edition={showcase} />, document.getElementById("root")!);

@@ -34,6 +34,7 @@ export function ChatTurn(props: {
         <AnswerWithPlaceholder
           text={props.turn.text}
           streaming={props.turn.streaming}
+          status={props.turn.status}
           library={libraries[props.turn.library]}
           onAction={props.onAction}
           onError={onError}

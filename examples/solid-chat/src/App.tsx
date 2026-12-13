@@ -1,8 +1,13 @@
 // The chat page: owns the conversation state and the send / stop flow. The pieces live beside it.
+// What changes between editions of the page (samples, first screen, prompt hint) comes in as
+// `edition`; src/showcase.tsx is this demo's.
 import { BuiltinActionType, type ActionEvent } from "openui-solid";
+import "openui-solid-ui/styles.css";
 import { createSignal, createStore, For, onSettled, Show } from "solid-js";
+import "./app.css";
 import { ChatTurn } from "./ChatTurn";
 import { Composer } from "./Composer";
+import type { Edition } from "./edition";
 import { createFollowScroll } from "./followScroll";
 import { frameBatch } from "./frameBatch";
 import { Header } from "./Header";
@@ -16,13 +21,19 @@ import { Welcome } from "./Welcome";
 
 let nextId = 0;
 
-export function App() {
+/** GET /api/info: the live model, or no provider when the server has no credentials. */
+type ServerInfo = { provider: null } | { provider: string; model: string; models?: string[] };
+
+export function App(props: { edition: Edition }) {
   const [turns, setTurns] = createSignal<Turn[]>([]);
   const [mode, setMode] = createSignal<Mode>("replay");
   const [speed, setSpeed] = createSignal(180);
   const [showSource, setShowSource] = createSignal(true);
-  // Which model Live mode streams from (configured on the server, see server/chatApi.ts).
+  // Which model Live mode streams from (configured on the server, see server/chatApi.ts), the
+  // others the server lets the page pick, and whether the server has credentials at all.
   const [liveModel, setLiveModel] = createSignal("Claude");
+  const [models, setModels] = createSignal<string[]>([]);
+  const [liveAvailable, setLiveAvailable] = createSignal(true);
   const [busy, setBusy] = createSignal(false);
   const { theme, toggle: toggleTheme } = createTheme();
   const follow = createFollowScroll();
@@ -30,8 +41,14 @@ export function App() {
 
   onSettled(() => {
     fetch("/api/info")
-      .then((r) => r.json() as Promise<{ provider: string; model: string }>)
-      .then((info) => setLiveModel(info.provider === "Claude" ? "Claude" : info.model))
+      .then((r) => r.json() as Promise<ServerInfo>)
+      .then((info) => {
+        if (info.provider === null) setLiveAvailable(false);
+        else if (info.models && info.models.length > 1) {
+          setModels(info.models);
+          setLiveModel(info.models.includes(info.model) ? info.model : info.models[0]!);
+        } else setLiveModel(info.provider === "Claude" ? "Claude" : info.model);
+      })
       .catch(() => {});
   });
 
@@ -46,18 +63,21 @@ export function App() {
     if (busy() || !prompt.trim()) return;
     const source = mode();
     // Live answers follow the standard prompt (src/prompt.ts); recordings name their own library.
-    const recording = source === "replay" ? (recorded ?? sampleFor(prompt)) : undefined;
+    const recording =
+      source === "replay" ? (recorded ?? sampleFor(props.edition.samples, prompt)) : undefined;
     const library: LibraryName = recording?.library ?? "standard";
+    const model = liveModel();
     const [turn, setTurn] = createStore<Turn>({
       id: ++nextId,
       prompt,
       source,
       library,
-      model: liveModel(),
+      model,
       startedAt: performance.now(),
       text: "",
       streaming: true,
       error: null,
+      status: null,
       endedAt: null,
       stoppedAt: null,
     });
@@ -78,7 +98,15 @@ export function App() {
     let failure: string | null = null;
 
     try {
-      const chunks = recording ? replay(recording.answer, signal, speed) : live(messages, signal);
+      const chunks = recording
+        ? replay(recording.answer, signal, speed)
+        : live(messages, signal, {
+            model: models().length ? model : undefined,
+            onStatus: (status) =>
+              setTurn((t) => {
+                t.status = status;
+              }),
+          });
       for await (const chunk of chunks) batch.push(chunk);
     } catch (e) {
       if (!signal.aborted) failure = e instanceof Error ? e.message : String(e);
@@ -130,6 +158,10 @@ export function App() {
         mode={mode()}
         onMode={setMode}
         liveModel={liveModel()}
+        liveAvailable={liveAvailable()}
+        models={models()}
+        onLiveModel={setLiveModel}
+        busy={busy()}
         speed={speed()}
         onSpeed={setSpeed}
         showSource={showSource()}
@@ -142,7 +174,9 @@ export function App() {
         <main class="app__main" ref={follow.scroller} onScroll={follow.onScroll}>
           <div class="app__content" ref={follow.content}>
             <Show when={turns().length === 0}>
-              <Welcome onPick={pick} />
+              <Welcome samples={props.edition.samples} onPick={pick}>
+                {props.edition.welcome()}
+              </Welcome>
             </Show>
             <div class="turns" role="log" aria-live="polite" aria-busy={busy() ? "true" : "false"}>
               <For each={turns()}>
@@ -162,12 +196,13 @@ export function App() {
         <Show when={turns().length > 0}>
           <div class="try-another">
             <span>Try another</span>
-            <SampleList compact disabled={busy()} onPick={pick} />
+            <SampleList samples={props.edition.samples} compact disabled={busy()} onPick={pick} />
           </div>
         </Show>
         <Composer
           mode={mode()}
           liveModel={liveModel()}
+          livePlaceholder={props.edition.livePlaceholder}
           busy={busy()}
           onSend={(prompt) => void ask(prompt)}
           onStop={stop}

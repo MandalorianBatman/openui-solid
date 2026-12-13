@@ -115,8 +115,14 @@ body {
   box-shadow: var(--openui-shadow);
 }
 
+.segmented button:disabled {
+  color: var(--openui-text-subtle);
+  cursor: not-allowed;
+}
+
 .speed,
-.switch {
+.switch,
+.model-pick {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -130,6 +136,15 @@ body {
 
 .switch input {
   accent-color: var(--openui-accent);
+}
+
+.model-pick select {
+  font: inherit;
+  color: inherit;
+  background: var(--openui-surface, transparent);
+  border: 1px solid var(--openui-border, currentColor);
+  border-radius: 6px;
+  padding: 2px 6px;
 }
 
 .icon-button {
@@ -547,6 +562,7 @@ body {
   .icon-button,
   .switch,
   .speed,
+  .model-pick,
   .send {
     min-height: 44px;
   }
@@ -560,13 +576,15 @@ body {
   }
 
   .switch input,
-  .speed input {
+  .speed input,
+  .model-pick select {
     min-height: 24px;
   }
 }
 
 @media (max-width: 700px) {
-  /* Two compact rows: brand, mode switch and theme; then the source toggle and replay speed. */
+  /* Two compact rows: brand, mode switch and theme; then the source toggle and replay speed (or,
+     in Live mode, the model picker). */
   .app__header {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
@@ -591,7 +609,8 @@ body {
 
   .segmented button,
   .switch,
-  .speed {
+  .speed,
+  .model-pick {
     min-height: 34px;
   }
 
@@ -607,7 +626,8 @@ body {
     grid-row: 2;
   }
 
-  .speed {
+  .speed,
+  .model-pick {
     grid-column: 2 / 4;
     grid-row: 2;
     justify-self: end;

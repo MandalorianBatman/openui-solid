@@ -17,6 +17,8 @@ export interface Turn {
   text: string;
   streaming: boolean;
   error: string | null;
+  /** Progress the server reports before the first text, e.g. "Reading docs/intro.md". */
+  status: string | null;
   /** performance.now() when the stream ended or was stopped. */
   endedAt: number | null;
   /** Characters received when the user pressed Stop; null if the answer was not stopped. */

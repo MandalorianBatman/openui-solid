@@ -13,7 +13,7 @@ pnpm install
 pnpm dev
 ```
 
-Open http://localhost:5173. **Replay** mode works without a key: pick a prompt and watch a recorded answer stream in at model speed, with the OpenUI Lang source beside it. For **Live** mode, copy `.env.example` to `.env`, set one key and restart the dev server. Live mode and the search tools run inside the Vite dev server (`pnpm dev`); a `vite build` / `vite preview` bundle has no `/api` routes and supports Replay only. The `/api` routes exist only in the Vite dev server and spend your API key, so do not expose the dev server to a network (`vite --host`) with a key configured.
+Open http://localhost:5173. **Replay** mode works without a key: pick a prompt and watch a recorded answer stream in at model speed, with the OpenUI Lang source beside it. For **Live** mode, copy `.env.example` to `.env`, set one key and restart the dev server. Without a key the Live button is off. Live mode and the search tools run inside the Vite dev server (`pnpm dev`); a `vite build` / `vite preview` bundle has no `/api` routes and supports Replay only (the [tutor example](../solid-tutor) shows a standalone server that serves the routes). The `/api` routes spend your API key, so do not expose the dev server to a network (`vite --host`) with a key configured.
 
 ## Environment
 
@@ -22,6 +22,8 @@ Open http://localhost:5173. **Replay** mode works without a key: pick a prompt a
 | `MINIMAX_API_KEY`   | MiniMax key, used through its Anthropic-compatible API. Default model `MiniMax-M3`.                    |
 | `ANTHROPIC_API_KEY` | Claude key, used when `MINIMAX_API_KEY` is empty (or run `ant auth login`). Default `claude-opus-5-5`. |
 | `OPENUI_MODEL`      | Optional: another model for whichever provider is active.                                              |
+| `OPENUI_MODELS`     | Optional: models the page may pick from, comma-separated. The first is the default.                    |
+| `OPENUI_MAX_TOKENS` | Optional: the longest answer the model may write.                                                      |
 | `MINIMAX_BASE_URL`  | Optional: another MiniMax endpoint. Default `https://api.minimax.io/anthropic`.                        |
 
 ## The part to copy
@@ -61,14 +63,17 @@ export function Answer(props: {
 
 ```
 src/
-├── App.tsx         # State and the send / stop flow
+├── App.tsx         # State and the send / stop flow; takes an Edition
+├── edition.ts      # The Edition type: samples, first screen and prompt hint
+├── showcase.tsx    # This demo's edition
+├── index.ts        # What another app imports (package export ".")
 ├── Answer.tsx      # The part to copy: the <Renderer> call
 ├── AnswerWithPlaceholder.tsx # Answer plus a placeholder until the first component draws
 ├── libraries.ts    # The standard and chat component libraries, created once
 ├── ChatTurn.tsx    # One question and answer: bubble, Answer, source panel, notes
 ├── SourcePanel.tsx # The streamed OpenUI Lang with a chars / time / rate read-out
-├── Header.tsx      # Replay / Live switch, speed, source toggle, theme button
-├── Welcome.tsx     # First screen
+├── Header.tsx      # Replay / Live switch, model picker, speed, source toggle, theme button
+├── Welcome.tsx     # First screen: the edition's introduction and samples
 ├── SampleList.tsx  # The sample prompts (cards on the first screen, a row afterwards)
 ├── Composer.tsx    # The message box
 ├── frameBatch.ts   # Flush streamed text once per animation frame
@@ -76,16 +81,21 @@ src/
 ├── theme.ts        # Light / dark: saved choice, else the system setting
 ├── media.ts        # A media query as a signal
 ├── turn.ts         # The Turn type: one question and its streaming answer
-├── main.tsx        # Entry point (imports openui-solid-ui/styles.css)
+├── main.tsx        # Entry point: renders <App edition={showcase} />
 ├── prompt.ts       # The system prompt: OpenUI's standard prompt plus the search tools
 ├── samples.ts      # Recorded answers for Replay mode
 ├── stream.ts       # Replay and live text streams
 ├── tools.ts        # Tools for Query(...): search_images, web_search, list_tickets
 └── app.css
 server/
-├── chatApi.ts      # Dev-server middleware: POST /api/chat, GET /api/info, POST /api/tools/<name>
-└── searchTools.ts  # search_images (Wikimedia Commons) and web_search (MiniMax)
+├── chatApi.ts      # The /api routes: POST /api/chat, GET /api/info, POST /api/tools/<name>
+├── searchTools.ts  # search_images (Wikimedia Commons) and web_search (MiniMax)
+└── index.ts        # What another app's server imports (package export "./server")
 ```
+
+## Your own edition
+
+The page and its server are also a package, `solid-chat-example`, for apps that only change what the chat is about. `App` takes an `Edition` (the recorded samples, the first screen, the Live prompt hint), and `chatHandler` / `chatApi` take `ChatOptions` (extra prompt instructions, an answer source that may run several model calls and report progress, extra `/api/info` fields). [`examples/solid-tutor`](../solid-tutor) is one, and it runs the public demo.
 
 ## How it works
 

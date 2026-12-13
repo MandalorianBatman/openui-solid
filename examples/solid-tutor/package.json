@@ -1,0 +1,31 @@
+{
+  "name": "solid-tutor-example",
+  "private": true,
+  "type": "module",
+  "description": "The AI engineering tutor at openui-solid.blundertech.com: the solid-chat page with recorded lessons and quizzes, a tool loop that reads a repository, and a rate-limited standalone server.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:server": "vite build --config vite.server.config.ts",
+    "preview": "vite preview",
+    "serve": "node dist-server/serve.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint:check": "eslint ./src ./server",
+    "format:check": "prettier --check ./src ./server",
+    "ci": "pnpm run lint:check && pnpm run format:check && pnpm run typecheck"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "@solidjs/web": "catalog:",
+    "solid-chat-example": "workspace:*",
+    "solid-js": "catalog:"
+  },
+  "devDependencies": {
+    "@babel/core": "catalog:",
+    "@solidjs/babel-plugin": "catalog:",
+    "@solidjs/vite-plugin": "catalog:",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  }
+}

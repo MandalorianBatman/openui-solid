@@ -6,6 +6,8 @@ import type { Mode } from "./turn";
 export function Composer(props: {
   mode: Mode;
   liveModel: string;
+  /** The Live-mode hint on wide screens, given the model's name. */
+  livePlaceholder: (model: string) => string;
   busy: boolean;
   onSend: (prompt: string) => void;
   onStop: () => void;
@@ -23,9 +25,7 @@ export function Composer(props: {
 
   const placeholder = () => {
     if (props.mode === "live") {
-      return isNarrow()
-        ? `Ask ${props.liveModel}…`
-        : `Ask ${props.liveModel} for anything: a dashboard, a form, a comparison…`;
+      return isNarrow() ? `Ask ${props.liveModel}…` : props.livePlaceholder(props.liveModel);
     }
     return isNarrow()
       ? "Replay plays recorded answers"

@@ -1,6 +1,6 @@
 // An <Answer> with a placeholder over it until the first component is on screen.
 import { isElementNode, type ParseResult } from "openui-solid";
-import { createSignal, Show, type ComponentProps } from "solid-js";
+import { createSignal, omit, Show, type ComponentProps } from "solid-js";
 import { Answer } from "./Answer";
 
 const hasChildElement = (value: unknown): boolean =>
@@ -11,14 +11,21 @@ const isDrawn = (result: ParseResult | null) =>
   !!result?.root &&
   (result.meta.unresolved.length === 0 || Object.values(result.root.props).some(hasChildElement));
 
-export function AnswerWithPlaceholder(props: Omit<ComponentProps<typeof Answer>, "onParseResult">) {
+/** `status`: progress before the first words (from the server, e.g. "Reading docs/intro.md"). */
+export function AnswerWithPlaceholder(
+  props: Omit<ComponentProps<typeof Answer>, "onParseResult"> & { status: string | null },
+) {
   // `root = Stack([...])` can arrive well before its children; fill the gap with a placeholder.
   const [drawn, setDrawn] = createSignal(false);
   const placeholder = () => props.streaming && !drawn();
+  const answerProps = omit(props, "status");
 
   return (
     <div class={["answer__ui", { "answer__ui--pending": placeholder() }]}>
-      <Answer {...props} onParseResult={(result) => setDrawn((done) => done || isDrawn(result))} />
+      <Answer
+        {...answerProps}
+        onParseResult={(result) => setDrawn((done) => done || isDrawn(result))}
+      />
       <Show when={placeholder()}>
         <div class="placeholder" role="status">
           <div class="placeholder__label">
@@ -27,7 +34,9 @@ export function AnswerWithPlaceholder(props: Omit<ComponentProps<typeof Answer>,
               <span />
               <span />
             </span>
-            {props.text ? "Composing the interface…" : "Waiting for the first words…"}
+            {props.text
+              ? "Composing the interface…"
+              : (props.status ?? "Waiting for the first words…")}
           </div>
           <div class="placeholder__bar" aria-hidden="true" />
           <div class="placeholder__bar placeholder__bar--short" aria-hidden="true" />
