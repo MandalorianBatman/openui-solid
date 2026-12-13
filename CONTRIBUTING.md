@@ -4,11 +4,11 @@ Contributions are easiest to review when they are focused and come with an issue
 
 ## Setup
 
-This is a pnpm workspace: the packages are in `packages/` (`solid-lang` is `openui-solid`, `solid-ui` is `openui-solid-ui`) and the demo app is in `examples/solid-chat`. It needs Node `^22.22.2 || ^24.15.0 || >=26` (CI runs Node 22 and 24) and pnpm. The repository pins pnpm 9.15.9 through `packageManager`; a newer global pnpm switches to it automatically.
+This is a pnpm workspace: the packages are in `packages/` (`solid-lang` is `openui-solid`, `solid-ui` is `openui-solid-ui`) and the examples are in `examples/`: `solid-chat` (the renderer demo) and `solid-tutor` (the public demo, an edition built on `solid-chat`). It needs Node `^22.22.2 || ^24.15.0 || >=26` (CI runs Node 22 and 24) and pnpm. The repository pins pnpm 9.15.9 through `packageManager`; a newer global pnpm switches to it automatically.
 
 ```sh
 pnpm install
-pnpm dev            # the demo app on http://localhost:5173; Replay mode needs no API key
+pnpm dev            # the solid-chat demo on http://localhost:5173; Replay mode needs no API key
 ```
 
 ## Commands
@@ -62,6 +62,17 @@ OPENUI_FIXTURES=/path/to/openui/spec/fixtures/1.0 pnpm conformance
 ```
 
 The weekly "Upstream drift" workflow does this. After the fixtures or the renderer change, `pnpm conformance` rewrites `spec/conformance-report.json`; commit it with the change.
+
+## Releasing
+
+Both packages are published from the repository root with pnpm, not npm, because pnpm rewrites the `workspace:` ranges in `package.json` to real versions when it packs. Publish `openui-solid` first: `openui-solid-ui` depends on it.
+
+1. Set the new version in both `package.json` files, turn "Unreleased" in each `CHANGELOG.md` into the release heading with its date, and run `pnpm run ci`.
+2. `pnpm build`. (Each package's `prepack` script builds it again when you publish.)
+3. `pnpm --filter openui-solid publish`
+4. `pnpm --filter openui-solid-ui publish`
+
+Both packages have `publishConfig.access` set to `public`.
 
 ## Bug reports
 

@@ -8,15 +8,11 @@ Parsing, evaluation, `$state`, queries, mutations and actions run in OpenUI's ow
 
 ## Install
 
-The package is not on npm yet. Use it from this repository's workspace (a `"openui-solid": "workspace:*"` dependency, as [`examples/solid-chat`](../../examples/solid-chat) does), or build a tarball and install that; see [Use it in your app](../../README.md#use-it-in-your-app) in the root README.
-
-Requirements: `solid-js` ^2.0 and `@solidjs/web` ^2.0 (Solid 1.x is not supported), `zod` ^3.25 or ^4.
-
-### Once published
-
 ```bash
-pnpm add openui-solid zod solid-js @solidjs/web
+pnpm add openui-solid zod solid-js@^2 @solidjs/web@^2
 ```
+
+Requirements: `solid-js` ^2.0 and `@solidjs/web` ^2.0 (Solid 1.x is not supported), `zod` ^3.25 or ^4. Its one dependency is `@openuidev/lang-core`. For the ready-made components, add [`openui-solid-ui`](../solid-ui). To use the package from a clone of this repository instead, see [Use it in your app](../../README.md#use-it-in-your-app) in the root README.
 
 ## Define components and a library
 
@@ -405,7 +401,9 @@ Re-exported from lang-core for hosts that work with the text directly: `createPa
 
 ## Server rendering
 
-`renderToString` of a `<Renderer>` draws the program once (`src/__tests__/ssr.test.tsx`, run by `vitest.ssr.config.ts`). The runtime mounts only on the client, so `$state` defaults and `initialState` are applied there, and no callback is called on the server; an unknown component is dropped, and errors are reported on the client. A component that throws is contained by its element boundary and the rest renders. Hydration is not tested, and the `dist` builds are not compiled for hydration: an app that server-renders and hydrates should compile the package from source through the `solid` export condition (Solid's Vite plugin resolves it).
+`renderToString` of a `<Renderer>` draws the program once (`src/__tests__/ssr.test.tsx`, run by `vitest.ssr.config.ts`). The runtime mounts only on the client, so `$state` defaults and `initialState` are applied there, and no callback is called on the server; an unknown component is dropped, and errors are reported on the client. A component that throws is contained by its element boundary and the rest renders.
+
+**Hydration.** The `dist` builds are not compiled for hydration: an app that server-renders and hydrates should compile the package from source through the `solid` export condition (Solid's Vite plugin resolves it). We checked this in Chromium on six answers, in a scratch harness that is not part of the test suite: `hydrate()` on a page compiled with `hydratable: true` completes without warnings and reuses the server's nodes. Two things differ from a client-only render until the client takes over. Markdown arrives from the server as escaped text and is drawn as HTML once the page has settled after hydration, so it can show as plain text for a moment. `$state` defaults and `initialState` are applied only on the client, so the server HTML shows empty values until the client mounts.
 
 It works in plain Node with the packages installed:
 

@@ -1,33 +1,39 @@
 # openui-solid-ui
 
-## Unreleased
+## 0.1.0 - 2026-12-14
 
-### Changes
+First release on npm.
 
-- Hydration: markdown that the server sent as escaped text is drawn as HTML once the page has settled after `hydrate()`, so a hydrated answer matches a client-only one (headings, lists, tables, highlighted code). Client-only renders are unchanged.
+OpenUI's component libraries as Solid 2 components for `openui-solid`, with the same schemas, names, descriptions and prompt examples as `@openuidev/react-ui`. Styles ship as `openui-solid-ui/styles.css`.
+
+### Libraries
+
+- The standard library: 82 components (layout, content, forms, tables, charts, card blocks). `openuiLibrary.prompt(openuiPromptOptions)` writes the same system prompt as `@openuidev/react-ui` 0.20.3.
 - The chat library: `openuiChatLibrary` (root `Card`) with `openuiChatPromptOptions`, `openuiChatExamples`, `openuiChatAdditionalRules` and `openuiChatComponentGroups`. It adds `SectionBlock` (sections that open as they arrive and never override the user's choice), `FollowUpBlock` (suggestions that continue the conversation, inert while streaming) and Card `sources`, drawn as a numbered strip, with inline `[n]` citations in the card's text linking to them. `openuiChatLibrary.prompt(openuiChatPromptOptions)` writes the same system prompt as `@openuidev/react-ui` 0.20.3.
 - Every component definition is exported by name, including the chat library's `Chat…` variants, so a library of your own can be composed with `createLibrary`.
-- Markdown is sanitised with an allow-list of tags and attributes on a private DOMPurify instance: no scripts, styles, forms, iframes, media or SVG. Links keep only `http(s)`, `mailto` and `#fragment` targets and always open with `target="_blank" rel="noopener noreferrer"`; images load only from absolute `http(s)` URLs, lazily and without a referrer. A private `marked` instance means an app's `marked.use()` no longer changes what the library renders.
-- `safeUrl` accepts only `http(s)` and same-origin paths, plus raster `data:image/` URLs for images and `mailto:` for links, and refuses forms a browser reads as another origin (`//host`).
+- A server build: the `node`, `worker` and `deno` export conditions point at `dist/server.js`, so plain Node can import the package to generate the system prompt and `renderToString` works. On the server, markdown-backed components send escaped text; the client draws the markdown.
+- Dark mode follows `prefers-color-scheme` automatically unless the root element has `data-theme="light"`; `data-theme="dark"` still works on any element.
+
+### Markdown and code
+
 - Markdown renders block by block: each top-level block is parsed and written to the DOM only when its own text changes, so finished paragraphs keep their nodes and a text selection while the answer streams.
+- Markdown is sanitised with an allow-list of tags and attributes on a private DOMPurify instance: no scripts, styles, forms, iframes, media or SVG. Links keep only `http(s)`, `mailto` and `#fragment` targets and always open with `target="_blank" rel="noopener noreferrer"`; images load only from absolute `http(s)` URLs, lazily and without a referrer. A private `marked` instance means an app's `marked.use()` does not change what the library renders.
+- `CodeBlock` highlights code with a built-in, dependency-free tokenizer (JavaScript, TypeScript, JSON, Python, shell, HTML/XML, CSS, SCSS, SQL, Go, Rust, Java, YAML), coloured by the `--openui-code-*` tokens.
+- Fenced code in markdown text, streaming or finished, is highlighted with the same tokenizer when its language is one of those (up to 20,000 characters per block; anything else stays plain). The spans are written after sanitising, from escaped text, so the sanitiser allow-list is unchanged.
+- Hydration: markdown that the server sent as escaped text is drawn as HTML once the page has settled after `hydrate()`, so a hydrated answer matches a client-only one (headings, lists, tables, highlighted code). Client-only renders are unchanged.
+- `safeUrl` accepts only `http(s)` and same-origin paths, plus raster `data:image/` URLs for images and `mailto:` for links, and refuses forms a browser reads as another origin (`//host`).
+
+### Components
+
 - Images load once their URL can be complete (while streaming, an absolute `http(s)` URL that has not changed for 300 ms), retry a failed load twice, then show an "Image unavailable" state. `Image` is cropped to 3:2.
 - Form fields get ids unique to the answer, so labels and `aria-describedby` point at the right element when two answers use the same field name; the submitted `name` is unchanged.
-- Accessibility: `Slider` is labelled by its form control and marked invalid when its rule fails; `OptionCards` is a radio group with arrow-key navigation (single choice) or toggle buttons (multiple choice); a finished `Callout` is announced once as `alert` or `status`; charts are focusable, navigable with the arrow keys, Home and End, read the focused point through a live region, and carry a visually hidden data table; table header cells are column headers.
 - `Table` prints cell values as written (no locale formatting), and shows a skeleton while a bound `Query` loads with no rows yet; charts do the same.
 - `Tabs` follows the tab being written while streaming and returns to the first tab when the stream ends; a tab the user picked always wins.
 - Lucide icons load through one dynamic import on first use, in their own chunk instead of the app's main bundle. Icon names are matched in kebab, Pascal or snake case.
-- `CodeBlock` highlights code with a built-in, dependency-free tokenizer (JavaScript, TypeScript, JSON, Python, shell, HTML/XML, CSS, SCSS, SQL, Go, Rust, Java, YAML), coloured by the `--openui-code-*` tokens.
-- Fenced code in markdown text, streaming or finished, is highlighted with the same tokenizer when its language is one of those (up to 20,000 characters per block; anything else stays plain). The spans are written after sanitising, from escaped text, so the sanitiser allow-list is unchanged.
-- Dark mode follows `prefers-color-scheme` automatically unless the root element has `data-theme="light"`; `data-theme="dark"` still works on any element.
-- A server build: the `node`, `worker` and `deno` export conditions point at `dist/server.js`, so plain Node can import the package to generate the system prompt and `renderToString` works. On the server, markdown-backed components send escaped text; the client draws the markdown.
 
-## 0.1.0
+### Accessibility
 
-### Minor Changes
-
-- Initial release. OpenUI's standard component library as Solid 2 components for `openui-solid`: 82 components (layout, content, forms, tables, charts, card blocks) with the same schemas, names, descriptions and prompt examples as `@openuidev/react-ui`. `openuiLibrary.prompt(openuiPromptOptions)` writes the same system prompt as `@openuidev/react-ui` 0.20.3. Styles ship as `openui-solid-ui/styles.css`.
-
-### Patch Changes
-
-- Updated dependencies
-  - openui-solid@0.1.0
+- `Slider` is labelled by its form control and marked invalid when its rule fails.
+- `OptionCards` is a radio group with arrow-key navigation (single choice) or toggle buttons (multiple choice).
+- A finished `Callout` is announced once as `alert` or `status`.
+- Charts are focusable, navigable with the arrow keys, Home and End, read the focused point through a live region, and carry a visually hidden data table. Table header cells are column headers.

@@ -1,10 +1,15 @@
 # openui-solid
 
+[![openui-solid on npm](https://img.shields.io/npm/v/openui-solid?label=openui-solid)](https://www.npmjs.com/package/openui-solid)
+[![openui-solid-ui on npm](https://img.shields.io/npm/v/openui-solid-ui?label=openui-solid-ui)](https://www.npmjs.com/package/openui-solid-ui)
+[![CI](https://github.com/MandalorianBatman/openui-solid/actions/workflows/ci.yml/badge.svg)](https://github.com/MandalorianBatman/openui-solid/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/github/license/MandalorianBatman/openui-solid)](LICENSE)
+
 **OpenUI Lang, rendered by Solid 2 while it streams.**
 
 [OpenUI](https://www.openui.com) lets a model answer with an interface instead of text: it writes a few lines of OpenUI Lang, and a renderer turns them into components. OpenUI has renderers for React, Vue, Svelte, Angular, SwiftUI and Compose; this repository adds Solid 2. `openui-solid` draws the answer with native Solid components on OpenUI's own runtime, and `openui-solid-ui` provides OpenUI's standard and chat component libraries with the same system prompts as the React library.
 
-**Demo:** [watch the video](https://youtu.be/Ajjdoav0KUE)
+**Demo:** [try it live](https://openui-solid.blundertech.com), an AI engineering tutor whose recorded lessons and quizzes replay without a key (Live answers are rate-limited), or [watch the video](https://youtu.be/Ajjdoav0KUE).
 
 ```
 root = Card([h, s, b])
@@ -15,7 +20,15 @@ b = Button("Ship it", Action([@ToAssistant("Ship it")]))
 
 Streamed into `<Renderer>`, each statement appears as it arrives, and elements already drawn stay in place while the rest of the answer comes in.
 
-## Run the example
+## Install
+
+```sh
+pnpm add openui-solid openui-solid-ui zod solid-js@^2 @solidjs/web@^2
+```
+
+`openui-solid` needs `solid-js` ^2.0, `@solidjs/web` ^2.0 and `zod` ^3.25 or ^4; its one dependency is `@openuidev/lang-core` ^1.3.0. `openui-solid-ui` needs `openui-solid` and the same three, and depends on `marked`, `dompurify` and `lucide`. Then see [Use it in your app](#use-it-in-your-app).
+
+## Run the examples
 
 With Node `^22.22.2 || ^24.15.0 || >=26` and pnpm (`npm i -g pnpm`):
 
@@ -24,37 +37,30 @@ git clone https://github.com/MandalorianBatman/openui-solid.git && cd openui-sol
 pnpm install && pnpm dev
 ```
 
-Open http://localhost:5173. **Replay** mode needs no API key: pick a prompt and a recorded answer streams in at model speed, with the OpenUI Lang source beside the rendered UI (two of the recordings use the chat library). **Live** mode needs a model key in `examples/solid-chat/.env`; see the [example's README](examples/solid-chat/README.md).
+Open http://localhost:5173. This is [`examples/solid-chat`](examples/solid-chat/README.md), the renderer demo. **Replay** mode needs no API key: pick a prompt and a recorded answer streams in at model speed, with the OpenUI Lang source beside the rendered UI (two of the recordings use the chat library). **Live** mode needs a model key in `examples/solid-chat/.env`; see the [example's README](examples/solid-chat/README.md).
+
+[`examples/solid-tutor`](examples/solid-tutor/README.md) is a second example, built on the chat demo's page and server: the AI engineering tutor that runs the public demo. See its README to run it.
 
 ## Evidence
 
 Every row can be checked with the command or test named.
 
-| Area          | Fact                                                                                                                                    | Check                                                                 |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Spec coverage | 59/59 program cases and 12/12 interaction checks of OpenUI's own 1.0 conformance fixtures, each program run one-shot and streamed       | `pnpm conformance`; [`spec/CONFORMANCE.md`](spec/CONFORMANCE.md)      |
-| Spec coverage | 71 further tests for spec sections without a fixture; 5 of them document deviations inherited from `@openuidev/lang-core` 1.3.0         | `packages/solid-lang/src/__tests__/spec/`                             |
-| Spec coverage | The standard library (82 components) and the chat library generate system prompts byte-equal to `@openuidev/react-ui` 0.20.3            | `openuiLibrary.test.tsx`, `chatPrompt.test.ts` in `packages/solid-ui` |
-| Streaming     | Elements already drawn keep their DOM nodes while later chunks arrive                                                                   | `streaming.test.tsx`, `streamingIdentity.test.tsx`                    |
-| Streaming     | A streamed list of 10 children mounts each child once                                                                                   | `renderNode.test.tsx`                                                 |
-| Streaming     | Typing in one field of a 20-field form re-runs one field reader, not twenty; focus and caret survive later chunks                       | `typingCost.test.tsx`                                                 |
-| Streaming     | Markdown is rendered block by block: finished paragraphs keep their nodes                                                               | `markdown.test.tsx`                                                   |
-| Code          | Over 700 tests in the two packages (browser and server rendering), plus 5 expected failures that pin the lang-core deviations           | `pnpm test`                                                           |
-| Code          | Same architecture and public API as the official Vue, Svelte and Angular bindings: a Solid view layer over lang-core's renderer runtime | `packages/solid-lang/src/index.ts`, `exports.test.ts`                 |
-| Code          | No Solid dev warnings while mounting, streaming, writing state, loading a query and calling host callbacks that read signals            | `devDiagnostics.test.tsx`                                             |
+| Area          | Fact                                                                                                                                          | Check                                                                 |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Spec coverage | 59/59 program cases and 12/12 interaction checks of OpenUI's own 1.0 conformance fixtures, each program run one-shot and streamed             | `pnpm conformance`; [`spec/CONFORMANCE.md`](spec/CONFORMANCE.md)      |
+| Spec coverage | 71 further tests for spec sections without a fixture; 5 of them document deviations inherited from `@openuidev/lang-core` 1.3.0               | `packages/solid-lang/src/__tests__/spec/`                             |
+| Spec coverage | The standard library (82 components) and the chat library generate system prompts byte-equal to `@openuidev/react-ui` 0.20.3                  | `openuiLibrary.test.tsx`, `chatPrompt.test.ts` in `packages/solid-ui` |
+| Streaming     | Elements already drawn keep their DOM nodes while later chunks arrive                                                                         | `streaming.test.tsx`, `streamingIdentity.test.tsx`                    |
+| Streaming     | A streamed list of 10 children mounts each child once                                                                                         | `renderNode.test.tsx`                                                 |
+| Streaming     | Typing in one field of a 20-field form re-runs one field reader, not twenty; focus and caret survive later chunks                             | `typingCost.test.tsx`                                                 |
+| Streaming     | Markdown is rendered block by block: finished paragraphs keep their nodes                                                                     | `markdown.test.tsx`                                                   |
+| Code          | 777 tests: 330 in `openui-solid`, 5 server-render tests, 442 in `openui-solid-ui`; plus 5 expected failures that pin the lang-core deviations | `pnpm test`                                                           |
+| Code          | Same architecture and public API as the official Vue, Svelte and Angular bindings: a Solid view layer over lang-core's renderer runtime       | `packages/solid-lang/src/index.ts`, `exports.test.ts`                 |
+| Code          | No Solid dev warnings while mounting, streaming, writing state, loading a query and calling host callbacks that read signals                  | `devDiagnostics.test.tsx`                                             |
 
 ## Use it in your app
 
-The packages are not on npm yet. Use them from this repository in one of two ways:
-
-- **In the workspace.** Copy `examples/solid-chat` to `examples/my-app` (every folder under `examples/` is a workspace package), change `name` in the copy's `package.json` (otherwise two workspace packages share the name `solid-chat-example` and the root `pnpm dev` filter matches both), keep its `"openui-solid": "workspace:*"` and `"openui-solid-ui": "workspace:*"` dependencies, and run `pnpm install`. Vite compiles the packages from source.
-- **As tarballs, in any Solid 2 project.** In this repository, run `pnpm pack` in `packages/solid-lang` and in `packages/solid-ui` (each builds the package first). In your project, install both `.tgz` files with `solid-js@^2 @solidjs/web@^2 zod`, for example `npm install ../openui-solid/packages/solid-lang/openui-solid-0.1.0.tgz ../openui-solid/packages/solid-ui/openui-solid-ui-0.1.0.tgz solid-js@^2 @solidjs/web@^2 zod`. This works with npm and pnpm.
-
-### Once published
-
-```sh
-pnpm add openui-solid openui-solid-ui zod solid-js @solidjs/web
-```
+Install the packages as shown in [Install](#install). To work on them from a clone instead, copy `examples/solid-chat` to `examples/my-app` (every folder under `examples/` is a workspace package), change `name` in the copy's `package.json` (otherwise two workspace packages share the name `solid-chat-example` and the root `pnpm dev` filter matches both), keep its `"openui-solid": "workspace:*"` and `"openui-solid-ui": "workspace:*"` dependencies, and run `pnpm install`. Vite compiles the packages from source.
 
 ### The code
 
@@ -164,7 +170,7 @@ Each program case is rendered once with the whole text and once streamed (3 char
 
 ## Known limits
 
-- **Hydration is not tested.** `renderToString` works, but the published `dist` builds are not compiled for hydration; an app that server-renders and hydrates should compile the packages from source (the `solid` export condition).
+- **Hydration needs the packages compiled from source.** `renderToString` works, but the published `dist` builds are not compiled for hydration; an app that server-renders and hydrates should compile the packages from source (the `solid` export condition). We checked this in Chromium on six answers, in a scratch harness that is not part of the test suite: `hydrate()` on a page compiled with `hydratable: true` completes without warnings and reuses the server's nodes. Markdown is sent by the server as escaped text and drawn as HTML once the page has settled after hydration, so it can show as plain text for a moment. `$state` defaults and `initialState` are applied only on the client, so server HTML shows empty values until the client mounts.
 - **Not included:** the React-only extras of `@openuidev/react-lang` (provenance, `useDataSources`, the preview renderer, observability hooks). The Vue and Svelte bindings omit them too.
 - **Queries wait for the end of the answer.** `Query(...)` tool calls run only once the answer has finished streaming (a lang-core rule); until then, tables and charts bound to them show a skeleton.
 - **A statement redefined mid-stream** is blank for a few chunks until its new definition is complete (lang-core).

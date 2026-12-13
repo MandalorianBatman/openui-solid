@@ -1,7 +1,7 @@
 {
   "name": "openui-solid-ui",
   "version": "0.1.0",
-  "description": "OpenUI's standard component library for Solid 2: the same component schemas and prompt as @openuidev/react-ui, drawn as native Solid components.",
+  "description": "OpenUI's standard and chat component libraries for Solid 2: the same schemas and system prompts as @openuidev/react-ui, drawn as native Solid components.",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -14,8 +14,12 @@
     "src",
     "!src/**/__tests__/**",
     "README.md",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "LICENSE"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "exports": {
     ".": {
       "solid": "./src/index.ts",
@@ -46,7 +50,9 @@
     "solid",
     "solidjs",
     "generative-ui",
-    "components"
+    "components",
+    "chat",
+    "component-library"
   ],
   "homepage": "https://github.com/MandalorianBatman/openui-solid/tree/main/packages/solid-ui#readme",
   "repository": {

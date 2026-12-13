@@ -11,13 +11,11 @@ OpenUI's component libraries as Solid 2 components, for [`openui-solid`](../soli
 
 ## Install
 
-Not on npm yet: use it from this repository's workspace, or from a tarball built with `pnpm pack`; see [Use it in your app](../../README.md#use-it-in-your-app) in the root README. It needs `openui-solid`, `solid-js` ^2.0, `@solidjs/web` ^2.0 and `zod` ^3.25 or ^4. Its own dependencies are `marked`, `dompurify` and `lucide`.
-
-### Once published
-
 ```bash
-pnpm add openui-solid openui-solid-ui zod solid-js @solidjs/web
+pnpm add openui-solid openui-solid-ui zod solid-js@^2 @solidjs/web@^2
 ```
+
+It needs `openui-solid`, `solid-js` ^2.0, `@solidjs/web` ^2.0 and `zod` ^3.25 or ^4. Its own dependencies are `marked`, `dompurify` and `lucide`. To use it from a clone of this repository instead, see [Use it in your app](../../README.md#use-it-in-your-app) in the root README.
 
 ## The standard and the chat library
 
@@ -87,7 +85,7 @@ The full list, with the light and dark values, is in [`src/styles/base.css`](src
 
 ## Components in detail
 
-**Markdown.** Text components render model-written markdown with `marked` and sanitise it with an allow-list (`src/components/_shared/Markdown.tsx`): headings, paragraphs, lists, tables, code, emphasis, `details`, links and images; no scripts, styles, forms, iframes, media or SVG, and no event handlers. The only input is the disabled checkbox of a task list. Each top-level block is its own element and is parsed again only when its own text changes, so finished paragraphs keep their DOM nodes (and a text selection) while the answer grows (`markdown.test.tsx`). An app's `marked.use()` does not affect it.
+**Markdown.** Text components render model-written markdown with `marked` and sanitise it with an allow-list (`src/components/_shared/Markdown.tsx`): headings, paragraphs, lists, tables, code, emphasis, `details`, links and images; no scripts, styles, forms, iframes, media or SVG, and no event handlers. The only input is the disabled checkbox of a task list. Each top-level block is its own element and is parsed again only when its own text changes, so finished paragraphs keep their DOM nodes (and a text selection) while the answer grows (`markdown.test.tsx`). Fenced code blocks are highlighted with the same tokenizer as `CodeBlock` (see Code below). An app's `marked.use()` does not affect it.
 
 **Images.** `Image`, `ImageBlock`, `ImageGallery` and the card background images (`ContextCardBlock`, `VisualCardBlock`) load a URL only once it can be complete: while the answer streams, an absolute `http(s)` URL that has stopped changing for 300 ms; after the stream, any URL `safeUrl` accepts. A failed load is retried after 1.5 s and 4 s, then the image shows an "Image unavailable" box with its alt text as the label. `Image` is cropped to 3:2 (`object-fit: cover`). Tests: `images.test.tsx`.
 
@@ -117,7 +115,7 @@ What remains: **any `https` image the model names is requested by the user's bro
 
 ## Server rendering
 
-The package's `node`, `worker` and `deno` export conditions point at a server build. On the server, markdown-backed components send the escaped text instead of HTML (there is no DOM to sanitise with); the client draws the markdown (`markdownServer.test.tsx`). Hydration is not tested; see [server rendering](../solid-lang/README.md#server-rendering) in `openui-solid`.
+The package's `node`, `worker` and `deno` export conditions point at a server build. On the server, markdown-backed components send the escaped text instead of HTML (there is no DOM to sanitise with); the client draws the markdown (`markdownServer.test.tsx`). After `hydrate()` the markdown is drawn as HTML once the page has settled, so it can show as plain text for a moment. For hydration in general, see [server rendering](../solid-lang/README.md#server-rendering) in `openui-solid`.
 
 ## Differences from `@openuidev/react-ui`
 
