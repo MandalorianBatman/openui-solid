@@ -1,22 +1,25 @@
 // Building blocks for the Renderer slots (react-lang components/index.tsx).
-import type { Element } from "solid-js";
+import { onSettled, type Element } from "solid-js";
 
-// ─── Loading style injection (once per document) ───
-
-let loadingStyleInjected = false;
-function ensureLoadingStyle() {
-  if (loadingStyleInjected || typeof document === "undefined") return;
-  loadingStyleInjected = true;
-  const style = document.createElement("style");
-  style.textContent = "@keyframes openui-solid-spin { to { transform: rotate(360deg); } }";
-  document.head.appendChild(style);
-}
-
-/** The default query loader: a small spinner in the top-right corner. */
+/**
+ * The default query loader: a small spinner in the top-right corner. It turns with the Web
+ * Animations API, so the library adds no stylesheet to the document, and it stands still when
+ * the user prefers reduced motion. Without that API (jsdom, the server) it is drawn still.
+ */
 export function Spinner(): Element {
-  ensureLoadingStyle();
+  let ring!: HTMLDivElement;
+  onSettled(() => {
+    if (typeof ring.animate !== "function") return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const spin = ring.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }], {
+      duration: 600,
+      iterations: Infinity,
+    });
+    return () => spin.cancel();
+  });
   return (
     <div
+      ref={ring}
       role="status"
       aria-label="Loading data"
       style={{
@@ -28,12 +31,21 @@ export function Spinner(): Element {
         border: "2px solid #e5e7eb",
         "border-top-color": "#3b82f6",
         "border-radius": "50%",
-        animation: "openui-solid-spin 0.6s linear infinite",
         "z-index": 10,
       }}
     />
   );
 }
+
+/** The default content's notice that a query failed: one row above the answer. */
+export const errorStyle = {
+  display: "flex",
+  "align-items": "center",
+  gap: "8px",
+  "margin-bottom": "8px",
+  // The theme's colour when it defines one; otherwise the inherited text colour.
+  color: "var(--openui-danger)",
+};
 
 /**
  * Fades content while queries load. `transition` is listed first so the serialized style

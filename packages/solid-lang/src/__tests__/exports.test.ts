@@ -100,6 +100,9 @@ it("exports the public types", () => {
   expectTypeOf<api.ToolProviderInput>().toEqualTypeOf<runtime.ToolProviderInput>();
   expectTypeOf<api.RendererProps>().toEqualTypeOf<renderer.RendererProps>();
   expectTypeOf<api.RendererQueryState>().toEqualTypeOf<renderer.RendererQueryState>();
+  expectTypeOf<api.RendererContentProps>().toEqualTypeOf<renderer.RendererContentProps>();
+  expectTypeOf<api.RendererDefaultContentProps>().toEqualTypeOf<renderer.RendererDefaultContentProps>();
+  expectTypeOf<api.RendererRetryProps>().toEqualTypeOf<renderer.RendererRetryProps>();
   expectTypeOf<api.OpenUIContextValue>().toEqualTypeOf<context.OpenUIContextValue>();
   expectTypeOf<api.FormValidationContextValue>().toEqualTypeOf<validation.FormValidationContextValue>();
 

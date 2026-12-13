@@ -1,4 +1,5 @@
 import {
+  isReactiveAssign,
   resolveStateField,
   type InferStateFieldValue,
   type StateField,
@@ -16,8 +17,8 @@ import { read, useFormName, useOpenUI, type MaybeAccessor } from "./context.js";
  * <input value={field.value ?? ""} onInput={(e) => field.setValue(e.currentTarget.value)} />
  * ```
  *
- * The returned object's members are live: reading them in JSX, a memo or an effect tracks the
- * store, query results and the arguments.
+ * The returned object's members are live: reading them in JSX, a memo or an effect tracks this
+ * field's value and the arguments, not the rest of the state.
  */
 export function useStateField<T = unknown>(
   name: MaybeAccessor<string>,
@@ -27,12 +28,13 @@ export function useStateField<T = unknown>(
   const formName = useFormName();
 
   const field = createMemo(() => {
-    // A bound field reads the store, and its expression may read query results: follow both.
-    ctx.epoch();
     const form = formName();
+    const binding = value?.();
+    // A bound field reads its `$variable` straight from the store: follow that key alone.
+    if (isReactiveAssign(binding)) ctx.getFieldValue(undefined, binding.target);
     return resolveStateField<InferStateFieldValue<T>>(
       read(name),
-      value?.(),
+      binding,
       ctx.store,
       ctx.evaluationContext,
       (fieldName) => ctx.getFieldValue(form, fieldName),
