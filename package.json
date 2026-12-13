@@ -6,7 +6,7 @@
   "license": "MIT",
   "packageManager": "pnpm@9.15.9",
   "engines": {
-    "node": ">=22.12.0"
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
@@ -21,6 +21,7 @@
     "typecheck": "pnpm -r typecheck",
     "lint:check": "pnpm -r run lint:check",
     "format:check": "pnpm -r run format:check",
+    "conformance": "pnpm --filter openui-solid run conformance",
     "ci": "pnpm -r run ci"
   },
   "keywords": [

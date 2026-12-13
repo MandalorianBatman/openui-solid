@@ -1,0 +1,41 @@
+# Runs the conformance suite against the fixtures on upstream OpenUI `main`, to catch spec drift.
+# Manual and weekly only, never on push or pull request: an upstream change must not turn CI red.
+name: Upstream drift
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1"
+
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: "pnpm-lock.yaml"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Clone upstream OpenUI
+        run: git clone --depth 1 https://github.com/thesysdev/openui.git "$RUNNER_TEMP/openui"
+
+      - name: Run conformance against upstream main
+        env:
+          OPENUI_FIXTURES: ${{ runner.temp }}/openui/spec/fixtures/1.0
+        run: |
+          echo "upstream commit: $(git -C "$RUNNER_TEMP/openui" rev-parse HEAD)"
+          pnpm conformance --out "$RUNNER_TEMP/drift.json"
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: upstream-drift-report
+          path: ${{ runner.temp }}/drift.json
+          if-no-files-found: ignore

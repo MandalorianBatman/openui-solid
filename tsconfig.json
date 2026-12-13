@@ -21,6 +21,8 @@
     /* Modules */
     "module": "ESNext",
     "moduleResolution": "Bundler",
+    /* Workspace packages resolve to their source, as Solid-aware bundlers resolve them. */
+    "customConditions": ["solid"],
     "types": [],
 
     /* Interop Constraints */
