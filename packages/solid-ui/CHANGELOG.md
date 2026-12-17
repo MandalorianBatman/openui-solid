@@ -10,7 +10,7 @@
 
 ### Changed
 
-- Internal cleanup with no change to the schemas, the prompts or the drawn output: the `RefComponent` type of the `CheckBoxGroup`, `Select` and `SwitchGroup` schemas has no `any`, 23 exported types that no file imported (such as `InlineHeaderProps`) are deleted (the package entry never exported them), `SwitchGroup` reads its items with the same helper as `CheckBoxGroup`, and an unused parameter in the radar chart is renamed.
+- Internal cleanup with no change to the schemas, the prompts or the drawn output. The `RefComponent` type of the `CheckBoxGroup`, `Select` and `SwitchGroup` schemas has no `any`. The package entry never exported the 23 types that no file imported (such as `InlineHeaderProps`), and they are deleted. `SwitchGroup` reads its items with the same helper as `CheckBoxGroup`. An unused parameter in the radar chart is renamed.
 
 ## 0.1.0 - 2026-12-14
 
