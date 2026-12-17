@@ -18,7 +18,7 @@ Run from the repository root:
 | Command             | What it does                                                                                                         |
 | ------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `pnpm build`        | Builds both packages into `dist/`: the browser build, the server build (`dist/server.js`) and the type declarations. |
-| `pnpm test`         | Every test in both packages, including `openui-solid`'s server-render tests (`vitest.ssr.config.ts`).                |
+| `pnpm test`         | Every test in both packages and the chat example, including the server-render tests (`vitest.ssr.config.ts`).        |
 | `pnpm typecheck`    | Type-checks every package and the example.                                                                           |
 | `pnpm lint:check`   | ESLint in every workspace package.                                                                                   |
 | `pnpm format:check` | Prettier in every workspace package.                                                                                 |

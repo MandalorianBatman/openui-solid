@@ -14,9 +14,9 @@ import { Header } from "./Header";
 import type { LibraryName } from "./libraries";
 import { SampleList } from "./SampleList";
 import { acknowledgement, sampleFor, type Sample } from "./samples";
-import { live, replay, type ChatMessage } from "./stream";
+import { live, replay } from "./stream";
 import { createTheme } from "./theme";
-import type { Mode, Turn } from "./turn";
+import { followUp, toMessages, type Mode, type Turn } from "./turn";
 import { Welcome } from "./Welcome";
 
 let nextId = 0;
@@ -59,14 +59,17 @@ export function App(props: { edition: Edition }) {
       );
   });
 
-  const history = (): ChatMessage[] =>
-    turns().flatMap((t) => [
-      { role: "user" as const, content: t.prompt },
-      ...(t.text ? [{ role: "assistant" as const, content: t.text }] : []),
-    ]);
-
-  /** Ask: stream an answer (recorded or live) into a new turn. */
-  async function ask(prompt: string, recorded?: Pick<Sample, "answer" | "library">) {
+  /**
+   * Ask: stream an answer (recorded or live) into a new turn. The bubble shows `prompt`; the model
+   * reads `content`, which is the prompt unless a follow-up carries more.
+   */
+  async function ask(
+    prompt: string,
+    {
+      recorded,
+      content = prompt,
+    }: { recorded?: Pick<Sample, "answer" | "library">; content?: string } = {},
+  ) {
     if (busy() || !prompt.trim()) return;
     const source = mode();
     // Live answers follow the standard prompt (src/prompt.ts); recordings name their own library.
@@ -77,6 +80,7 @@ export function App(props: { edition: Edition }) {
     const [turn, setTurn] = createStore<Turn>({
       id: ++nextId,
       prompt,
+      content,
       source,
       library,
       model,
@@ -88,7 +92,7 @@ export function App(props: { edition: Edition }) {
       endedAt: null,
       stoppedAt: null,
     });
-    const messages = [...history(), { role: "user" as const, content: prompt }];
+    const messages = [...toMessages(turns()), { role: "user" as const, content }];
     setTurns((all) => [...all, turn]);
     setBusy(true);
     follow.pin();
@@ -148,16 +152,13 @@ export function App(props: { edition: Edition }) {
     // A follow-up suggestion (FollowUpBlock) arrives here too, with its text as the message.
     if (mode() === "replay") {
       const answer = acknowledgement(message, event.formState);
-      return void ask(message, { answer, library: "standard" });
+      return void ask(message, { recorded: { answer, library: "standard" } });
     }
-    const context =
-      event.formState && Object.keys(event.formState).length
-        ? `\n\n[Current UI state: ${JSON.stringify(event.formState)}]`
-        : "";
-    void ask(message + context);
+    const { prompt, content } = followUp(message, event.formState);
+    void ask(prompt, { content });
   }
 
-  const pick = (sample: Sample) => void ask(sample.prompt, sample);
+  const pick = (sample: Sample) => void ask(sample.prompt, { recorded: sample });
 
   return (
     <div class="app">
