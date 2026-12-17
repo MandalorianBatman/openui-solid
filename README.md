@@ -54,9 +54,10 @@ Every row can be checked with the command or test named.
 | Streaming     | A streamed list of 10 children mounts each child once                                                                                         | `renderNode.test.tsx`                                                 |
 | Streaming     | Typing in one field of a 20-field form re-runs one field reader, not twenty; focus and caret survive later chunks                             | `typingCost.test.tsx`                                                 |
 | Streaming     | Markdown is rendered block by block: finished paragraphs keep their nodes                                                                     | `markdown.test.tsx`                                                   |
-| Code          | 777 tests: 330 in `openui-solid`, 5 server-render tests, 442 in `openui-solid-ui`; plus 5 expected failures that pin the lang-core deviations | `pnpm test`                                                           |
+| Code          | 778 tests: 330 in `openui-solid`, 5 server-render tests, 443 in `openui-solid-ui`; plus 5 expected failures that pin the lang-core deviations | `pnpm test`                                                           |
 | Code          | Same architecture and public API as the official Vue, Svelte and Angular bindings: a Solid view layer over lang-core's renderer runtime       | `packages/solid-lang/src/index.ts`, `exports.test.ts`                 |
-| Code          | No Solid dev warnings while mounting, streaming, writing state, loading a query and calling host callbacks that read signals                  | `devDiagnostics.test.tsx`                                             |
+| Code          | No Solid dev warnings while mounting, streaming, writing state, loading a query and calling host callbacks that read signals                  | `devDiagnostics.test.tsx` in `packages/solid-lang`                    |
+| Code          | No Solid dev warnings while an answer with an image and an accordion streams and a reader opens a section                                     | `devDiagnostics.test.tsx` in `packages/solid-ui`                      |
 
 ## Use it in your app
 

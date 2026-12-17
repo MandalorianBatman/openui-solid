@@ -1,5 +1,11 @@
 # openui-solid-ui
 
+## Unreleased
+
+### Fixed
+
+- Images (`Image`, `ImageBlock`, `ImageGallery`, `ImageText`, `ImageTextLarge`, image lists and the card blocks with images) and `Accordion` no longer print Solid's `STRICT_READ_UNTRACKED` development warning while an answer streams. In a Solid development build it was printed 24 times for a short streamed answer with one image and one accordion.
+
 ## 0.1.0 - 2026-12-14
 
 First release on npm.

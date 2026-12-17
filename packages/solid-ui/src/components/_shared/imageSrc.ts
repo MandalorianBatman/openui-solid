@@ -31,12 +31,15 @@ export function useImageSrc(
   const [ready, setReady] = createSignal<string | undefined>();
   createEffect(
     () => [url(), isStreaming()] as const,
-    ([value, streaming]) => {
+    ([value, streaming], previous) => {
       if (!value || !streaming) {
         setReady(value);
         return;
       }
-      if (ready() !== value) setReady(undefined);
+      // A new URL drops the shown image. It is compared with the previous run's URL instead of
+      // `ready()`, which only this effect writes: Solid warns about signal reads in an effect
+      // callback (STRICT_READ_UNTRACKED).
+      if (value !== previous?.[0]) setReady(undefined);
       if (!isAbsoluteHttp(value)) return;
       const timer = setTimeout(() => setReady(value), SRC_SETTLE_MS);
       return () => clearTimeout(timer);

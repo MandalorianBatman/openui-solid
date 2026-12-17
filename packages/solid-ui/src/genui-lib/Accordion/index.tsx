@@ -34,11 +34,12 @@ export const AccordionRenderer = (p: AccordionRenderProps) => {
   let prevCount: number | null = null;
 
   createEffect(
-    () => items().length,
+    // After the first click the count is no longer read: the user's choice stands.
+    () => (userHasInteracted() ? undefined : items().length),
     (count) => {
+      if (count === undefined) return;
       const prev = prevCount;
       prevCount = count;
-      if (userHasInteracted()) return;
       if (prev === null) {
         if (count) setAutoIndex(0);
       } else if (count > prev) {
