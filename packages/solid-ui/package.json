@@ -1,6 +1,6 @@
 {
   "name": "openui-solid-ui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "OpenUI's standard and chat component libraries for Solid 2: the same schemas and system prompts as @openuidev/react-ui, drawn as native Solid components.",
   "license": "MIT",
   "type": "module",
