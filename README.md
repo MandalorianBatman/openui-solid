@@ -63,7 +63,7 @@ Every row can be checked with the command or test named.
 | Streaming     | A streamed list of 10 children mounts each child once                                                                                         | `renderNode.test.tsx`                                                 |
 | Streaming     | Typing in one field of a 20-field form re-runs one field reader, not twenty; focus and caret survive later chunks                             | `typingCost.test.tsx`                                                 |
 | Streaming     | Markdown is rendered block by block: finished paragraphs keep their nodes                                                                     | `markdown.test.tsx`                                                   |
-| Code          | 784 tests: 331 in `openui-solid`, 5 server-render tests, 448 in `openui-solid-ui`; plus 5 expected failures that pin the lang-core deviations | `pnpm test`                                                           |
+| Code          | 788 tests: 331 `openui-solid`, 5 server-render, 448 `openui-solid-ui`, 4 `solid-chat`; plus 5 expected failures that pin lang-core deviations | `pnpm test`                                                           |
 | Code          | Same architecture and public API as the official Vue, Svelte and Angular bindings: a Solid view layer over lang-core's renderer runtime       | `packages/solid-lang/src/index.ts`, `exports.test.ts`                 |
 | Code          | No Solid dev warnings while mounting, streaming, writing state, loading a query and calling host callbacks that read signals                  | `devDiagnostics.test.tsx` in `packages/solid-lang`                    |
 | Code          | No Solid dev warnings while an answer with an image and an accordion streams and a reader opens a section                                     | `devDiagnostics.test.tsx` in `packages/solid-ui`                      |
@@ -155,7 +155,7 @@ model text ──▶ lang-core runtime ─────────────�
                queries, actions, errors              store, element boundaries    with Solid
 ```
 
-`@openuidev/lang-core` is OpenUI's framework-independent runtime: on every chunk it parses and evaluates the program and returns the element tree, and it owns state, `Query`/`Mutation`, actions and error reporting. `openui-solid` (`packages/solid-lang`) binds it to Solid in about 1,300 lines of TypeScript: `useRendererRuntime.ts` turns the runtime's notifications into Solid signals and memos, `RenderNode.tsx` draws the tree, keeping unchanged elements and updating changed ones in place, and `context.ts` gives components the state and actions. `openui-solid-ui` (`packages/solid-ui`) is the component set the model's prompt describes.
+`@openuidev/lang-core` is OpenUI's framework-independent runtime: on every chunk it parses and evaluates the program and returns the element tree, and it owns state, `Query`/`Mutation`, actions and error reporting. `openui-solid` (`packages/solid-lang`) binds it to Solid in about 1,300 lines of TypeScript. `useRendererRuntime.ts` turns the runtime's notifications into Solid signals and memos, `RenderNode.tsx` draws the tree, keeping unchanged elements and updating changed ones in place, and `context.ts` gives components the state and actions. `openui-solid-ui` (`packages/solid-ui`) is the component set the model's prompt describes.
 
 ## Conformance
 
@@ -205,7 +205,7 @@ spec/CONFORMANCE.md     conformance method and results; conformance-report.json 
 ```sh
 pnpm install
 pnpm build          # build both packages (dist/)
-pnpm test           # every test in both packages
+pnpm test           # every test in both packages and the chat example
 pnpm typecheck
 pnpm conformance    # conformance table; rewrites spec/conformance-report.json
 pnpm run ci         # lint, format check, tests and type-check in every package
