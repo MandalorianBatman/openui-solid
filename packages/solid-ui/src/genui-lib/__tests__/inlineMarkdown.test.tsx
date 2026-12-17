@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { renderAnswerNow } from "./fixtures/render.js";
 
-// react-ui 0.20.3 draws these four fields through InlineMarkdownRenderer; the Solid port drew
-// them as plain text, so a model's `**bold**` showed its asterisks.
+// react-ui 0.20.3 draws these four fields through InlineMarkdownRenderer.
 
 const headerProgram = [
   'root = Stack([InlineHeader("Plan **Pro** for `team-a`", "Billed **yearly**, see `limits`")])',

@@ -67,7 +67,12 @@ export type DefinedComponent<T extends $ZodObject = $ZodObject> = CoreDefinedCom
   ComponentRenderer<z.infer<T>>
 >;
 
-type AnyAction = DefinedAction<never, string>;
+/**
+ * An action of any params and name, as lang-core's defaults give it. Not `never` like
+ * `AnyComponentRenderer`: an action holds its schema as a property, not as a function
+ * parameter, so no `defineAction` result is assignable to `DefinedAction<never>`.
+ */
+type AnyAction = DefinedAction;
 
 /**
  * A component of any props type, as a library holds it. `never` rather than `any`: every

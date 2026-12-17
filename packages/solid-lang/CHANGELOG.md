@@ -8,7 +8,7 @@
 
 ### Fixed
 
-- The action type that `Library`, `LibraryDefinition` and `LibraryExtension` default to is `DefinedAction<never, string>` instead of `DefinedAction<any, string>`, so the package's types contain no `any`.
+- The action type that `Library`, `LibraryDefinition` and `LibraryExtension` default to is lang-core's `DefinedAction` (its `$ZodObject` params and string name) instead of `DefinedAction<any, string>`, so the package's types contain no `any`.
 - The README's install section explains why pnpm 11 and later exit with code 1 and `ERR_PNPM_IGNORED_BUILDS` after installing (they do not run the `postinstall` script of `@openuidev/lang-core`, OpenUI's install telemetry) and gives a setting that exits 0 and keeps the script off.
 
 ## 0.1.0 - 2026-12-14
