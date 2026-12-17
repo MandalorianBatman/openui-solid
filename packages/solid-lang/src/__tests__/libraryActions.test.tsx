@@ -23,20 +23,16 @@ const copy = defineAction({
 const actionLibrary = createLibrary({ components: [Note], root: "Note", actions: [copy] });
 
 describe("a library with a custom action", () => {
-  it("lists the action in the prompt and types onAction by it", () => {
-    const copied: string[] = [];
-    const props: RendererProps<typeof actionLibrary> = {
-      library: actionLibrary,
-      onAction: (event) => {
-        if (event.type === "Copy") {
-          const text: string = event.params.text;
-          copied.push(text);
-        }
-      },
-    };
-    props.onAction?.({ type: "Copy", params: { text: "hello" }, humanFriendlyMessage: "Copy" });
-
+  it("lists the action in the prompt", () => {
     expect(actionLibrary.prompt()).toContain("@Copy(text: string)");
-    expect(copied).toEqual(["hello"]);
   });
 });
+
+// Only `tsc` reads this: the library type-checks as `RendererProps`' library, and `onAction`'s
+// event is typed by its action. Exported so nothing has to use it.
+export const typedProps = {
+  library: actionLibrary,
+  onAction: (event) => {
+    if (event.type === "Copy") event.params.text satisfies string;
+  },
+} satisfies RendererProps<typeof actionLibrary>;
