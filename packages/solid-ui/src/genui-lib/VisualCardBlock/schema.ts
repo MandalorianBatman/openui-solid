@@ -29,5 +29,3 @@ export const VisualCardBlockSchema = z.object({
   action: actionPropSchema.optional(),
   gap: z.union([z.number(), z.string()]).optional(),
 });
-
-export type VisualCardBlockProps = z.infer<typeof VisualCardBlockSchema>;

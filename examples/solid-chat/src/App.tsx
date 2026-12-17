@@ -30,10 +30,11 @@ export function App(props: { edition: Edition }) {
   const [speed, setSpeed] = createSignal(180);
   const [showSource, setShowSource] = createSignal(true);
   // Which model Live mode streams from (configured on the server, see server/chatApi.ts), the
-  // others the server lets the page pick, and whether the server has credentials at all.
+  // others the server lets the page pick, and whether the server named a provider: Live stays off
+  // until /api/info says so, and when it cannot be read.
   const [liveModel, setLiveModel] = createSignal("Claude");
   const [models, setModels] = createSignal<string[]>([]);
-  const [liveAvailable, setLiveAvailable] = createSignal(true);
+  const [liveAvailable, setLiveAvailable] = createSignal(false);
   const [busy, setBusy] = createSignal(false);
   const { theme, toggle: toggleTheme } = createTheme();
   const follow = createFollowScroll();
@@ -41,15 +42,21 @@ export function App(props: { edition: Edition }) {
 
   onSettled(() => {
     fetch("/api/info")
-      .then((r) => r.json() as Promise<ServerInfo>)
+      .then((r) => {
+        if (!r.ok) throw new Error(`/api/info answered ${r.status}`);
+        return r.json() as Promise<ServerInfo>;
+      })
       .then((info) => {
-        if (info.provider === null) setLiveAvailable(false);
-        else if (info.models && info.models.length > 1) {
+        if (typeof info.provider !== "string") return;
+        setLiveAvailable(true);
+        if (info.models && info.models.length > 1) {
           setModels(info.models);
           setLiveModel(info.models.includes(info.model) ? info.model : info.models[0]!);
         } else setLiveModel(info.provider === "Claude" ? "Claude" : info.model);
       })
-      .catch(() => {});
+      .catch((error: unknown) =>
+        console.warn("Live mode is off: /api/info could not be read.", error),
+      );
   });
 
   const history = (): ChatMessage[] =>

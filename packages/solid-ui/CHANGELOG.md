@@ -4,7 +4,13 @@
 
 ### Fixed
 
+- `InlineHeader` (heading and description) and `OptionCards` (title and subtitle) draw inline markdown (`**bold**`, `code`, links), as `@openuidev/react-ui` 0.20.3 does and as `ContextCardBlock` and `EntityList` here already did; before, a model's `**bold**` showed its asterisks. An option card is still named by its title as plain text.
+- The README's install section explains why pnpm 11 and later exit with code 1 and `ERR_PNPM_IGNORED_BUILDS` after installing (they do not run the `postinstall` script of `@openuidev/lang-core`, OpenUI's install telemetry) and gives a setting that exits 0 and keeps the script off.
 - Images (`Image`, `ImageBlock`, `ImageGallery`, `ImageText`, `ImageTextLarge`, image lists and the card blocks with images) and `Accordion` no longer print Solid's `STRICT_READ_UNTRACKED` development warning while an answer streams. In a Solid development build it was printed 24 times for a short streamed answer with one image and one accordion.
+
+### Changed
+
+- Internal cleanup with no change to the schemas, the prompts or the drawn output: the `RefComponent` type of the `CheckBoxGroup`, `Select` and `SwitchGroup` schemas has no `any`, 23 exported types that no file imported (such as `InlineHeaderProps`) are deleted (the package entry never exported them), `SwitchGroup` reads its items with the same helper as `CheckBoxGroup`, and an unused parameter in the radar chart is renamed.
 
 ## 0.1.0 - 2026-12-14
 

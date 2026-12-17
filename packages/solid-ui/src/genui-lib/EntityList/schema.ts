@@ -19,4 +19,3 @@ export const EntityListSchema = z
   });
 
 export type EntityListRow = z.infer<typeof EntityListRowSchema>;
-export type EntityListProps = z.infer<typeof EntityListSchema>;

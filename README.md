@@ -26,6 +26,15 @@ Streamed into `<Renderer>`, each statement appears as it arrives, and elements a
 pnpm add openui-solid openui-solid-ui zod solid-js@^2 @solidjs/web@^2
 ```
 
+pnpm 11 and later install the packages and then exit with code 1 and `ERR_PNPM_IGNORED_BUILDS`: they do not run the `postinstall` script of `@openuidev/lang-core` (OpenUI's install telemetry), and the packages work without it. pnpm 9 and 10 exit 0. To leave the script off and exit 0, put this in `pnpm-workspace.yaml` (a new file is fine) and run `pnpm install`:
+
+```yaml
+allowBuilds:
+  "@openuidev/lang-core": false
+```
+
+For a single install, add `--ignore-scripts` to the `pnpm add` command instead.
+
 `openui-solid` needs `solid-js` ^2.0, `@solidjs/web` ^2.0 and `zod` ^3.25 or ^4; its one dependency is `@openuidev/lang-core` ^1.3.0. `openui-solid-ui` needs `openui-solid` and the same three, and depends on `marked`, `dompurify` and `lucide`. Then see [Use it in your app](#use-it-in-your-app).
 
 ## Run the examples
@@ -54,7 +63,7 @@ Every row can be checked with the command or test named.
 | Streaming     | A streamed list of 10 children mounts each child once                                                                                         | `renderNode.test.tsx`                                                 |
 | Streaming     | Typing in one field of a 20-field form re-runs one field reader, not twenty; focus and caret survive later chunks                             | `typingCost.test.tsx`                                                 |
 | Streaming     | Markdown is rendered block by block: finished paragraphs keep their nodes                                                                     | `markdown.test.tsx`                                                   |
-| Code          | 778 tests: 330 in `openui-solid`, 5 server-render tests, 443 in `openui-solid-ui`; plus 5 expected failures that pin the lang-core deviations | `pnpm test`                                                           |
+| Code          | 784 tests: 331 in `openui-solid`, 5 server-render tests, 448 in `openui-solid-ui`; plus 5 expected failures that pin the lang-core deviations | `pnpm test`                                                           |
 | Code          | Same architecture and public API as the official Vue, Svelte and Angular bindings: a Solid view layer over lang-core's renderer runtime       | `packages/solid-lang/src/index.ts`, `exports.test.ts`                 |
 | Code          | No Solid dev warnings while mounting, streaming, writing state, loading a query and calling host callbacks that read signals                  | `devDiagnostics.test.tsx` in `packages/solid-lang`                    |
 | Code          | No Solid dev warnings while an answer with an image and an accordion streams and a reader opens a section                                     | `devDiagnostics.test.tsx` in `packages/solid-ui`                      |
@@ -100,7 +109,9 @@ export function Chat() {
 
   function onAction(event: ActionEvent) {
     if (event.type === BuiltinActionType.OpenUrl) {
-      window.open(String(event.params.url), "_blank", "noopener");
+      // The URL is the model's: open web links only, never `javascript:` or `data:`.
+      const url = String(event.params.url ?? "");
+      if (/^https?:\/\//.test(url)) window.open(url, "_blank", "noopener");
     } else if (event.type === BuiltinActionType.ContinueConversation) {
       void ask(event.humanFriendlyMessage); // a button, form or follow-up asked the assistant
     }
@@ -184,6 +195,7 @@ Each program case is rendered once with the whole text and once streamed (3 char
 packages/solid-lang/    openui-solid: Renderer, defineComponent, createLibrary, state, validation
 packages/solid-ui/      openui-solid-ui: the standard and chat component libraries, styles
 examples/solid-chat/    the demo chat (Replay and Live modes)
+examples/solid-tutor/   the public demo: an edition of solid-chat, the AI engineering tutor
 spec/fixtures/          OpenUI's 1.0 conformance fixtures, copied unchanged
 spec/CONFORMANCE.md     conformance method and results; conformance-report.json is the per-case report
 ```
@@ -203,4 +215,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for adding components and regenerating fi
 
 ## License and credits
 
-MIT, see [LICENSE](LICENSE). OpenUI, OpenUI Lang, the component schemas, prompt text and examples, and the conformance fixtures are by [Thesys](https://github.com/thesysdev/openui) (MIT); their notice is in [`packages/solid-ui/LICENSE`](packages/solid-ui/LICENSE) and [`spec/fixtures/LICENSE-openui`](spec/fixtures/LICENSE-openui).
+MIT, see [LICENSE](LICENSE). OpenUI, OpenUI Lang, the component schemas, prompt text and examples, and the conformance fixtures are by [Thesys](https://github.com/thesysdev/openui) (MIT); [NOTICE](NOTICE) names them, and their full notice is in [`packages/solid-ui/LICENSE`](packages/solid-ui/LICENSE) and [`spec/fixtures/LICENSE-openui`](spec/fixtures/LICENSE-openui).

@@ -18,5 +18,3 @@ export const rulesSchema = z
     pattern: z.string().optional(),
   })
   .optional();
-
-export type RulesSchema = z.infer<typeof rulesSchema>;

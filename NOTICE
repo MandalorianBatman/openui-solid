@@ -1,0 +1,6 @@
+The MIT License that covers openui-solid is in the file LICENSE.
+
+Portions (component schemas, prompt examples, conformance fixtures) are from
+OpenUI (https://github.com/thesysdev/openui), Copyright (c) 2011-2024 Thesys Inc.,
+licensed under the MIT License with the same permission notice as above; the
+full upstream notice is in packages/solid-ui/LICENSE.

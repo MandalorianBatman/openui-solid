@@ -9,4 +9,3 @@ export const ImageTextSchema = z.object({
   layout: z.enum(["horizontal", "vertical"]).default("horizontal"),
   imageSize: z.number().optional(),
 });
-export type ImageTextProps = z.infer<typeof ImageTextSchema>;

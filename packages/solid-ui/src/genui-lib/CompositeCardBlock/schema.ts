@@ -62,5 +62,3 @@ export const CompositeCardBlockSchema = z.object({
   action: actionPropSchema.optional(),
   gap: z.union([z.number(), z.string()]).optional(),
 });
-
-export type CompositeCardBlockProps = z.infer<typeof CompositeCardBlockSchema>;

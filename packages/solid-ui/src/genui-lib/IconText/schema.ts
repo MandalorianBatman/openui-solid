@@ -12,4 +12,3 @@ export const IconTextSchema = z.object({
   bold: z.boolean().default(false),
   layout: z.enum(["horizontal", "vertical"]).default("horizontal"),
 });
-export type IconTextProps = z.infer<typeof IconTextSchema>;

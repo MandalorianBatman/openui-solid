@@ -90,8 +90,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 /** One message's runtime: provides the contexts and renders its children. */
 function RendererMessage(props: RendererProps): Element {
-  const { runtime, view, tree, revision, storeSnapshot, querySnapshot, state } =
-    useRendererRuntime(props);
+  const { runtime, view, tree, storeSnapshot, querySnapshot, state } = useRendererRuntime(props);
 
   const isStreaming = createMemo(() => view().isStreaming);
   const isQueryLoading = createMemo(() => tree().isQueryLoading);
@@ -111,7 +110,6 @@ function RendererMessage(props: RendererProps): Element {
     get store() {
       return view().store;
     },
-    epoch: revision,
     storeSnapshot,
     querySnapshot,
     get evaluationContext() {

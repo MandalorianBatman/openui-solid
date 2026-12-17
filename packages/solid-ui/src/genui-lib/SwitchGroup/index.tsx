@@ -7,7 +7,7 @@ import {
 } from "openui-solid";
 import { createMemo, For, Show } from "solid-js";
 import { useFieldAria } from "../fieldContext.js";
-import { checkedByName } from "../selectionFieldUtils.js";
+import { checkedByName, itemsWith } from "../selectionFieldUtils.js";
 import { createSwitchGroupSchema, SwitchItemSchema } from "./schema.js";
 
 export { SwitchItemSchema } from "./schema.js";
@@ -33,9 +33,7 @@ export const SwitchGroup = defineComponent({
       () => p.props.name,
       () => p.props.value,
     );
-    const items = createMemo(() =>
-      ((p.props.items ?? []) as SwitchItemNode[]).filter((item) => item?.props?.name),
-    );
+    const items = createMemo(() => itemsWith<SwitchItemNode>(p.props.items, (props) => props.name));
 
     const aggregate = createMemo(() =>
       checkedByName(items(), field.value as Record<string, boolean> | undefined),

@@ -15,6 +15,14 @@ export interface WebResult {
   snippet: string;
 }
 
+/** The fields of a Commons `imageinfo` entry this file reads (the `iiprop` of `commonsSearch`'s request). */
+interface ImageInfo {
+  mime: string;
+  url: string;
+  thumburl?: string;
+  extmetadata?: Record<string, { value?: unknown } | undefined>;
+}
+
 const clampLimit = (value: unknown, fallback: number, max: number) => {
   const n = typeof value === "number" ? Math.floor(value) : fallback;
   return Math.min(Math.max(n, 1), max);
@@ -52,12 +60,7 @@ async function commonsSearch(query: string, limit: number): Promise<ImageResult[
   }
   if (!response.ok) throw new Error(`Wikimedia Commons answered ${response.status}`);
   const data = (await response.json()) as {
-    query?: {
-      pages?: Record<
-        string,
-        { title: string; index?: number; imageinfo?: Array<Record<string, any>> }
-      >;
-    };
+    query?: { pages?: Record<string, { title: string; index?: number; imageinfo?: ImageInfo[] }> };
   };
 
   const pages = Object.values(data.query?.pages ?? {}).sort(

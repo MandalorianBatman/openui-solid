@@ -54,8 +54,6 @@ export interface RendererRuntimeBinding {
   view: Accessor<RendererView>;
   /** The evaluated message: follows the props and every store or query notification. */
   tree: Accessor<RendererTree>;
-  /** Bumped on every store or query notification: the program may read any state or result. */
-  revision: Accessor<number>;
   /** The store's snapshot: a new object on every state change, the same one otherwise. */
   storeSnapshot: Accessor<Record<string, unknown>>;
   /** The query manager's snapshot: a new object when results, loading or errors change. */
@@ -128,5 +126,5 @@ export function useRendererRuntime(props: RendererRuntimeProps): RendererRuntime
   // Host callbacks may read reactive values; those reads are one-off, not subscriptions.
   createEffect(drawn, () => untrack(() => runtime.commit()), { defer: true });
 
-  return { runtime, view, tree, revision, storeSnapshot, querySnapshot, state };
+  return { runtime, view, tree, storeSnapshot, querySnapshot, state };
 }

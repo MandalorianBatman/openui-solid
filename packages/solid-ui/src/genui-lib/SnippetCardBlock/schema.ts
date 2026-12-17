@@ -28,6 +28,5 @@ export const SnippetCardBlockSchema = z.object({
   gap: z.union([z.number(), z.string()]).optional(),
 });
 
-export type SnippetCardItemProps = z.infer<typeof SnippetCardItemSchema>;
-export type SnippetCardBlockProps = z.infer<typeof SnippetCardBlockSchema>;
+type SnippetCardBlockProps = z.infer<typeof SnippetCardBlockSchema>;
 export type SnippetCardItemNode = SnippetCardBlockProps["items"][number];

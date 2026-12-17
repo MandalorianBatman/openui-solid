@@ -7,4 +7,3 @@ export const BoldTextSchema = z.object({
   subtextVariant: z.enum(["text", "number", "metric"]).default("text"),
   size: z.enum(["xs", "sm", "md", "lg"]).default("sm"),
 });
-export type BoldTextProps = z.infer<typeof BoldTextSchema>;
