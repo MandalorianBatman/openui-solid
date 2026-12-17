@@ -1,6 +1,6 @@
 # openui-solid-ui
 
-## Unreleased
+## 0.2.0 - 2026-12-17
 
 ### Fixed
 

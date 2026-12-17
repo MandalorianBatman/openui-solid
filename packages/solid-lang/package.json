@@ -1,6 +1,6 @@
 {
   "name": "openui-solid",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Render streaming OpenUI Lang in Solid 2: define component libraries, generate LLM system prompts, and draw model output as native Solid components while it streams.",
   "license": "MIT",
   "type": "module",
