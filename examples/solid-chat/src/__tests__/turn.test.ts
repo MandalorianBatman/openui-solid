@@ -1,5 +1,5 @@
-// Source: the audit finding that a Live follow-up printed its form-state JSON in the user's bubble.
-// The bubble shows `prompt`; the model reads `content`.
+// A Live follow-up's bubble shows only the message; the model also gets the form's values, now and
+// in the history of every later turn.
 import { describe, expect, it } from "vitest";
 import { followUp, toMessages } from "../turn";
 
@@ -13,7 +13,9 @@ describe("followUp", () => {
     const { prompt, content } = followUp(message, formState);
 
     expect(prompt).toBe(message);
-    expect(content).toBe(`${message}\n\n[Current UI state: ${JSON.stringify(formState)}]`);
+    expect(content).toBe(
+      'Start a trial of the plan I picked\n\n[Current UI state: {"$plan":"scale","$seats":5}]',
+    );
   });
 
   it.each([
