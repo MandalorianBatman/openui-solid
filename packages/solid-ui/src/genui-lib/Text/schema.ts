@@ -7,4 +7,3 @@ export const TextSchema = z.object({
   subtextVariant: z.enum(["text", "number", "metric"]).default("text"),
   size: z.enum(["xs", "sm", "md", "lg"]).default("sm"),
 });
-export type TextProps = z.infer<typeof TextSchema>;

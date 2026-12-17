@@ -12,6 +12,15 @@ Parsing, evaluation, `$state`, queries, mutations and actions run in OpenUI's ow
 pnpm add openui-solid zod solid-js@^2 @solidjs/web@^2
 ```
 
+pnpm 11 and later install the packages and then exit with code 1 and `ERR_PNPM_IGNORED_BUILDS`: they do not run the `postinstall` script of `@openuidev/lang-core` (OpenUI's install telemetry), and the packages work without it. pnpm 9 and 10 exit 0. To leave the script off and exit 0, put this in `pnpm-workspace.yaml` (a new file is fine) and run `pnpm install`:
+
+```yaml
+allowBuilds:
+  "@openuidev/lang-core": false
+```
+
+For a single install, add `--ignore-scripts` to the `pnpm add` command instead.
+
 Requirements: `solid-js` ^2.0 and `@solidjs/web` ^2.0 (Solid 1.x is not supported), `zod` ^3.25 or ^4. Its one dependency is `@openuidev/lang-core`. For the ready-made components, add [`openui-solid-ui`](../solid-ui). To use the package from a clone of this repository instead, see [Use it in your app](../../README.md#use-it-in-your-app) in the root README.
 
 ## Define components and a library
@@ -432,7 +441,7 @@ A TypeScript project without the DOM lib needs `lib: ["DOM"]` or `skipLibCheck` 
 
 **Rendering:** `Renderer` (with `.Root`, `.Content`, `.DefaultContent`, `.QueryLoading`, `.QueryError`, `.Retry`), the same slots by name (`RendererRoot`, ...), `useRendererQuery`, `RenderNode`, `renderNode`, `ElementRenderer`. Types: `RendererProps`, `RendererQueryState`, `RendererContentProps`, `RendererDefaultContentProps`, `RendererRetryProps`, `ActionConfig`, `ToolProviderInput`.
 
-**Inside components:** `useOpenUI`, `useTriggerAction`, `useIsStreaming`, `useIsQueryLoading`, `useRenderNode`, `useGetFieldValue`, `useSetFieldValue`, `useSetDefaultValue`, `useFormName`, `OpenUIContext`, `FormNameContext`, `useStateField`, `reactive`, `isReactiveAssign`. Types: `OpenUIContextValue`, `ReactiveAssign`, `StateField`. (`OpenUIContextValue.epoch` is deprecated: read `getFieldValue`, `storeSnapshot` or `querySnapshot`.)
+**Inside components:** `useOpenUI`, `useTriggerAction`, `useIsStreaming`, `useIsQueryLoading`, `useRenderNode`, `useGetFieldValue`, `useSetFieldValue`, `useSetDefaultValue`, `useFormName`, `OpenUIContext`, `FormNameContext`, `useStateField`, `reactive`, `isReactiveAssign`. Types: `OpenUIContextValue`, `ReactiveAssign`, `StateField`.
 
 **Form validation:** `createFormValidation`, `FormValidationContext`, `useFormValidation`, `builtInValidators`, `parseRules`, `parseStructuredRules`, `validate`. Types: `FormValidationContextValue`, `ParsedRule`, `ValidatorFn`.
 

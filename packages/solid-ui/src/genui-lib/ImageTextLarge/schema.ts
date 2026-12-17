@@ -7,4 +7,3 @@ export const ImageTextLargeSchema = z.object({
   subtitle: z.string().optional(),
   bold: z.boolean().default(false),
 });
-export type ImageTextLargeProps = z.infer<typeof ImageTextLargeSchema>;

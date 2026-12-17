@@ -154,18 +154,13 @@ describe("getFieldValue", () => {
     expect(seen["rows"]![2]).toBe(second);
   });
 
-  it("leaves the snapshots and the deprecated epoch following every change", async () => {
+  it("leaves the snapshots following every change", async () => {
     mountHost("root = Stack([Probe()])");
     await settle();
     const ctx = probed.ctx!;
-    const before = {
-      epoch: ctx.epoch(),
-      store: ctx.storeSnapshot(),
-      queries: ctx.querySnapshot(),
-    };
+    const before = { store: ctx.storeSnapshot(), queries: ctx.querySnapshot() };
     ctx.setFieldValue(undefined, undefined, "a", 1);
     flush();
-    expect(ctx.epoch()).toBeGreaterThan(before.epoch);
     expect(ctx.storeSnapshot()).not.toBe(before.store);
     expect(ctx.storeSnapshot()).toEqual({ a: { value: 1, componentType: undefined } });
     expect(ctx.querySnapshot()).toBe(before.queries);

@@ -26,6 +26,5 @@ export const EditableTableSchema = z.object({
     .default([]),
 });
 
-export type EditableTableProps = z.infer<typeof EditableTableSchema>;
 export type EditableTableDataRow = { id: string; values: (string | number)[] };
 export type EditableTableData = EditableTableDataRow[];

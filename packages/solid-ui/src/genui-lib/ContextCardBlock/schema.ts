@@ -31,5 +31,3 @@ export const ContextCardBlockSchema = z.object({
   action: actionPropSchema.optional(),
   gap: z.union([z.number(), z.string()]).optional(),
 });
-
-export type ContextCardBlockProps = z.infer<typeof ContextCardBlockSchema>;

@@ -1,7 +1,7 @@
 import { reactive } from "openui-solid";
 import { z } from "zod/v4";
 
-type RefComponent = { ref: any };
+type RefComponent = { ref: z.core.$ZodType };
 
 export const SwitchItemSchema = z.object({
   label: z.string().optional(),

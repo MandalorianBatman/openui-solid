@@ -15,5 +15,3 @@ export const IconSchema = z.object({
       "Optional icon category (e.g. 'finance', 'charts', 'security', 'travel', 'people', 'time') used to pick a topical fallback icon when `name` doesn't resolve.",
     ),
 });
-
-export type IconProps = z.infer<typeof IconSchema>;

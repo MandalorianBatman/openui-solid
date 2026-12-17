@@ -15,6 +15,15 @@ OpenUI's component libraries as Solid 2 components, for [`openui-solid`](../soli
 pnpm add openui-solid openui-solid-ui zod solid-js@^2 @solidjs/web@^2
 ```
 
+pnpm 11 and later install the packages and then exit with code 1 and `ERR_PNPM_IGNORED_BUILDS`: they do not run the `postinstall` script of `@openuidev/lang-core` (OpenUI's install telemetry), and the packages work without it. pnpm 9 and 10 exit 0. To leave the script off and exit 0, put this in `pnpm-workspace.yaml` (a new file is fine) and run `pnpm install`:
+
+```yaml
+allowBuilds:
+  "@openuidev/lang-core": false
+```
+
+For a single install, add `--ignore-scripts` to the `pnpm add` command instead.
+
 It needs `openui-solid`, `solid-js` ^2.0, `@solidjs/web` ^2.0 and `zod` ^3.25 or ^4. Its own dependencies are `marked`, `dompurify` and `lucide`. To use it from a clone of this repository instead, see [Use it in your app](../../README.md#use-it-in-your-app) in the root README.
 
 ## The standard and the chat library

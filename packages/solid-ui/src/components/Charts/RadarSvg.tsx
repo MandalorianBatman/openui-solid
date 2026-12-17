@@ -153,7 +153,7 @@ export function RadarSvg(props: { data: ChartRow[] }) {
             </For>
           </Show>
           <For each={cats()} keyed={false}>
-            {(c, i) => (
+            {(_, i) => (
               <circle
                 class="oui-chart__hit"
                 cx={tip(i).x}

@@ -28,6 +28,5 @@ export const OverviewCardBlockSchema = z.object({
   gap: z.union([z.number(), z.string()]).optional(),
 });
 
-export type OverviewCardItemProps = z.infer<typeof OverviewCardItemSchema>;
-export type OverviewCardBlockProps = z.infer<typeof OverviewCardBlockSchema>;
+type OverviewCardBlockProps = z.infer<typeof OverviewCardBlockSchema>;
 export type OverviewCardItemNode = OverviewCardBlockProps["items"][number];

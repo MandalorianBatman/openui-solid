@@ -19,7 +19,3 @@ export const MetricIndicatorInlineSchema = z.object({
 });
 
 export type MetricIndicatorTrend = z.infer<typeof MetricIndicatorTrendSchema>;
-export type MetricIndicatorWithStrikethroughProps = z.infer<
-  typeof MetricIndicatorWithStrikethroughSchema
->;
-export type MetricIndicatorInlineProps = z.infer<typeof MetricIndicatorInlineSchema>;

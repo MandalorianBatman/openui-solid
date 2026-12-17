@@ -1,5 +1,6 @@
 import { defineComponent, RenderNode } from "openui-solid";
 import { createMemo, createUniqueId, For, Show } from "solid-js";
+import { Markdown } from "../../components/_shared/Markdown.js";
 import { useSelectionField } from "../useSelectionField.js";
 import { OptionCardsSchema, type OptionCardProps } from "./schema.js";
 
@@ -93,11 +94,11 @@ export const OptionCards = defineComponent({
                   </span>
                 </Show>
                 <span class="oui-option-card__title" id={titleId}>
-                  {item().props.title}
+                  <Markdown inline text={item().props.title} />
                 </span>
                 <Show when={item().props.subtitle}>
                   <span class="oui-option-card__subtitle" id={subtitleId}>
-                    {item().props.subtitle}
+                    <Markdown inline text={item().props.subtitle} />
                   </span>
                 </Show>
               </button>

@@ -48,14 +48,6 @@ export interface OpenUIContextValue {
   /** Reactive binding store for `$variables` and form data. */
   readonly store: Store;
 
-  /**
-   * Bumped on every store or query notification.
-   *
-   * @deprecated A reader of it re-runs on any change anywhere. Read `getFieldValue` (one field),
-   * `storeSnapshot` (any state) or `querySnapshot` (query results) instead.
-   */
-  epoch: Accessor<number>;
-
   /** The store's current snapshot (tracked): changes whenever any state changes. */
   storeSnapshot: Accessor<Record<string, unknown>>;
 

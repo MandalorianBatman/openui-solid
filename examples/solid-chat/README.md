@@ -13,7 +13,7 @@ pnpm install
 pnpm dev
 ```
 
-Open http://localhost:5173. **Replay** mode works without a key: pick a prompt and watch a recorded answer stream in at model speed, with the OpenUI Lang source beside it. For **Live** mode, copy `.env.example` to `.env`, set one key and restart the dev server. Without a key the Live button is off. Live mode and the search tools run inside the Vite dev server (`pnpm dev`); a `vite build` / `vite preview` bundle has no `/api` routes and supports Replay only (the [tutor example](../solid-tutor) shows a standalone server that serves the routes). The `/api` routes spend your API key, so do not expose the dev server to a network (`vite --host`) with a key configured.
+Open http://localhost:5173. **Replay** mode works without a key: pick a prompt and watch a recorded answer stream in at model speed, with the OpenUI Lang source beside it. For **Live** mode, copy `.env.example` to `.env`, set one key and restart the dev server. The Live button stays off until `/api/info` names a model, so it is off without a key and when that route cannot be read (a `vite build` bundle has none). Live mode and the search tools run inside the Vite dev server (`pnpm dev`); a `vite build` / `vite preview` bundle has no `/api` routes and supports Replay only (the [tutor example](../solid-tutor) shows a standalone server that serves the routes). The `/api` routes spend your API key, so do not expose the dev server to a network (`vite --host`) with a key configured.
 
 ## Environment
 

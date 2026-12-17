@@ -2,7 +2,7 @@ import { reactive } from "openui-solid";
 import { z } from "zod/v4";
 import { rulesSchema } from "../rules.js";
 
-type RefComponent = { ref: any };
+type RefComponent = { ref: z.core.$ZodType };
 
 export const SelectItemSchema = z.object({
   value: z.string(),

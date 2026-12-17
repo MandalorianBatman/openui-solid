@@ -10,4 +10,3 @@ export const IconButtonSchema = z.object({
   size: z.enum(["extra-small", "small", "medium", "large"]).optional(),
   shape: z.enum(["square", "circle"]).optional(),
 });
-export type IconButtonProps = z.infer<typeof IconButtonSchema>;

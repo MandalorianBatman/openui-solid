@@ -67,7 +67,7 @@ export type DefinedComponent<T extends $ZodObject = $ZodObject> = CoreDefinedCom
   ComponentRenderer<z.infer<T>>
 >;
 
-type AnyAction = DefinedAction<any, string>;
+type AnyAction = DefinedAction<never, string>;
 
 /**
  * A component of any props type, as a library holds it. `never` rather than `any`: every

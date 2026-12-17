@@ -14,8 +14,6 @@ export const OptionCardSchema = z.object({
 
 export type OptionCardProps = z.infer<typeof OptionCardSchema>;
 
-export type OptionCardTopContent = NonNullable<OptionCardProps["topContent"]>;
-
 export const OptionCard = defineComponent({
   name: "OptionCard",
   props: OptionCardSchema,
@@ -31,5 +29,3 @@ export const OptionCardsSchema = z.object({
   rules: rulesSchema,
   defaultValue: z.union([z.string(), z.array(z.string())]).optional(),
 });
-
-export type OptionCardsProps = z.infer<typeof OptionCardsSchema>;

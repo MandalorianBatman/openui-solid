@@ -27,5 +27,3 @@ export const ChipsSchema = z.object({
   rules: rulesSchema,
   defaultValue: z.union([z.string(), z.array(z.string())]).optional(),
 });
-
-export type ChipsProps = z.infer<typeof ChipsSchema>;
