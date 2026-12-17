@@ -70,7 +70,7 @@ Every row can be checked with the command or test named.
 
 ## Use it in your app
 
-Install the packages as shown in [Install](#install). To work on them from a clone instead, copy `examples/solid-chat` to `examples/my-app` (every folder under `examples/` is a workspace package), change `name` in the copy's `package.json` (otherwise two workspace packages share the name `solid-chat-example` and the root `pnpm dev` filter matches both), keep its `"openui-solid": "workspace:*"` and `"openui-solid-ui": "workspace:*"` dependencies, and run `pnpm install`. Vite compiles the packages from source.
+Install the packages as shown in [Install](#install). To work on them from a clone instead, copy `examples/solid-chat` to `examples/my-app`. Every folder under `examples/` is a workspace package. Change `name` in the copy's `package.json`. Otherwise two workspace packages share the name `solid-chat-example`, and the root `pnpm dev` filter matches both. Keep its `"openui-solid": "workspace:*"` and `"openui-solid-ui": "workspace:*"` dependencies, then run `pnpm install`. Vite compiles the packages from source.
 
 ### The code
 
@@ -155,7 +155,7 @@ model text ──▶ lang-core runtime ─────────────�
                queries, actions, errors              store, element boundaries    with Solid
 ```
 
-`@openuidev/lang-core` is OpenUI's framework-independent runtime: on every chunk it parses and evaluates the program and returns the element tree, and it owns state, `Query`/`Mutation`, actions and error reporting. `openui-solid` (`packages/solid-lang`) binds it to Solid in about 1,200 lines of TypeScript: `useRendererRuntime.ts` turns the runtime's notifications into Solid signals and memos, `RenderNode.tsx` draws the tree, keeping unchanged elements and updating changed ones in place, and `context.ts` gives components the state and actions. `openui-solid-ui` (`packages/solid-ui`) is the component set the model's prompt describes.
+`@openuidev/lang-core` is OpenUI's framework-independent runtime: on every chunk it parses and evaluates the program and returns the element tree, and it owns state, `Query`/`Mutation`, actions and error reporting. `openui-solid` (`packages/solid-lang`) binds it to Solid in about 1,300 lines of TypeScript: `useRendererRuntime.ts` turns the runtime's notifications into Solid signals and memos, `RenderNode.tsx` draws the tree, keeping unchanged elements and updating changed ones in place, and `context.ts` gives components the state and actions. `openui-solid-ui` (`packages/solid-ui`) is the component set the model's prompt describes.
 
 ## Conformance
 
